@@ -164,6 +164,8 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .note li{position:relative;padding-left:12px}
 .note li::before{content:"";position:absolute;left:0;top:.7em;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .rotbadge{display:flex;justify-content:center;margin:0 0 8px}
+#sh-rot{transition:opacity .2s ease}
+#sh-rot.off{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s} /* 시뮬레이션 중에는 자리는 남기고 글만 숨겨 공식이 움직이지 않게 */
 .rotbadge span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .rotbadge span.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .hlegend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 0}
@@ -623,7 +625,6 @@ body.prac .tstats,body.prac .thist{display:none}
 .altrow.picked{opacity:0;transform:translateY(-8px) scale(.98)}
 @keyframes swapIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 #sh-alg.swapin{animation:swapIn .4s cubic-bezier(.2,.8,.2,1)}
-.altrow{animation:rise .3s cubic-bezier(.2,.8,.2,1) backwards}
 html,body{overflow-x:clip}
 @media (max-width:359px){.rotbadge{font-size:11.5px}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1196,7 +1197,7 @@ function renderSheet(){
   $('sh-alts').innerHTML=others.length?`<div class="alts"><div class="easy-h"><b>다른 공식</b><span>본인 손에 맞는 공식으로 변경해 사용할 수 있어요</span></div>${others.map(a=>`<div class="altrow"><div>${chipsHTML(a)}</div><div class="altbtns"><button class="altsim" data-altsim="${a}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>시뮬레이션</button><button class="altuse" data-altuse="${a}">이 공식 사용</button></div></div>`).join('')}</div>`:'';
 }
 function openSheet(c,btn){if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();lockY=window.scrollY;document.body.style.top=(-lockY)+'px';document.body.classList.add('lock');$('sheetwrap').classList.add('open');$('close').focus({preventScroll:true,focusVisible:false});}
-function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on){sim.on=false;sim.playing=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').hidden=false;$('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);
+function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on){sim.on=false;sim.playing=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');$('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);
   if(mode==='ask'&&cur&&$('main').querySelector('.case')&&r!==turns(cur)){turn[tab+cur.n]=((r-baseTurns(cur))%4+4)%4;render();}else if(lastBtn)lastBtn.focus({preventScroll:true});}
 $('scrim').onclick=closeSheet;$('close').onclick=closeSheet;
 $('rotate').onclick=()=>spin($('sh-fig'),cur,()=>{r=(r+1)%4;renderSheet();},true);
@@ -1332,7 +1333,7 @@ function tiltAnim(st,from,to,dur,done){const t0=performance.now();const ease=k=>
 function simOpen(seq,groups){sim.on=true;sim.groups=groups||null;sim.toks=groups?groups.flatMap(g=>(g.pre?[g.pre]:[]).concat(g.toks)):seq?parse(seq).map(m=>fmt([m])):simSeq();sim.i=0;sim.st=caseState(cur.a,r);sim.side=tab==='Cross'?crossSide(sim.st):'R';sim.playing=false;sim.busy=false;
   $('sh-alg').innerHTML=groups?`<div class="sgroups">${groups.map(g=>`<div class="sgrp"><span class="sgl">${g.name}</span><span class="sgt">${g.pre?`<span class="tk pre">${g.pre}</span> `:''}${g.toks.map(t=>`<span class="tk">${t}</span>`).join(' ')}</span></div>`).join('')}</div>`:groupToks(sim.toks).map(g=>`<span class="grp">${g.map(t=>`<span class="tk">${t}</span>`).join(' ')}</span>`).join(' ');
   $('sh-alg').classList.toggle('grouped',!!groups);
-  $('simctl').hidden=false;$('rotate').hidden=true;$('sh-rot').hidden=true;
+  $('simctl').hidden=false;$('rotate').hidden=true;$('sh-rot').classList.add('off');
   $('simbtn').classList.add('on');$('simbtn').querySelector('span').textContent='시뮬레이션 종료';$('simbtn').querySelector('svg').innerHTML='<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';simUI();
   const go=()=>setTimeout(()=>{if(sim.on&&sim.i===0&&!sim.closing){sim.playing=true;simUI();simLoop();}},250);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){simDraw(null,0);go();return;}
@@ -1349,7 +1350,7 @@ function simClose(){if(sim.closing)return;const reduce=matchMedia('(prefers-redu
       requestAnimationFrame(()=>paintFig(true,()=>{if(tab==='F2L'||tab==='Cross'){sim.closing=false;simCloseNow(false);return;}tiltAnim(sim.st,1,0,320,()=>{sim.closing=false;simCloseNow(true);});},220));};
     rewind();return;}
   simCloseNow(true);}
-function simCloseNow(fade){sim.groups=null;$('sh-alg').classList.remove('grouped');sim.on=false;sim.playing=false;sim.busy=false;sim.painting=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').hidden=false;
+function simCloseNow(fade){sim.groups=null;$('sh-alg').classList.remove('grouped');sim.on=false;sim.playing=false;sim.busy=false;sim.painting=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');
   $('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';if(cur){if(fade)crossFade(()=>renderSheet());else renderSheet();}}
 
 $('sh-alts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;
