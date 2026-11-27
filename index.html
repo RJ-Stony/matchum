@@ -444,8 +444,6 @@ body.running .bnav{transform:translateY(100%);opacity:0}
 .chip .re{width:15px;height:15px;color:var(--muted);flex:none;margin-left:2px;opacity:.75}
 .chip:active{background:var(--soft)}
 .themebtn svg{width:17px;height:17px}
-.themebtn.spin svg{animation:themeSpin .2s ease} /* 누를 때만. 화면 전환으로 다시 보일 때는 재생하지 않는다 */
-@keyframes themeSpin{from{opacity:0}to{opacity:1}}
 html{transition:background-color .25s ease}
 body,header,.bnav,.tile,.case,.mini,.chip,.sheet,.tabs,.hbtn,.scr,.tstats div{transition:background-color .25s ease,border-color .25s ease,color .25s ease}
 body{transition:background-color .25s ease,color .25s ease,opacity .3s ease}
@@ -500,8 +498,6 @@ body.prac .tstats,body.prac .thist{display:none}
 .tstage.steps span.now{background:var(--ink);color:var(--bg);transform:scale(1.08)}
 .tstage.steps span.done{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .tstage.steps span.done em{color:var(--sG)}
-.tstage.steps.idle{opacity:0}
-.tstage.steps{transition:opacity .25s}
 .segs{width:100%;max-width:340px}
 .segbar{display:flex;gap:3px;height:10px}
 .segbar i{display:block;border-radius:5px;background:var(--line);transform-origin:left;animation:grow .45s cubic-bezier(.2,.8,.2,1) backwards}
@@ -1506,23 +1502,22 @@ $('hist-body').addEventListener('click',e=>{const b=e.target.closest('button');i
   tSave();tStats();tHist();if(i===T.solves.length-1||p==='del')tResult();});
 const STAGE=['Cross','F2L','OLL','PLL'];
 function segsOf(sv){if(!sv.sp)return null;const pts=[0,...sv.sp,sv.t];const names=sv.sp.length===3?STAGE:STAGE.slice(1);return names.map((n,i)=>({n,v:pts[i+1]-pts[i]}));}
-function tHint(){const h={idle:T.insp?'화면을 누르면 15초 관찰을 시작해요':'화면을 길게 눌렀다 떼면 시작해요',done:'',
+function tHint(y0){if(y0==null)y0=$('t-time').getBoundingClientRect().top;const h={idle:T.insp?'화면을 누르면 15초 관찰을 시작해요':'화면을 길게 눌렀다 떼면 시작해요',done:'',
     hold:'초록색이 되면 손을 떼요',ready:'손을 떼면 시작해요',insp:'준비되면 길게 눌렀다 떼서 시작해요',
     run:T.split&&!T.prac?STAGE[T.splits.length]+(T.splits.length===3?'까지 끝나면 눌러서 멈춰요':(['를','을','을'][T.splits.length])+' 끝내면 화면을 눌러요'):(T.prac?T.prac.stage+'까지 맞추면 화면을 눌러 멈춰요':'아무 곳이나 누르면 멈춰요')}[T.state==='pending'?T._prev:T.state]||'';
   $('t-hint').textContent=h;const stEl=$('t-stage');
   const ensure=()=>{if(stEl.children.length!==4||!stEl.classList.contains('steps'))stEl.innerHTML=STAGE.map(x=>`<span><b>${x}</b><em class="mono"></em></span>`).join('');};
   if(T.state==='run'&&T.split&&!T.prac){const n=T.splits.length;ensure();stEl.className='tstage steps';
     [...stEl.children].forEach((sp,i)=>{sp.className=i<n?'done':i===n?'now':'';const em=sp.querySelector('em');if(i<n&&!em.textContent)em.textContent=fmtT(T.splits[i]-(i?T.splits[i-1]:0));if(i>=n)em.textContent='';});}
-  else if(T.split&&!T.prac){const was=stEl.classList.contains('steps');ensure();
-    if(!was){stEl.style.transition='none';stEl.className='tstage steps idle';void stEl.offsetWidth;stEl.style.transition='';} // 처음 켤 때는 보였다가 사라지는 페이드 없이 바로 숨긴다
-    else stEl.className='tstage steps idle';[...stEl.children].forEach(sp=>{sp.className='';sp.querySelector('em').textContent='';});}
   else{stEl.className='tstage';stEl.textContent=T.prac&&T.state==='run'?T.prac.stage+' 연습 중':'';}
   const pad=$('tpad');pad.classList.toggle('hold',T.state==='hold');pad.classList.toggle('ready',T.state==='ready');pad.classList.toggle('insp',T.state==='insp');
-  const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);liftCore(on);}
-function liftCore(on){const c=$('tcore');if(!c)return;if(!on){c.style.setProperty('--lift','0px');T._lifted=false;return;}if(T._lifted)return;T._lifted=true;
-  const prev=c.style.transition;c.style.transition='none';c.style.setProperty('--lift','0px');const r0=c.getBoundingClientRect();void c.offsetWidth;c.style.transition=prev;
-  const t=$('t-time').getBoundingClientRect();const base=t.top+t.height/2;void r0;
-  const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;c.style.setProperty('--lift',Math.round(vh/2-base)+'px');}
+  const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);liftCore(on,y0);}
+function liftCore(on,y0){const c=$('tcore');if(!c)return; // 실행 중에는 타이머를 화면 가운데로 올린다
+  // 단계 상자가 생기거나 없어져 레이아웃이 바뀌어도, 지금 보이는 위치에서 이어서 움직이게 한다(튀지 않게)
+  const tt=$('t-time').getBoundingClientRect();const m=getComputedStyle(c).transform;const ty=m&&m!=='none'?new DOMMatrix(m).m42:0;
+  const jump=y0==null?0:y0-tt.top;if(on===!!T._lifted&&Math.abs(jump)<0.5)return;T._lifted=on;
+  const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;const target=on?Math.round(vh/2-(tt.top-ty+tt.height/2)):0;
+  const prev=c.style.transition;c.style.transition='none';c.style.setProperty('--lift',(ty+jump)+'px');void c.offsetWidth;c.style.transition=prev;c.style.setProperty('--lift',target+'px');}
 function tResult(){const box=$('t-result');
   if(T.state==='run'||T.state==='hold'||T.state==='ready'||T.state==='insp'){box.classList.add('faded');return;}box.classList.remove('faded');
   if(T.prac){if(T.state!=='done'||!T.prac.last){box.innerHTML='';return;}const L=T.prac.last;let h='';
@@ -1550,11 +1545,11 @@ function tickInsp(){if(T.state!=='insp'&&T.state!=='hold'&&T.state!=='ready')ret
   if(T.state==='insp')$('t-time').textContent=el>=17?'DNF':el>=15?'+2':String(Math.ceil(15-el));requestAnimationFrame(tickInsp);}
 function startRun(){T.inspPen=0;if(T.inspT0){const el=(performance.now()-T.inspT0)/1000;T.inspPen=el>=17?'DNF':el>=15?2:0;}T.inspT0=0;
   T.state='run';T.splits=[];T.t0=performance.now();tHint();tResult();tickRun();}
-function stopRun(){const t=performance.now()-T.t0;cancelAnimationFrame(T.raf);
-  if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';$('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint();return;}
+function stopRun(){const t=performance.now()-T.t0;const y0=$('t-time').getBoundingClientRect().top;cancelAnimationFrame(T.raf);
+  if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';$('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint(y0);return;}
   const sv={t:Math.round(t),pen:T.inspPen||0,scr:T.scr,at:Date.now()};if(T.split&&T.splits.length===3)sv.sp=T.splits.map(Math.round);
   const prevBest=T.solves.map(solveMs).filter(x=>x!==Infinity);T._newBest=prevBest.length>0&&solveMs(sv)<Math.min(...prevBest);
-  T.solves.push(sv);T.state='done';$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();newScramble();tResult();tHint();}
+  T.solves.push(sv);T.state='done';$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();newScramble();tResult();tHint(y0);}
 
 /* ---------- 단계 연습: 다 맞춘 큐브에 준비 동작을 돌려 그 단계의 상황을 바로 만든다 ---------- */
 /* 공식 안의 큐브 전체 회전(x, y, z)을 없애고, 같은 효과의 면 동작으로 바꾼다 */
@@ -1644,13 +1639,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElemen
 /* 라이트, 다크, 기기 설정 따르기 전환 */
 const THEME_ICON={auto:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>',
   light:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></g></svg>',
-  dark:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" fill="currentColor"/></svg>'};
+  dark:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" fill="currentColor" transform="translate(.86 -.86)"/></svg>'};
 const THEME_LB={auto:'기기 설정을 따라요',light:'라이트 모드로 바꿨어요',dark:'다크 모드로 바꿨어요'};
 let theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{const t=localStorage.getItem('cube-theme');if(t==='light'||t==='dark')theme=t;}catch(e){}
 function applyTheme(){const r=document.documentElement;r.setAttribute('data-theme',theme);const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',theme==='dark'?'#0F1114':'#ECEEF1');
   document.querySelectorAll('.themebtn').forEach(b=>{b.innerHTML=THEME_ICON[theme];b.setAttribute('aria-label',theme==='dark'?'다크 모드. 누르면 라이트 모드로 바뀌어요':'라이트 모드. 누르면 다크 모드로 바뀌어요');});}
-document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('cube-theme',theme);}catch(e){}applyTheme();
-  b.classList.add('spin');clearTimeout(b._spin);b._spin=setTimeout(()=>b.classList.remove('spin'),400);}));
+document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('cube-theme',theme);}catch(e){}applyTheme();}));
 applyTheme();
 let toastTimer=0;function toast(msg){const t=$('toast');const m=msg.match(/^(.+?[요다]\.)\s+(.+)$/);t.innerHTML=m?`<b>${m[1]}</b><br>${m[2]}`:`<b>${msg}</b>`;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2800);}
 const TIPS={split:['구간 기록을 켰어요. 단계를 하나 끝낼 때마다 화면을 눌러요.','구간 기록을 껐어요.'],
