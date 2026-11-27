@@ -442,7 +442,8 @@ body.running .bnav{transform:translateY(100%);opacity:0}
 .chip .v{font-size:13px;font-weight:700;color:var(--ink)}
 .chip .re{width:15px;height:15px;color:var(--muted);flex:none;margin-left:2px;opacity:.75}
 .chip:active{background:var(--soft)}
-.themebtn svg{width:17px;height:17px;animation:themeSpin .35s cubic-bezier(.2,.8,.2,1)}
+.themebtn svg{width:17px;height:17px}
+.themebtn.spin svg{animation:themeSpin .35s cubic-bezier(.2,.8,.2,1)} /* 누를 때만. 화면 전환으로 다시 보일 때는 재생하지 않는다 */
 @keyframes themeSpin{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
 html{transition:background-color .25s ease}
 body,header,.bnav,.tile,.case,.mini,.chip,.sheet,.tabs,.hbtn,.scr,.tstats div{transition:background-color .25s ease,border-color .25s ease,color .25s ease}
@@ -859,19 +860,19 @@ function crossCol(st){const at=lookup(st);const byP={};for(const q of st)(byP[q.
   f.target=show.target;
   f.mark=(p,c)=>c==='D'&&p.join()===show.target&&show.target!=='0,-1,1'?' stroke="var(--mark)" stroke-width="2.2" stroke-linejoin="round"':'';return f;}
 
-/* 맞출 엣지가 뒤쪽이나 왼쪽에 있어 보이지 않으면, 그 스티커를 큐브 바깥 빈 모서리에 따로 그리고
-   점선으로 실제 자리를 가리킨다. 큐브 위에 겹쳐 그리면 앞면 스티커와 섞여 읽기 어렵다. */
-function crossXray(st,P,vis,col){if(!col.target)return '';const p=col.target.split(',').map(Number);const at=lookup(st);let o='';
+/* 맞출 엣지가 뒤쪽이나 왼쪽에 있어 보이지 않으면, 그 자리를 큐브 너머로 비쳐 보이게 그린다.
+   색은 앞면 격자(스티커 사이 틈) 아래에 깔고 점선 테두리만 위에 올려, 앞 스티커 위에 붙은 게 아니라 뒤에서 비쳐 보이게 한다. */
+function crossXray(st,P,vis,col){if(!col.target)return '';const p=col.target.split(',').map(Number);const at=lookup(st);let fill='',edge='';
   const own=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].filter(n=>p.every((v,i)=>n[i]===0||v===n[i]));if(own.some(n=>vis(n)))return ''; // 한 칸이라도 보이면 그대로 둔다
-  const A=[[13,9],[87,12],[12,90],[88,92]],used=new Set(),S=13; // 큐브 윤곽 바깥에 남는 네 모서리
-  for(const n of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){if(vis(n))continue;if(!p.every((v,i)=>n[i]===0||v===n[i]))continue;const c=at(p,n);if(!c)continue;
-    const m=P([0,1,2].map(i=>p[i]+n[i]*0.5)).map(t=>+t.toFixed(1));let k=-1,bd=1e9;
-    A.forEach((q,i)=>{const dd=(q[0]-m[0])**2+(q[1]-m[1])**2;if(!used.has(i)&&dd<bd){bd=dd;k=i;}});used.add(k);const [x,y]=A[k];
-    const lab=n[2]===-1?'뒤':n[2]===1?'앞':n[0]===-1?'왼쪽':'오른쪽';
-    o+=`<line x1="${m[0]}" y1="${m[1]}" x2="${x}" y2="${y}" stroke="var(--mark)" stroke-width="1.3" stroke-dasharray="1.5 2" stroke-linecap="round"/><circle cx="${m[0]}" cy="${m[1]}" r="2.2" fill="var(--mark)"/>`
-      +`<rect x="${x-S/2}" y="${y-S/2}" width="${S}" height="${S}" rx="2.5" fill="${COL[c]}" stroke="var(--mark)" stroke-width="2"/>`
-      +`<text x="${x}" y="${y<50?y+S/2+7:y-S/2-2.5}" text-anchor="middle" font-size="6.5" font-weight="700" fill="var(--mark)" stroke="var(--surface)" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">${lab}</text>`;}
-  return o;}
+  const quad=(q,n,hh)=>{const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
+    return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P([0,1,2].map(i=>q[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh)).map(t=>(+t).toFixed(2)).join(','));};
+  for(const n of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){if(vis(n))continue;if(!p.every((v,i)=>n[i]===0||v===n[i]))continue;const c=at(p,n);if(!c)continue;const pts=quad(p,n,0.44).join(' ');
+    fill+=`<polygon points="${pts}" fill="${COL[c]}" fill-opacity=".9"/>`;
+    edge+=`<polygon points="${pts}" fill="none" stroke="var(--mark)" stroke-width="1.8" stroke-dasharray="3 2" stroke-linejoin="round"/>`;}
+  if(!fill)return '';let grid='';
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)for(const n of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
+    const q=[x,y,z];if(!vis(n)||!q.every((v,i)=>n[i]===0||v===n[i]))continue;grid+='M'+quad(q,n,0.5).join('L')+'ZM'+quad(q,n,0.44).join('L')+'Z';}
+  return fill+`<path d="${grid}" fill="var(--plastic)" fill-rule="evenodd"/>`+edge;}
 function crossView(st,side){side=side||crossSide(st);const {P,vis,d,outline}=crossProj(side);const col=crossCol(st);const at=lookup(st);
   const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];const cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)cubies.push([x,y,z]);
   cubies.sort((a,b)=>d(a)-d(b));let o='<svg viewBox="2 0 96 100" aria-hidden="true">'+outline;
@@ -1640,7 +1641,8 @@ const THEME_LB={auto:'기기 설정을 따라요',light:'라이트 모드로 바
 let theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{const t=localStorage.getItem('cube-theme');if(t==='light'||t==='dark')theme=t;}catch(e){}
 function applyTheme(){const r=document.documentElement;r.setAttribute('data-theme',theme);const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',theme==='dark'?'#0F1114':'#ECEEF1');
   document.querySelectorAll('.themebtn').forEach(b=>{b.innerHTML=THEME_ICON[theme];b.setAttribute('aria-label',theme==='dark'?'다크 모드. 누르면 라이트 모드로 바뀌어요':'라이트 모드. 누르면 다크 모드로 바뀌어요');});}
-document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('cube-theme',theme);}catch(e){}applyTheme();}));
+document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('cube-theme',theme);}catch(e){}applyTheme();
+  b.classList.add('spin');clearTimeout(b._spin);b._spin=setTimeout(()=>b.classList.remove('spin'),400);}));
 applyTheme();
 let toastTimer=0;function toast(msg){const t=$('toast');const m=msg.match(/^(.+?[요다]\.)\s+(.+)$/);t.innerHTML=m?`<b>${m[1]}</b><br>${m[2]}`:`<b>${msg}</b>`;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2800);}
 const TIPS={split:['구간 기록을 켰어요. 단계를 하나 끝낼 때마다 화면을 눌러요.','구간 기록을 껐어요.'],
