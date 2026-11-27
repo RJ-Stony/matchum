@@ -448,6 +448,11 @@ html{transition:background-color .25s ease}
 body,header,.bnav,.tile,.case,.mini,.chip,.sheet,.tabs,.hbtn,.scr,.tstats div{transition:background-color .25s ease,border-color .25s ease,color .25s ease}
 body{transition:background-color .25s ease,color .25s ease,opacity .3s ease}
 html{background:var(--bg)}
+/* 공식 같은 시트가 열려 있는 동안 헤더와 아래 메뉴바를 밀어 넣고, 닫히면 다시 꺼낸다 */
+header{transition:background-color .25s ease,border-color .25s ease,color .25s ease,transform .32s cubic-bezier(.2,.85,.25,1),opacity .25s ease}
+.bnav{transition:background-color .25s ease,border-color .25s ease,transform .32s cubic-bezier(.2,.85,.25,1),opacity .25s ease}
+body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open) header{transform:translateY(-100%);opacity:0;pointer-events:none}
+body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open) .bnav{transform:translateY(100%);opacity:0;pointer-events:none}
 html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 보이지 않게, 준비된 뒤 한 번에 보여준다 */
 .thold{width:120px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px;opacity:0;transition:opacity .15s}
 .thold i{display:block;height:100%;width:0;background:var(--sR);border-radius:2px}
@@ -571,11 +576,10 @@ body.prac .tstats,body.prac .thist{display:none}
 /* 줄이 바뀌어도 오른쪽이 비지 않게, 각 줄의 묶음과 칸이 줄 너비를 나눠 채운다 */
 /* 손동작 묶음 단위로 줄을 바꾼다. 묶음 하나를 한 칸으로 보여 주고, 각 줄의 묶음이 늘어나 줄 끝까지 채운다 */
 .alts .chips,.corec .chips,.easy .chips{gap:6px}
-.alts .chg,.corec .chg,.easy .chg{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:space-evenly;gap:2px;height:30px;padding:0 6px;border-radius:8px;background:var(--surface)}
+.alts .chg,.corec .chg,.easy .chg{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 8px;border-radius:8px;background:var(--surface)} /* 묶음 안 간격은 늘 같게. 늘어난 너비는 양옆 여백으로 */
 .corec .chg{background:var(--soft)}
 .alts .chg:has(.pre),.corec .chg:has(.pre),.easy .chg:has(.pre){background:var(--accent);flex:0 0 auto}
-.alts .ch,.corec .ch,.easy .ch{background:transparent!important;min-width:0;height:auto;padding:0 3px;flex:0 0 auto}
-.alts .chips:after,.corec .chips:after,.easy .chips:after{content:'';flex:999 1 0}
+.alts .ch,.corec .ch,.easy .ch{background:transparent!important;min-width:0;height:auto;padding:0;flex:0 0 auto}
 .ch{font-style:normal;min-width:30px;height:28px;padding:0 6px;border-radius:7px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--ink)}
 .ch.pre{background:var(--accent);color:var(--accent-ink)}
 .core{grid-template-columns:1fr;gap:8px}
