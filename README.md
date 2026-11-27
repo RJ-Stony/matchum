@@ -1,16 +1,17 @@
 <p align="center">
-  <img src="icon.svg" width="88" alt="큐브픽 로고">
+  <img src="icon.svg" width="88" alt="맞춤법 로고">
 </p>
 
-<h1 align="center">큐브픽 CubePick</h1>
+<h1 align="center">맞춤법</h1>
 
 <p align="center">
+  <i>틀리기 쉬운 큐브, 맞춤법대로 맞추세요.</i><br><br>
   큐브 상황을 <b>그림으로 고르면</b> 맞는 공식을 바로 보여주는 모바일 웹앱<br>
-  <a href="https://rj-stony.github.io/cubepick/"><b>rj-stony.github.io/cubepick</b></a>
+  <a href="https://rj-stony.github.io/matchum/"><b>rj-stony.github.io/matchum</b></a>
 </p>
 
 <p align="center">
-  <img src="og.png" width="640" alt="큐브픽: 그림으로 고르면 공식이 나온다">
+  <img src="og.png" width="640" alt="맞춤법: 그림으로 고르면 공식이 나온다">
 </p>
 
 ## 무엇을 하나요

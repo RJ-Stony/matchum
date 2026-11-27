@@ -1,6 +1,6 @@
 {
-  "name": "큐브픽 · 큐브 공식 찾기",
-  "short_name": "큐브픽",
+  "name": "맞춤법 · 큐브 맞추는 법",
+  "short_name": "맞춤법",
   "description": "큐브 상황을 그림으로 골라 Cross, F2L, OLL, PLL 공식을 찾는 앱",
   "lang": "ko",
   "start_url": "./",
