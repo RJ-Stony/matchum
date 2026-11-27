@@ -1,0 +1,17 @@
+{
+  "name": "큐브픽 · 큐브 공식 찾기",
+  "short_name": "큐브픽",
+  "description": "큐브 상황을 그림으로 골라 Cross, F2L, OLL, PLL 공식을 찾는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ECEEF1",
+  "theme_color": "#ECEEF1",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
