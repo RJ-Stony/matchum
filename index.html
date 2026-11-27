@@ -1513,7 +1513,9 @@ function tHint(){const h={idle:T.insp?'화면을 누르면 15초 관찰을 시�
   const ensure=()=>{if(stEl.children.length!==4||!stEl.classList.contains('steps'))stEl.innerHTML=STAGE.map(x=>`<span><b>${x}</b><em class="mono"></em></span>`).join('');};
   if(T.state==='run'&&T.split&&!T.prac){const n=T.splits.length;ensure();stEl.className='tstage steps';
     [...stEl.children].forEach((sp,i)=>{sp.className=i<n?'done':i===n?'now':'';const em=sp.querySelector('em');if(i<n&&!em.textContent)em.textContent=fmtT(T.splits[i]-(i?T.splits[i-1]:0));if(i>=n)em.textContent='';});}
-  else if(T.split&&!T.prac){ensure();stEl.className='tstage steps idle';[...stEl.children].forEach(sp=>{sp.className='';sp.querySelector('em').textContent='';});}
+  else if(T.split&&!T.prac){const was=stEl.classList.contains('steps');ensure();
+    if(!was){stEl.style.transition='none';stEl.className='tstage steps idle';void stEl.offsetWidth;stEl.style.transition='';} // 처음 켤 때는 보였다가 사라지는 페이드 없이 바로 숨긴다
+    else stEl.className='tstage steps idle';[...stEl.children].forEach(sp=>{sp.className='';sp.querySelector('em').textContent='';});}
   else{stEl.className='tstage';stEl.textContent=T.prac&&T.state==='run'?T.prac.stage+' 연습 중':'';}
   const pad=$('tpad');pad.classList.toggle('hold',T.state==='hold');pad.classList.toggle('ready',T.state==='ready');pad.classList.toggle('insp',T.state==='insp');
   const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);liftCore(on);}
