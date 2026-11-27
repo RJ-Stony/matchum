@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('boot');setTimeout(()=>document.documentElement.classList.remove('boot'),2500)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>맞춤법 · 큐브 맞추는 법</title>
 <meta name="theme-color" content="#ECEEF1">
@@ -443,10 +444,13 @@ body.running .bnav{transform:translateY(100%);opacity:0}
 .chip .re{width:15px;height:15px;color:var(--muted);flex:none;margin-left:2px;opacity:.75}
 .chip:active{background:var(--soft)}
 .themebtn svg{width:17px;height:17px}
-.themebtn.spin svg{animation:themeSpin .35s cubic-bezier(.2,.8,.2,1)} /* 누를 때만. 화면 전환으로 다시 보일 때는 재생하지 않는다 */
-@keyframes themeSpin{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.themebtn.spin svg{animation:themeSpin .2s ease} /* 누를 때만. 화면 전환으로 다시 보일 때는 재생하지 않는다 */
+@keyframes themeSpin{from{opacity:0}to{opacity:1}}
 html{transition:background-color .25s ease}
 body,header,.bnav,.tile,.case,.mini,.chip,.sheet,.tabs,.hbtn,.scr,.tstats div{transition:background-color .25s ease,border-color .25s ease,color .25s ease}
+body{transition:background-color .25s ease,color .25s ease,opacity .3s ease}
+html{background:var(--bg)}
+html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 보이지 않게, 준비된 뒤 한 번에 보여준다 */
 .thold{width:120px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px;opacity:0;transition:opacity .15s}
 .thold i{display:block;height:100%;width:0;background:var(--sR);border-radius:2px}
 .tpad.hold .thold,.tpad.ready .thold{opacity:1}
@@ -1667,6 +1671,9 @@ $('t-help').onclick=openTHelp;$('thelp-close').onclick=closeTHelp;$('thelp-scrim
 dragToClose($('thelp-sheet'),$('thelp-scrim'),closeTHelp);
 dragToClose($('hist-sheet'),$('hist-scrim'),closeHist);
 
+
+// 첫 화면: 글꼴이 다 오면(최대 1초) 보여준다
+Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1000))]).then(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('boot')));
 </script>
 </body>
 </html>
