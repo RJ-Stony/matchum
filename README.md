@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="og.png" width="640" alt="맞춤법: 그림으로 고르면 공식이 나온다">
+  <img src="og.png" width="640" alt="맞춤법: 큐브에도 맞춤법이 있다">
 </p>
 
 ## 무엇을 하나요
