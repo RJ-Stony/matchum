@@ -868,35 +868,35 @@ function crossCol(st){const at=lookup(st);const byP={};for(const q of st)(byP[q.
 
 /* 맞출 엣지가 뒤쪽이나 왼쪽에 있어 보이지 않으면, 그 조각을 큐브 너머로 비쳐 보이게 그린다.
    조각을 점선 상자로 그려 깊이를 보여 주고, 숨은 스티커 색은 앞면 격자 아래에 깐다. 앞 스티커 위에 붙은 것처럼 보이지 않게 하려는 것. */
-function crossXray(st,P,vis,col){if(!col.target)return '';const p=col.target.split(',').map(Number);const at=lookup(st);let fill='';
+function crossXray(st,P,vis,col,neutral){if(!col.target)return '';const p=col.target.split(',').map(Number);const at=lookup(st);let fill='';
   const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
   const own=N.filter(n=>p.every((v,i)=>n[i]===0||v===n[i]));const wn=own.find(n=>at(p,n)==='D');
-  if(!wn||vis(wn))return ''; // 흰색 면이 보이면 그대로 둔다. 흰색 면이 안 보이는 쪽을 향하면, 숨은 색 면을 모두 비쳐 보인다
+  if(neutral?own.some(n=>vis(n)):(!wn||vis(wn)))return ''; // neutral이면 한 면이라도 보이면 그대로 둔다. 아니면 흰색 면이 보이면 그대로 둔다. 흰색 면이 안 보이는 쪽을 향하면, 숨은 색 면을 모두 비쳐 보인다
   const pt=v=>P(v).map(t=>(+t).toFixed(2));
   const quad=(q,n,hh)=>{const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
     return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pt([0,1,2].map(i=>q[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh)).join(','));};
-  for(const n of own){if(vis(n))continue;const c=at(p,n);if(c)fill+=`<polygon points="${quad(p,n,0.44).join(' ')}" fill="${COL[c]}" stroke="var(--plastic)" stroke-width="1.4" stroke-linejoin="round"/>`;} // 테두리가 있어야 밝은 회색 칸 위의 흰 스티커도 보인다
-  if(!fill)return '';let grid='',box='';
+  for(const n of own){if(vis(n))continue;if(neutral){fill+=`<polygon points="${quad(p,n,0.44).join(' ')}" fill="var(--hl-e)" fill-opacity=".45"/>`;continue;}const c=at(p,n);if(c)fill+=`<polygon points="${quad(p,n,0.44).join(' ')}" fill="${COL[c]}" stroke="var(--plastic)" stroke-width="1.4" stroke-linejoin="round"/>`;} // 테두리가 있어야 밝은 회색 칸 위의 흰 스티커도 보인다
+  if(!fill&&!neutral)return '';let grid='',box='';
   for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)for(const n of N){const q=[x,y,z];if(!vis(n)||!q.every((v,i)=>n[i]===0||v===n[i]))continue;grid+='M'+quad(q,n,0.5).join('L')+'ZM'+quad(q,n,0.44).join('L')+'Z';}
   const c8=[];for(const dx of [-.5,.5])for(const dy of [-.5,.5])for(const dz of [-.5,.5])c8.push([p[0]+dx,p[1]+dy,p[2]+dz]);
   for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){if([0,1,2].filter(k=>c8[i][k]!==c8[j][k]).length!==1)continue;const a=pt(c8[i]),b=pt(c8[j]);
     box+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--hl-e)" stroke-width="1.4" stroke-dasharray="2.5 1.8" stroke-linecap="round"/>`;}
   return `<path d="${grid}" fill="var(--plastic)" fill-rule="evenodd"/>`+fill+box;} // 숨은 색 면은 격자 위에 그려야 흰색도 끊기지 않고 보인다
-function crossView(st,side){side=side||crossSide(st);const {P,vis,d,outline}=crossProj(side);const col=crossCol(st);const at=lookup(st);
+function crossView(st,side,neutral){side=side||crossSide(st); // neutral: 흰색 면 방향을 아직 모를 때, 맞춰야 할 엣지를 회색 + 하늘색 테두리로만 보인다
+  const {P,vis,d,outline}=crossProj(side);const col=crossCol(st);const at=lookup(st);
   const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];const cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)cubies.push([x,y,z]);
   cubies.sort((a,b)=>d(a)-d(b));let o='<svg viewBox="2 0 96 100" aria-hidden="true">'+outline;
   for(const p of cubies)for(const n of N){if(!vis(n))continue;const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
     const quad=hh=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P([0,1,2].map(i=>p[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh)).map(t=>t.toFixed(2)).join(','));
     o+=`<polygon points="${quad(0.5).join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/>`;
-    const c=at(p,n);if(c)o+=`<polygon points="${quad(0.44).join(' ')}" fill="${col(p,n,c)}"${col.mark(p,c)}/>`;}
-  return o+crossXray(st,P,vis,col)+'</svg>';}
+    const c=at(p,n);if(!c)continue;const tg=neutral&&p.join()===col.target;
+    o+=tg?`<polygon points="${quad(0.44).join(' ')}" fill="var(--hl-e)" fill-opacity=".45" stroke="var(--hl-e)" stroke-width="2.6" stroke-linejoin="round"/>`:`<polygon points="${quad(0.44).join(' ')}" fill="${col(p,n,c)}"${col.mark(p,c)}/>`;}
+  return o+crossXray(st,P,vis,col,neutral)+'</svg>';}
 function _draw(tab,alg,r){const s=caseState(alg,r);if(tab==='Cross')return crossView(s);return tab==='F2L'?isoView(s):topView(s,tab,tab==='PLL'?caseState(alg,0):null,r);}
 /* ---------- 아이콘 ---------- */
 const svgOpen=(vb)=>`<svg viewBox="${vb}" aria-hidden="true">`;
 function gridIcon(cells,corners){ // 윗면 3x3. cells: 노란 칸 번호
   let o=svgOpen('0 0 30 30');for(let i=0;i<9;i++){o+=`<rect x="${(i%3)*10+1}" y="${Math.floor(i/3)*10+1}" width="8" height="8" rx="1.5" fill="${cells.includes(i)?'var(--sY)':'var(--off)'}"/>`;}return o+'</svg>';}
-function spotIcon(cell,color){let o=svgOpen('0 0 30 34');for(let i=0;i<9;i++)o+=`<rect x="${(i%3)*10+1}" y="${Math.floor(i/3)*10+1}" width="8" height="8" rx="1.5" fill="${i===cell?color:'var(--off)'}" stroke="var(--plastic)" stroke-width="${i===cell?1.2:0}"/>`;
-  return o+'<rect x="6" y="31" width="18" height="2.4" rx="1.2" fill="var(--muted)"/></svg>';}
 function hlIcon(v){ // PLL 첫 질문 보기. 실제 PLL 상황을 위에서 본 그림(topView)에, 양쪽 끝 칸 색이 같은 곳만 분홍 테두리로 표시한다
   const c=DATA.PLL.find(c=>c.hl===v);let st=null;
   for(let k=0;k<4&&!st;k++){const t=caseState(c.a,k);const f=stripOf(t,0);if(v!==1||f[0]===f[2])st=t;} // 1군데는 앞면 쪽에 오게 돌린다
@@ -967,20 +967,21 @@ const firstOf=(pool,key,v)=>pool.find(c=>c[key]===v);
 function steps(){
   const a=ans[tab];
   if(tab==='Cross'){const pick=(key,v,p)=>{const c=p.find(c=>c[key]===v);return c?draw('Cross',c.a,0):'';};
+    const posFig=(v,p)=>{const c=p.find(c=>c.pos===v);return c?crossView(caseState(c.a,0),null,true):'';}; // 자리 질문: 흰색 방향은 아직 모르니 중립으로
     const s=[{key:'lay',short:'층',title:'맞춰야 할 엣지는 몇 층에 있나요?',note:'흰 면을 바닥에 두고, 맞춰야 할 엣지와 같은 색 가운데 칸이 있는 면을 앞면으로 잡아요. 그림의 초록 면 = 지금 내 앞면이에요. 하늘색 테두리가 맞춰야 할 엣지이고, 보라색 부분은 그 엣지의 제자리예요.',
       opts:p=>[['top','3층에 있어요'],['mid','2층에 있어요'],['bot','1층에 있어요']].map(([v,l])=>({v,l,icon:layerIcon(v)}))}];
-    if(a.lay==='top')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 3층의 어느 자리에 있나요?',note:'위에서 내려다본 그림이에요. 그림의 아래쪽이 앞면이에요.',
-      opts:()=>[['F','앞쪽',7],['R','오른쪽',5],['B','뒤쪽',1],['L','왼쪽',3]].map(([v,l,c])=>({v,l,icon:spotIcon(c,COL.F)}))});
-    if(a.lay==='mid')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 2층의 어느 자리에 있나요?',note:'위에서 내려다본 그림이에요. 그림의 아래쪽이 앞면이에요.',
-      opts:()=>[['FR','앞 오른쪽',8],['FL','앞 왼쪽',6],['BR','뒤 오른쪽',2],['BL','뒤 왼쪽',0]].map(([v,l,c])=>({v,l,icon:spotIcon(c,COL.F)}))});
-    if(a.lay==='bot')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 1층의 어느 자리에 있나요?',note:'위에서 내려다본 그림이에요. 그림의 아래쪽이 앞면이에요. 앞쪽에 있으면 자리는 맞지만 색이 뒤집혀 있는 거예요.',
-      opts:()=>[['F','앞쪽 (뒤집혀 있어요)',7],['R','오른쪽',5],['B','뒤쪽',1],['L','왼쪽',3]].map(([v,l,c])=>({v,l,icon:spotIcon(c,COL.F)}))});
+    if(a.lay==='top')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 3층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요. 그림에서 보이지 않는 자리는 점선 상자로 표시해요.',
+      opts:p=>[['F','앞쪽'],['R','오른쪽'],['B','뒤쪽'],['L','왼쪽']].map(([v,l])=>({v,l,icon:posFig(v,p)}))});
+    if(a.lay==='mid')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 2층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요. 그림에서 보이지 않는 자리는 점선 상자로 표시해요.',
+      opts:p=>[['FR','앞면의 오른쪽'],['FL','앞면의 왼쪽'],['BR','뒷면의 오른쪽'],['BL','뒷면의 왼쪽']].map(([v,l])=>({v,l,icon:posFig(v,p)}))});
+    if(a.lay==='bot')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 1층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요. 앞쪽에 있으면 자리는 맞지만 색이 뒤집혀 있는 거예요.',
+      opts:p=>[['F','앞쪽 (뒤집혀 있어요)'],['R','오른쪽'],['B','뒤쪽'],['L','왼쪽']].map(([v,l])=>({v,l,icon:posFig(v,p)}))});
     s.push({key:'wd',short:'흰색',title:'엣지의 흰색 면은 어느 쪽을 향해 있나요?',note:'',
       opts:p=>{const SIDE={F:'앞쪽',R:'오른쪽',B:'뒤쪽',L:'왼쪽',FR:'앞쪽 또는 오른쪽',FL:'앞쪽 또는 왼쪽',BR:'뒤쪽 또는 오른쪽',BL:'뒤쪽 또는 왼쪽'};const L={up:'위쪽',side:SIDE[a.pos]||'옆쪽',down:'아래쪽',F:'앞쪽',R:'오른쪽',L:'왼쪽',B:'뒤쪽'};const ORD=['up','side','down','F','R','B','L'];return [...new Set(p.map(c=>c.wd))].sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y)).map(v=>({v,l:L[v],icon:pick('wd',v,p)}));}});
     return s;}
   if(tab==='F2L'){ // 질문 4개 + 결과 2개 중 고르기. 답은 실제 큐브 상태에서 계산한 값(f2lList)과 맞춘다
     const DIRL={U:'위쪽',D:'아래쪽',F:'앞쪽',B:'뒤쪽',R:'오른쪽',L:'왼쪽'};
-    const s=[{key:'loc',short:'페어',title:'페어(엣지와 코너)는 어디에 있나요?',note:'채울 슬롯이 앞 오른쪽에 오게 잡아요. 그림의 초록 면 = 지금 내 앞면이에요. 보라색 부분은 페어가 들어갈 슬롯이에요. 코너나 엣지가 슬롯 안에 있으면 색이 뒤집혀 있어도 슬롯에 있는 것으로 골라요.',
+    const s=[{key:'loc',short:'페어',title:'페어(엣지와 코너)는 어디에 있나요?',note:'채울 슬롯이 앞면의 오른쪽에 오게 잡아요. 그림의 초록 면 = 지금 내 앞면이에요. 보라색 부분은 페어가 들어갈 슬롯이에요. 코너나 엣지가 슬롯 안에 있으면 색이 뒤집혀 있어도 슬롯에 있는 것으로 골라요.',
       opts:()=>[['A','둘 다 3층에 있어요'],['B','엣지만 슬롯에 있어요'],['C','코너만 슬롯에 있어요'],['D','둘 다 슬롯에 있어요']].map(([v,l])=>({v,l,icon:locIcon(v)}))}];
     const cTop=a.loc==='A'||a.loc==='B';
     // 그림(cube3)에서 보이는 칸. 코너는 [위, 앞, 오른쪽], 엣지는 [위, 옆], 슬롯 안은 앞·오른쪽
@@ -996,7 +997,7 @@ function steps(){
       else{const col=wd?cornerCols(a.loc,undefined,wd):null;m['F:1,-1']=col?col('F'):GL;m['R:1,-1']=col?col('R'):GL;hl['F:1,-1']='c';hl['R:1,-1']='c';}};
     const edge=(m,hl,v)=>{if(v){const [u,x]=EK[v];m[u]=GR;hl[u]='e';if(x){m[x]=GR;hl[x]='e';}}else{m['F:1,0']=GL;m['R:1,0']=GL;hl['F:1,0']='e';hl['R:1,0']='e';}};
     if(cTop)s.push({key:'cpos',short:'코너 자리',title:'맞춰야 할 코너는 3층의 어느 자리에 있나요?',note:'분홍 테두리가 맞춰야 할 코너예요. 그림의 초록 면 = 지금 내 앞면이에요.',
-      opts:()=>[['FR','앞 오른쪽'],['FL','앞 왼쪽'],['BL','뒤 왼쪽'],['BR','뒤 오른쪽']].map(([v,l])=>{const m={},hl={};const [u,f,r]=CK[v];m[u]=GR;hl[u]='c';if(f){m[f]=GR;hl[f]='c';}if(r){m[r]=GR;hl[r]='c';}if(a.loc==='B')edge(m,hl,null);return {v,l,icon:cube3(m,hl)};})});
+      opts:()=>[['FR','앞면의 오른쪽'],['FL','앞면의 왼쪽'],['BL','뒷면의 왼쪽'],['BR','뒷면의 오른쪽']].map(([v,l])=>{const m={},hl={};const [u,f,r]=CK[v];m[u]=GR;hl[u]='c';if(f){m[f]=GR;hl[f]='c';}if(r){m[r]=GR;hl[r]='c';}if(a.loc==='B')edge(m,hl,null);return {v,l,icon:cube3(m,hl)};})});
     if(a.loc==='C')s.push({key:'epos',short:'엣지 자리',title:'맞춰야 할 엣지는 3층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요.',
       opts:()=>[['F','앞쪽'],['R','오른쪽'],['B','뒤쪽'],['L','왼쪽']].map(([v,l])=>{const m={},hl={};corner(m,hl,null);edge(m,hl,v);return {v,l,icon:cube3(m,hl)};})});
     s.push({key:'wd',short:'흰색 면',title:'코너의 흰색 면은 어느 쪽을 향해 있나요?',note:'분홍 테두리가 맞춰야 할 코너예요. 흰색 면이 그림에서 보이지 않는 쪽을 향해 있어도, 보이는 칸의 색으로 구분할 수 있어요.',
