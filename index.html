@@ -864,23 +864,24 @@ function crossCol(st){const at=lookup(st);const byP={};for(const q of st)(byP[q.
     if(o==='F'||(HOME[o]===k&&w.n[1]===-1))show.add(k);if(o==='F')show.target=k;}
   const f=(p,n,c)=>{const isC=p.filter(v=>v!==0).length===1;if(isC||show.has(p.join()))return COL[c];if(p.join()==='0,-1,1')return 'var(--slot)';return p[1]===-1?'var(--f2l-u)':'var(--f2l-lo)';};
   f.target=show.target;
-  f.mark=(p,c)=>c==='D'&&p.join()===show.target&&show.target!=='0,-1,1'?' stroke="var(--hl-e)" stroke-width="2.4" stroke-linejoin="round"':'';return f;}
+  f.mark=(p,c)=>c==='D'&&p.join()===show.target?' stroke="var(--hl-e)" stroke-width="2.4" stroke-linejoin="round"':'';return f;}
 
 /* 맞출 엣지가 뒤쪽이나 왼쪽에 있어 보이지 않으면, 그 조각을 큐브 너머로 비쳐 보이게 그린다.
    조각을 점선 상자로 그려 깊이를 보여 주고, 숨은 스티커 색은 앞면 격자 아래에 깐다. 앞 스티커 위에 붙은 것처럼 보이지 않게 하려는 것. */
 function crossXray(st,P,vis,col){if(!col.target)return '';const p=col.target.split(',').map(Number);const at=lookup(st);let fill='';
   const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-  if(N.some(n=>vis(n)&&p.every((v,i)=>n[i]===0||v===n[i])))return ''; // 한 칸이라도 보이면 그대로 둔다
+  const own=N.filter(n=>p.every((v,i)=>n[i]===0||v===n[i]));const wn=own.find(n=>at(p,n)==='D');
+  if(!wn||vis(wn))return ''; // 흰색 면이 보이면 그대로 둔다. 흰색 면이 안 보이는 쪽을 향하면, 숨은 색 면을 모두 비쳐 보인다
   const pt=v=>P(v).map(t=>(+t).toFixed(2));
   const quad=(q,n,hh)=>{const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
     return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pt([0,1,2].map(i=>q[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh)).join(','));};
-  for(const n of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){if(vis(n)||!p.every((v,i)=>n[i]===0||v===n[i]))continue;const c=at(p,n);if(c)fill+=`<polygon points="${quad(p,n,0.44).join(' ')}" fill="${COL[c]}" stroke="var(--plastic)" stroke-width="1.4" stroke-linejoin="round"/>`;} // 테두리가 있어야 밝은 회색 칸 위의 흰 스티커도 보인다
+  for(const n of own){if(vis(n))continue;const c=at(p,n);if(c)fill+=`<polygon points="${quad(p,n,0.44).join(' ')}" fill="${COL[c]}" stroke="var(--plastic)" stroke-width="1.4" stroke-linejoin="round"/>`;} // 테두리가 있어야 밝은 회색 칸 위의 흰 스티커도 보인다
   if(!fill)return '';let grid='',box='';
   for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)for(const n of N){const q=[x,y,z];if(!vis(n)||!q.every((v,i)=>n[i]===0||v===n[i]))continue;grid+='M'+quad(q,n,0.5).join('L')+'ZM'+quad(q,n,0.44).join('L')+'Z';}
   const c8=[];for(const dx of [-.5,.5])for(const dy of [-.5,.5])for(const dz of [-.5,.5])c8.push([p[0]+dx,p[1]+dy,p[2]+dz]);
   for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){if([0,1,2].filter(k=>c8[i][k]!==c8[j][k]).length!==1)continue;const a=pt(c8[i]),b=pt(c8[j]);
     box+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--hl-e)" stroke-width="1.4" stroke-dasharray="2.5 1.8" stroke-linecap="round"/>`;}
-  return fill+`<path d="${grid}" fill="var(--plastic)" fill-rule="evenodd"/>`+box;}
+  return `<path d="${grid}" fill="var(--plastic)" fill-rule="evenodd"/>`+fill+box;} // 숨은 색 면은 격자 위에 그려야 흰색도 끊기지 않고 보인다
 function crossView(st,side){side=side||crossSide(st);const {P,vis,d,outline}=crossProj(side);const col=crossCol(st);const at=lookup(st);
   const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];const cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)cubies.push([x,y,z]);
   cubies.sort((a,b)=>d(a)-d(b));let o='<svg viewBox="2 0 96 100" aria-hidden="true">'+outline;
@@ -896,10 +897,17 @@ function gridIcon(cells,corners){ // 윗면 3x3. cells: 노란 칸 번호
   let o=svgOpen('0 0 30 30');for(let i=0;i<9;i++){o+=`<rect x="${(i%3)*10+1}" y="${Math.floor(i/3)*10+1}" width="8" height="8" rx="1.5" fill="${cells.includes(i)?'var(--sY)':'var(--off)'}"/>`;}return o+'</svg>';}
 function spotIcon(cell,color){let o=svgOpen('0 0 30 34');for(let i=0;i<9;i++)o+=`<rect x="${(i%3)*10+1}" y="${Math.floor(i/3)*10+1}" width="8" height="8" rx="1.5" fill="${i===cell?color:'var(--off)'}" stroke="var(--plastic)" stroke-width="${i===cell?1.2:0}"/>`;
   return o+'<rect x="6" y="31" width="18" height="2.4" rx="1.2" fill="var(--muted)"/></svg>';}
-function sideIcon(sides,mark){ // mark: 각 옆면 맨 윗줄의 양쪽 구석 칸을 분홍 테두리로 표시 // 윗면과 옆면 윗줄. sides: 위, 오른쪽, 아래, 왼쪽 띠의 면 글자
-  let o=svgOpen('0 0 30 30')+'<rect x="7" y="7" width="16" height="16" rx="2" fill="var(--sY)"/>';
+function sideIcon(sides,mark){ // 윗면과 네 옆면의 3층. sides: 위, 오른쪽, 아래, 왼쪽 띠의 면 글자
+  // mark: 가운데 칸은 숨기고, 양쪽 끝 칸 색이 같은 곳만 분홍 괄호로 이어 표시한다(괄호 수 = 답)
+  let o=svgOpen(mark?'-4 -4 38 38':'0 0 30 30')+'<rect x="7" y="7" width="16" height="16" rx="2" fill="var(--sY)"/>';
   const pos=[i=>[7+i*5.6,1.5,4.6,4],i=>[24.5,7+i*5.6,4,4.6],i=>[7+(2-i)*5.6,24.5,4.6,4],i=>[1.5,7+(2-i)*5.6,4,4.6]];
-  sides.forEach((str,k)=>{for(let i=0;i<3;i++){const [x,y,w,h]=pos[k](i);o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${COL[str[i]]}"${mark&&i!==1?' stroke="var(--hl-c)" stroke-width="1.1"':''}/>`;}});return o+'</svg>';}
+  sides.forEach((str,k)=>{for(let i=0;i<3;i++){const [x,y,w,h]=pos[k](i);
+      o+=mark&&i===1?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="var(--off)" opacity=".18"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${COL[str[i]]}"${mark?' stroke="var(--plastic)" stroke-width=".6"':''}/>`;}
+    if(mark&&str[0]===str[2]){const d=2.6;const [x0,y0,w0,h0]=pos[k](0),[x2,y2,w2,h2]=pos[k](2);
+      const c0=[x0+w0/2,y0+h0/2],c2=[x2+w2/2,y2+h2/2];const out=[[0,-1],[1,0],[0,1],[-1,0]][k];const off=(k%2?w0:h0)/2+d;
+      const A=[c0[0]+out[0]*off,c0[1]+out[1]*off],B=[c2[0]+out[0]*off,c2[1]+out[1]*off];
+      o+=`<path d="M${c0[0]+out[0]*(off-d+.6)} ${c0[1]+out[1]*(off-d+.6)}L${A[0]} ${A[1]}L${B[0]} ${B[1]}L${c2[0]+out[0]*(off-d+.6)} ${c2[1]+out[1]*(off-d+.6)}" fill="none" stroke="var(--hl-c)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;}});
+  return o+'</svg>';}
 function stripIcon(cs){return svgOpen('0 0 40 40')+cs.map((c,i)=>`<rect x="${3+i*12}" y="14" width="10" height="12" rx="2" fill="${COL[c]}" stroke="var(--plastic)" stroke-width="1"/>`).join('')+'</svg>';}
 function diamond(pos){const k=5,cx=15,cy=15,h=k*0.9;let o=svgOpen('0 0 30 30');
   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){const X=cx+(x-z)*k,Y=cy+(x+z)*k;const isC=x===1&&z===1,isE=(x+','+z)===pos;
@@ -971,7 +979,7 @@ function steps(){
     if(a.lay==='bot')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 1층의 어느 자리에 있나요?',note:'위에서 내려다본 그림이에요. 그림의 아래쪽이 앞면이에요. 앞쪽에 있으면 자리는 맞지만 색이 뒤집혀 있는 거예요.',
       opts:()=>[['F','앞쪽 (뒤집혀 있어요)',7],['R','오른쪽',5],['B','뒤쪽',1],['L','왼쪽',3]].map(([v,l,c])=>({v,l,icon:spotIcon(c,COL.F)}))});
     s.push({key:'wd',short:'흰색',title:'엣지의 흰색 면은 어느 쪽을 향해 있나요?',note:'',
-      opts:p=>{const SIDE={F:'앞쪽',R:'오른쪽',B:'뒤쪽',L:'왼쪽',FR:'앞쪽 또는 오른쪽',FL:'앞쪽 또는 왼쪽',BR:'뒤쪽 또는 오른쪽',BL:'뒤쪽 또는 왼쪽'};const L={up:'위쪽',side:SIDE[a.pos]||'옆쪽',down:'아래쪽',F:'앞쪽',R:'오른쪽',L:'왼쪽',B:'뒤쪽'};return [...new Set(p.map(c=>c.wd))].map(v=>({v,l:L[v],icon:pick('wd',v,p)}));}});
+      opts:p=>{const SIDE={F:'앞쪽',R:'오른쪽',B:'뒤쪽',L:'왼쪽',FR:'앞쪽 또는 오른쪽',FL:'앞쪽 또는 왼쪽',BR:'뒤쪽 또는 오른쪽',BL:'뒤쪽 또는 왼쪽'};const L={up:'위쪽',side:SIDE[a.pos]||'옆쪽',down:'아래쪽',F:'앞쪽',R:'오른쪽',L:'왼쪽',B:'뒤쪽'};const ORD=['up','side','down','F','R','B','L'];return [...new Set(p.map(c=>c.wd))].sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y)).map(v=>({v,l:L[v],icon:pick('wd',v,p)}));}});
     return s;}
   if(tab==='F2L'){ // 질문 4개 + 결과 2개 중 고르기. 답은 실제 큐브 상태에서 계산한 값(f2lList)과 맞춘다
     const DIRL={U:'위쪽',D:'아래쪽',F:'앞쪽',B:'뒤쪽',R:'오른쪽',L:'왼쪽'};
@@ -1006,10 +1014,10 @@ function steps(){
     {key:'corners',short:'구석',title:'노란 구석 칸은 몇 개인가요?',note:'구석 칸은 윗면의 네 귀퉁이 칸이에요.',
      opts:()=>[0,1,2,4].map(v=>({v,l:v+'개',icon:gridIcon([...SHAPE_CELLS[a.shape||'dot'],...CORNER_CELLS[v]])}))}];
   return [
-    {key:'hl',short:'구석 칸',title:'표시한 두 칸의 색이 같은 옆면은 몇 개인가요?',note:'분홍 테두리로 표시한 칸은 각 옆면 맨 윗줄의 양쪽 구석 칸이에요. 가운데 칸은 보지 않아요.',
-     opts:()=>[[0,'없어요',['LBF','FRB','BLR','RFL']],[1,'1개',['LBL','FRB','RFB','BLF']],[4,'4개 모두',['LRL','FBF','RLR','BFB']]].map(([v,l,sd])=>({v,l,icon:sideIcon(sd,true)}))},
-    {key:'bars',short:'한 줄',title:'맨 윗줄 세 칸의 색이 모두 같은 옆면이 있나요?',note:'네 옆면의 맨 윗줄을 봐요.',
-     opts:()=>[[1,'있어요',['R','R','R']],[0,'없어요',['R','B','R']]].map(([v,l,cs])=>({v,l,icon:stripIcon(cs)}))}];
+    {key:'hl',short:'양쪽 끝',title:'옆면 3층의 양쪽 끝 칸이 같은 색인 곳은 몇 군데인가요?',note:'옆면 3층은 옆면의 맨 위 가로 세 칸이에요. 가운데 칸은 빼고 양쪽 끝 두 칸만 비교해요. 그림에서 분홍 괄호로 이은 곳이 양쪽 끝 칸 색이 같은 곳이에요.',
+     opts:()=>[[0,'없어요',['LBF','FRB','BLR','RFL']],[1,'한 군데',['LBL','FRB','RFB','BLF']],[4,'네 군데 모두',['LRL','FBF','RLR','BFB']]].map(([v,l,sd])=>({v,l,icon:sideIcon(sd,true)}))},
+    {key:'bars',short:'한 줄',title:'옆면 3층의 세 칸이 모두 같은 색인 곳이 있나요?',note:'네 옆면의 3층(맨 위 가로 세 칸)을 돌아가며 봐요.',
+     opts:()=>[[0,'없어요',['R','B','R']],[1,'있어요',['R','R','R']]].map(([v,l,cs])=>({v,l,icon:stripIcon(cs)}))}];
 }
 /* ---------- 상태 ---------- */
 /* 사용자가 고른 공식(상황마다 여러 공식 중 하나)을 불러온다 */
@@ -1055,8 +1063,10 @@ function turns(c){return (baseTurns(c)+(turn[tab+c.n]||0))%4;}
    남은 경우를 네 방향으로 돌린 상태까지 모두 후보로 두고, 옆면 윗줄을 묻는 질문으로 하나만 남긴다 */
 const SIDES=[['앞면',[[-1,1,1],[0,1,1],[1,1,1]],[0,0,1]],['오른쪽 면',[[1,1,1],[1,1,0],[1,1,-1]],[1,0,0]],['뒷면',[[1,1,-1],[0,1,-1],[-1,1,-1]],[0,0,-1]],['왼쪽 면',[[-1,1,-1],[-1,1,0],[-1,1,1]],[-1,0,0]]];
 function stripOf(st,sd){const at=lookup(st);const [,cells,n]=SIDES[sd];return cells.map(p=>at(p,n));}
-const OLL_LABEL={'000':'노란 칸 없음','100':'왼쪽 구석 칸','010':'가운데 칸','001':'오른쪽 구석 칸','110':'왼쪽 두 칸','101':'양쪽 구석 칸','011':'오른쪽 두 칸','111':'세 칸 모두'};
-const PLL_LABEL={all:['세 칸이 같은 색',['R','R','R']],ends:['양쪽 구석 칸만 같은 색',['R','B','R']],left2:['왼쪽 두 칸이 같은 색',['R','R','B']],right2:['오른쪽 두 칸이 같은 색',['B','R','R']],none:['세 칸이 모두 다른 색',['R','B','F']]};
+const OLL_LABEL={'000':'노란 칸 없음','100':'왼쪽 끝 칸','010':'가운데 칸','001':'오른쪽 끝 칸','110':'왼쪽 두 칸','101':'양쪽 끝 칸','011':'오른쪽 두 칸','111':'세 칸 모두'};
+// 보기 순서: 없음 → 한 칸 → 두 칸 → 모두. (Object.keys는 '100' 같은 숫자 모양 키를 앞으로 보내 순서가 섞이므로 배열로 둔다)
+const OLL_ORDER=['000','100','010','001','110','101','011','111'];
+const PLL_LABEL={all:['세 칸이 같은 색',['R','R','R']],ends:['양쪽 끝 칸만 같은 색',['R','B','R']],left2:['왼쪽 두 칸이 같은 색',['R','R','B']],right2:['오른쪽 두 칸이 같은 색',['B','R','R']],none:['세 칸이 모두 다른 색',['R','B','F']]};
 function pllPat(a){const [x,y,z]=a;if(x===y&&y===z)return 'all';if(x===z)return 'ends';if(x===y)return 'left2';if(y===z)return 'right2';return 'none';}
 function ollStripIcon(code){return svgOpen('0 0 40 40')+[...code].map((b,i)=>`<rect x="${3+i*12}" y="14" width="10" height="12" rx="2" fill="${b==='1'?'var(--sY)':'var(--off)'}" stroke="var(--plastic)" stroke-width="1"/>`).join('')+'</svg>';}
 function ctxIcon(sd,cols){ // 위에서 본 윗면 그림에서 sd 옆면의 윗줄만 칠한다
@@ -1069,13 +1079,13 @@ function ctxIcon(sd,cols){ // 위에서 본 윗면 그림에서 sd 옆면의 윗
   return o+'</svg>';}
 function oQuestions(){const order=[0,1,3,2];const qs=[];
   for(const sd of order){const nm=SIDES[sd][0];
-    if(tab==='OLL')qs.push({key:'o'+sd,short:nm,title:`${nm} 맨 윗줄은 어디가 노란가요?`,note:`큐브를 돌리지 않고 ${nm}의 맨 윗줄을 봐요. 왼쪽·오른쪽은 ${nm}을 마주 봤을 때 기준이에요. 그림의 아래쪽이 앞면이에요.`,
+    if(tab==='OLL')qs.push({key:'o'+sd,short:nm,title:`${nm}의 3층은 어디가 노란 칸인가요?`,note:`큐브를 돌리지 않고 ${nm}의 3층(맨 위 가로 세 칸)을 봐요. 왼쪽·오른쪽은 ${nm}을 마주 봤을 때 기준이에요. 그림의 아래쪽이 앞면이에요.`,
       ev:st=>stripOf(st,sd).map(c=>c==='U'?1:0).join(''),label:v=>OLL_LABEL[v],icon:v=>ctxIcon(sd,[...v].map(b=>b==='1'?'var(--sY)':'var(--off)'))});
-    else qs.push({key:'o'+sd,short:nm,title:`${nm} 맨 윗줄은 어떤 모양인가요?`,note:`큐브를 돌리지 않고 ${nm} 맨 윗줄 세 칸의 색을 비교해요. 왼쪽·오른쪽은 ${nm}을 마주 봤을 때 기준이에요. 그림의 아래쪽이 앞면이에요.`,
+    else qs.push({key:'o'+sd,short:nm,title:`${nm}의 3층은 어떤 모양인가요?`,note:`큐브를 돌리지 않고 ${nm}의 3층(맨 위 가로 세 칸) 색을 비교해요. 왼쪽·오른쪽은 ${nm}을 마주 봤을 때 기준이에요. 그림의 아래쪽이 앞면이에요.`,
       ev:st=>pllPat(stripOf(st,sd)),label:v=>PLL_LABEL[v][0],icon:v=>ctxIcon(sd,PLL_LABEL[v][1].map(c=>COL[c]))});}
-  if(tab==='PLL')qs.push({key:'pc',short:'가운데 칸',title:'앞면 가운데 칸과 같은 색은 어디인가요?',note:'앞면 맨 윗줄 가운데 칸의 색이 왼쪽 면과 오른쪽 면 중 어느 쪽 양쪽 구석 칸 색과 같은지 봐요.',
+  if(tab==='PLL')qs.push({key:'pc',short:'가운데 칸',title:'앞면 가운데 칸과 같은 색은 어디인가요?',note:'앞면 3층 가운데 칸의 색이 왼쪽 면과 오른쪽 면 중 어느 쪽 3층 양쪽 끝 칸 색과 같은지 봐요.',
     ev:st=>{const m=stripOf(st,0)[1],L=stripOf(st,3),R=stripOf(st,1);if(L[0]===L[2]&&L[0]===m)return 'L';if(R[0]===R[2]&&R[0]===m)return 'R';return 'N';},
-    label:v=>({L:'왼쪽 면 구석 칸과 같아요',R:'오른쪽 면 구석 칸과 같아요',N:'둘 다 아니에요'})[v],icon:()=>''});
+    label:v=>({L:'왼쪽 면 끝 칸과 같아요',R:'오른쪽 면 끝 칸과 같아요',N:'둘 다 아니에요'})[v],icon:()=>''});
   return qs;}
 function viewSig(st){if(tab==='OLL'){const at=lookup(st);let o='';for(let z=-1;z<=1;z++)for(let x=-1;x<=1;x++)o+=at([x,1,z],[0,1,0])==='U'?1:0;return o+[0,1,2,3].map(sd=>stripOf(st,sd).map(c=>c==='U'?1:0).join('')).join('');}
   const all=[0,1,2,3].flatMap(sd=>stripOf(st,sd));const mp={};let i=0;return all.map(c=>mp[c]??(mp[c]=i++)).join('');}
@@ -1086,14 +1096,14 @@ function candidates(){if(tab==='F2L'||tab==='Cross')return null;const seen=new S
   const qs=oQuestions();const ev=(p,q)=>p.ev[q.key]!==undefined?p.ev[q.key]:(p.ev[q.key]=q.ev(p.st));return out.filter(p=>qs.every(q=>ans[tab][q.key]===undefined||ev(p,q)===ans[tab][q.key])&&(ans[tab].pick===undefined||p.c.n+'|'+p.k===ans[tab].pick));}
 const PICK_MAX=9;
 function pickStep(cand){const q={key:'pick',short:'모양',title:'내 큐브와 같은 그림을 선택해 주세요',
-    note:tab==='OLL'?'큐브를 돌리지 않은 상태에서 확인해요. 그림의 아래쪽이 앞면이에요. 윗면과 옆면 윗줄의 노란 칸 위치가 같은 그림을 선택해요.':'큐브를 돌리지 않은 상태에서 확인해요. 그림의 아래쪽이 앞면이에요. 색은 달라도, 같은 색끼리 놓인 무늬가 같은 그림을 선택해요.',
+    note:tab==='OLL'?'큐브를 돌리지 않은 상태에서 확인해요. 그림의 아래쪽이 앞면이에요. 윗면과 옆면 3층의 노란 칸 위치가 같은 그림을 선택해요.':'큐브를 돌리지 않은 상태에서 확인해요. 그림의 아래쪽이 앞면이에요. 색은 달라도, 같은 색끼리 놓인 무늬가 같은 그림을 선택해요.',
     label:()=>'그림 선택',icon:v=>{const p=cand.find(x=>x.c.n+'|'+x.k===v)||{st:caseState(DATA[tab].find(c=>c.n===v.split('|')[0]).a,+v.split('|')[1])};return topView(p.st,tab==='OLL'?'OLL':'PLLC');}};
   return {q,opts:cand.map(p=>({v:p.c.n+'|'+p.k,l:'',icon:topView(p.st,tab==='OLL'?'OLL':'PLLC'),n:null}))};}
 function orientStep(){const cand=candidates();if(!cand||cand.length<=1)return null;
   if(cand.length<=PICK_MAX&&ans[tab].pick===undefined)return pickStep(cand);
   const qs=oQuestions().filter(q=>ans[tab][q.key]===undefined);let best=null;
   for(const q of qs){const vals=[...new Set(cand.map(p=>q.ev(p.st)))];if(vals.length>=2&&(!best||vals.length>best.vals.length))best={q,vals};if(best&&best.vals.length===cand.length)break;}
-  if(!best)return null;const q=best.q;const order=tab==='OLL'?Object.keys(OLL_LABEL):Object.keys(PLL_LABEL).concat(['L','R','N']);best.vals.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  if(!best)return null;const q=best.q;const order=tab==='OLL'?OLL_ORDER:['none','ends','left2','right2','all','L','R','N'];best.vals.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
   return {q,opts:best.vals.map(v=>({v,l:q.label(v),icon:q.icon(v),n:null}))};}
 const resultK={};
 /* 다음에 물을 질문. 남은 경우가 2개 이하이면 바로 결과로 간다 */
@@ -1149,7 +1159,7 @@ function allView(){
   {const seg=`<div class="seg enter"><button data-am="map" aria-pressed="${allMode==='map'}">주요 공식</button><button data-am="num" aria-pressed="${allMode==='num'}">모양별 목록</button></div>`;if(allMode==='map')return seg+mapView();return seg+allList();}
   return allList();}
 function allList(){
-  const groups={Cross:['lay',{top:'3층에 있어요',mid:'2층에 있어요',bot:'1층에 있어요'}],F2L:['loc',{A:'페어가 둘 다 3층에 있어요',B:'엣지만 슬롯에 있어요',C:'코너만 슬롯에 있어요',D:'페어가 둘 다 슬롯에 있어요'}],OLL:['shape',{dot:'가운데 한 칸뿐이에요',L:'ㄱ자 모양이에요',line:'일자 모양이에요',cross:'십자 모양이에요'}],PLL:['hl',{0:'양쪽 구석 칸 색이 같은 옆면 없음',1:'양쪽 구석 칸 색이 같은 옆면 1개',4:'양쪽 구석 칸 색이 같은 옆면 4개'}]}[tab];
+  const groups={Cross:['lay',{top:'3층에 있어요',mid:'2층에 있어요',bot:'1층에 있어요'}],F2L:['loc',{A:'페어가 둘 다 3층에 있어요',B:'엣지만 슬롯에 있어요',C:'코너만 슬롯에 있어요',D:'페어가 둘 다 슬롯에 있어요'}],OLL:['shape',{dot:'가운데 한 칸뿐이에요',L:'ㄱ자 모양이에요',line:'일자 모양이에요',cross:'십자 모양이에요'}],PLL:['hl',{0:'양쪽 끝 칸이 같은 색인 곳 없음',1:'양쪽 끝 칸이 같은 색인 곳 한 군데',4:'양쪽 끝 칸이 같은 색인 곳 네 군데'}]}[tab];
   let h='';let d=0;
   for(const k in groups[1]){const list=DATA[tab].filter(c=>String(c[groups[0]])===k);if(!list.length)continue;
     h+=`<section class="group"><h3>${groups[1][k]}<span>${list.length}개</span></h3><div class="grid">${list.map(c=>`<button class="mini" style="--d:${Math.min(d++,12)}" data-open="${c.n}">${draw(tab,c.a,0)}<b>${nameOf(tab,c)}</b></button>`).join('')}</div></section>`;}
