@@ -1008,7 +1008,7 @@ function steps(){
   if(tab==='OLL')return [
     {key:'shape',short:'모양',title:'노란 면은 어떤 모양을 하고 있나요?',note:'윗면의 구석 칸은 빼고, 가운데 칸과 그 위·아래·왼쪽·오른쪽 칸만 봐요.',
      opts:()=>[['dot','가운데 한 칸뿐이에요'],['L','ㄱ자 모양이에요'],['line','일자 모양이에요'],['cross','십자 모양이에요']].map(([v,l])=>({v,l,icon:gridIcon(SHAPE_CELLS[v])}))},
-    {key:'corners',short:'구석',title:'노란 구석 칸은 몇 개인가요?',note:'구석 칸은 윗면의 네 귀퉁이 칸이에요.',
+    {key:'corners',short:'구석',title:'구석이 노란 칸은 몇 개인가요?',note:'구석 칸은 윗면의 네 귀퉁이 칸이에요.',
      opts:()=>[0,1,2,4].map(v=>({v,l:v+'개',icon:gridIcon([...SHAPE_CELLS[a.shape||'dot'],...CORNER_CELLS[v]])}))}];
   return [
     {key:'hl',short:'양쪽 끝',title:'양쪽 끝 칸이 같은 색인 곳은 몇 군데인가요?',note:'윗면 둘레의 네 옆면에서, 3층 세 칸 중 양쪽 끝 두 칸의 색을 비교해요. 가운데 칸은 보지 않아요. 그림에서 분홍 테두리가 양쪽 끝 칸 색이 같은 곳이에요.',
