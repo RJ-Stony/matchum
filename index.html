@@ -103,6 +103,8 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .case:active,.btn:active,.chip:active{transform:scale(.97)}
 .tile:active{background:var(--soft)}
 /* 결과 */
+.vl{display:block;font-size:11px;font-weight:600;color:var(--muted);text-align:center;margin-top:2px}
+#sh-fig .vl{margin:-2px 0 6px}
 .diff{margin-top:6px;font-size:12px;font-weight:600;color:var(--muted)}
 .reshead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 0 4px}
 .reshead b{font-size:21px}
@@ -845,13 +847,19 @@ function draw(tab,alg,r){const k=tab+'|'+alg+'|'+(r||0);let v=_drawCache.get(k);
 /* ---------- Cross 그림: 흰색이 아래에 있으니 아래에서 올려다본 모습으로 그린다 ----------
    맞출 엣지(흰색-초록), 가운데 칸, 제자리에 있는 다른 흰 엣지만 색을 칠하고, 맞출 자리는 보라색으로 표시한다.
    엣지가 뒤 왼쪽에 있으면 오른쪽에서는 보이지 않으므로 왼쪽 아래에서 본 모습으로 그린다. */
-function crossSide(st){return 'R';
-  const q=st.find(q=>q.c==='D'&&st.filter(o=>o.p.join()===q.p.join()).length===2&&st.some(o=>o!==q&&o.p.join()===q.p.join()&&o.c==='F'));if(!q)return 'R';if(q.p[0]===0&&q.p[2]<0)return 'B';return q.p[0]<0&&q.p[2]<=0?'L':'R';}
+/* 시점: R 앞 오른쪽 아래(기본), L 앞 왼쪽 아래, RU 앞 오른쪽 위, LU 앞 왼쪽 위. 모두 초록 앞면이 나를 본다.
+   맞춰야 할 엣지의 흰색 면이 보이는 시점을 고른다(다른 색 면까지 보이면 더 좋다). 흰색 면이 뒤쪽이면 어느 시점에서도 안 보이므로 기본 시점에 비쳐 보이게 그린다 */
+const VIEW_LABEL={L:'왼쪽에서 본 모습',RU:'위에서 본 모습',LU:'왼쪽 위에서 본 모습'};
+function crossSide(st){const col=crossCol(st);if(!col.target)return 'R';const p=col.target.split(',').map(Number);const at=lookup(st);
+  const own=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].filter(n=>p.every((v,i)=>n[i]===0||v===n[i]));const wn=own.find(n=>at(p,n)==='D'),on=own.find(n=>n!==wn);if(!wn)return 'R';
+  if(crossProj('R').vis(wn))return 'R'; // 기본 시점에서 흰색 면이 보이면 그대로 둔다
+  const order=['L','RU','LU'];return order.find(v=>crossProj(v).vis(wn)&&crossProj(v).vis(on))||order.find(v=>crossProj(v).vis(wn))||'R';}
+function crossLabel(alg,r){return VIEW_LABEL[crossSide(caseState(alg,r||0))]||'';}
 function hullPoly(pts){const hp=pts.map(p=>p.slice()).sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
   for(const p of hp){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(const p of hp.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
   return `<polygon points="${lo.slice(0,-1).concat(up.slice(0,-1)).map(p=>p.map(t=>(+t).toFixed(2)).join(',')).join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="3" stroke-linejoin="round"/>`;}
-function crossProj(side){ // 앞쪽 아래에서 비스듬히 올려다본 시점. 큐브 크기는 F2L 그림과 같다
-  if(crossProj[side])return crossProj[side];const a=(side==='L'?30:side==='B'?-150:-30)*Math.PI/180,b=-25*Math.PI/180;const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+function crossProj(side){ // 앞쪽에서 비스듬히 본 시점(끝에 U가 붙으면 위에서, 아니면 아래에서). 큐브 크기는 F2L 그림과 같다
+  if(crossProj[side])return crossProj[side];const up=side.endsWith('U'),base=up?side.slice(0,-1):side;const a=(base==='L'?30:-30)*Math.PI/180,b=(up?25:-25)*Math.PI/180;const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
   const V=v=>{const x1=v[0]*ca+v[2]*sa,z1=-v[0]*sa+v[2]*ca;return [x1,v[1]*cb-z1*sb,v[1]*sb+z1*cb];};
   const cs=[];for(const x of [-1.5,1.5])for(const y of [-1.5,1.5])for(const z of [-1.5,1.5]){const w=V([x,y,z]);cs.push([w[0],-w[1]]);}
   const xs=cs.map(p=>p[0]),ys=cs.map(p=>p[1]);const sc=96/(Math.max(...ys)-Math.min(...ys)); // F2L 그림과 같은 바깥 높이(96)
@@ -967,7 +975,7 @@ const firstOf=(pool,key,v)=>pool.find(c=>c[key]===v);
 function steps(){
   const a=ans[tab];
   if(tab==='Cross'){const pick=(key,v,p)=>{const c=p.find(c=>c[key]===v);return c?draw('Cross',c.a,0):'';};
-    const posFig=(v,p)=>{const c=p.find(c=>c.pos===v);return c?crossView(caseState(c.a,0),null,true):'';}; // 자리 질문: 흰색 방향은 아직 모르니 중립으로
+    const posFig=(v,p)=>{const c=p.find(c=>c.pos===v);return c?crossView(caseState(c.a,0),'R',true):'';}; // 자리 질문: 흰색 방향은 아직 모르니 중립으로
     const s=[{key:'lay',short:'층',title:'맞춰야 할 엣지는 몇 층에 있나요?',note:'흰 면을 바닥에 두고, 맞춰야 할 엣지와 같은 색 가운데 칸이 있는 면을 앞면으로 잡아요. 그림의 초록 면 = 지금 내 앞면이에요. 하늘색 테두리가 맞춰야 할 엣지이고, 보라색 부분은 그 엣지의 제자리예요.',
       opts:p=>[['top','3층에 있어요'],['mid','2층에 있어요'],['bot','1층에 있어요']].map(([v,l])=>({v,l,icon:layerIcon(v)}))}];
     if(a.lay==='top')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 3층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요. 그림에서 보이지 않는 자리는 점선 상자로 표시해요.',
@@ -1137,7 +1145,7 @@ function render(anim){
         <div class="tiles${s.key==='pick'?' pick':''}">${opts.map((o,k)=>`<button class="tile" style="--d:${k}" data-key="${s.key}" data-v="${o.v}">${o.icon}<span class="lb">${o.l}</span></button>`).join('')}</div></div>`;}
     else{const cand=candidates();for(const k in resultK)delete resultK[k];if(cand)cand.forEach(p=>resultK[p.c.n]=p.k);const list=cand?cand.map(p=>p.c):pool(99);if(tab==='F2L')list.forEach(c=>resultK[c.n]=c._k);
       h+=`<div class="enter"><div class="reshead"><b>${list.length===1?'공식':'공식 '+list.length+'개'}</b></div>${tab==='PLL'?'<p class="reshint">공식을 마친 뒤 윗면을 돌려 옆면 색을 맞춰요.</p>':''}${tab==='F2L'&&list.length>1?'<p class="reshint">두 공식은 엣지 방향만 달라요. 내 큐브와 같은 그림을 골라요.</p>':''}<div class="list">`;
-      list.forEach((c,ix)=>{const t=turns(c);h+=`<button class="case" style="--d:${ix}" data-open="${c.n}"><span class="fig">${draw(tab,c.a,t)}</span><span class="body"><div class="nm"><b>${nameOf(tab,c)}</b></div><div class="alg mono">${algHTML(c.a,t)}</div>${tab==='F2L'&&list.length>1&&c.diff?`<div class="diff">${c.diff}</div>`:''}</span></button>`;});
+      list.forEach((c,ix)=>{const t=turns(c);const vl=tab==='Cross'?crossLabel(c.a,t):'';h+=`<button class="case" style="--d:${ix}" data-open="${c.n}"><span class="fig">${draw(tab,c.a,t)}${vl?`<span class="vl">${vl}</span>`:''}</span><span class="body"><div class="nm"><b>${nameOf(tab,c)}</b></div><div class="alg mono">${algHTML(c.a,t)}</div>${tab==='F2L'&&list.length>1&&c.diff?`<div class="diff">${c.diff}</div>`:''}</span></button>`;});
       h+=`</div><button class="again" id="restart2">다른 상황 찾기</button></div>`;}
   }
   m.innerHTML=h;lastKey=null;const tr=$('trail');if(tr){tr.scrollLeft=tr.scrollWidth;const upd=()=>{tr.classList.toggle('fl',tr.scrollLeft>2);tr.classList.toggle('fr',tr.scrollLeft+tr.clientWidth<tr.scrollWidth-2);};upd();tr.addEventListener('scroll',upd,{passive:true});}m.dataset.dir=dir;dir='fwd';
@@ -1194,7 +1202,7 @@ function spin(holder,c,done,big){
 let cur=null,r=0,lastBtn=null,lockY=0;
 function renderSheet(){
   $('sh-title').textContent=nameOf(tab,cur);
-  $('sh-fig').innerHTML=draw(tab,cur.a,r).replace('<svg','<svg class="big"');
+  $('sh-fig').innerHTML=draw(tab,cur.a,r).replace('<svg','<svg class="big"')+(tab==='Cross'&&crossLabel(cur.a,r)?`<span class="vl">${crossLabel(cur.a,r)}</span>`:'');
   $('sh-rot').innerHTML=`<span class="rotbadge"><span>방향이 다르다면, 아래 버튼으로 큐브를 돌려 보세요</span></span>`;
   $('sh-alg').innerHTML=algHTML(cur.a,r);
   $('sh-src').textContent='출처 - 직접 탐색해 제작한 공식';
