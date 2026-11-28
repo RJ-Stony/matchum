@@ -897,14 +897,14 @@ function gridIcon(cells,corners){ // 윗면 3x3. cells: 노란 칸 번호
   let o=svgOpen('0 0 30 30');for(let i=0;i<9;i++){o+=`<rect x="${(i%3)*10+1}" y="${Math.floor(i/3)*10+1}" width="8" height="8" rx="1.5" fill="${cells.includes(i)?'var(--sY)':'var(--off)'}"/>`;}return o+'</svg>';}
 function spotIcon(cell,color){let o=svgOpen('0 0 30 34');for(let i=0;i<9;i++)o+=`<rect x="${(i%3)*10+1}" y="${Math.floor(i/3)*10+1}" width="8" height="8" rx="1.5" fill="${i===cell?color:'var(--off)'}" stroke="var(--plastic)" stroke-width="${i===cell?1.2:0}"/>`;
   return o+'<rect x="6" y="31" width="18" height="2.4" rx="1.2" fill="var(--muted)"/></svg>';}
-function sideIcon(sides,cube){ // 윗면과 네 옆면의 3층. sides: 위, 오른쪽, 아래, 왼쪽 띠의 면 글자. cube: 실제 큐브처럼 칸 사이 구분선을 그린다
-  if(cube){let o=svgOpen('0 0 30 30')+'<rect x="0.6" y="0.6" width="28.8" height="28.8" rx="3.2" fill="var(--plastic)"/>';
-    const c=4.9,g=0.6,x0=7.3;for(let i=0;i<9;i++)o+=`<rect x="${x0+(i%3)*(c+g)}" y="${x0+Math.floor(i/3)*(c+g)}" width="${c}" height="${c}" rx="0.9" fill="var(--sY)"/>`;
-    const at=i=>x0+i*(c+g),pos=[i=>[at(i),1.6,c,4.4],i=>[24,at(i),4.4,c],i=>[at(2-i),24,c,4.4],i=>[1.6,at(2-i),4.4,c]];
-    sides.forEach((str,k)=>{for(let i=0;i<3;i++){const [x,y,w,h]=pos[k](i);o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0.9" fill="${COL[str[i]]}"/>`;}});return o+'</svg>';}
-  let o=svgOpen('0 0 30 30')+'<rect x="7" y="7" width="16" height="16" rx="2" fill="var(--sY)"/>';
-  const pos=[i=>[7+i*5.6,1.5,4.6,4],i=>[24.5,7+i*5.6,4,4.6],i=>[7+(2-i)*5.6,24.5,4.6,4],i=>[1.5,7+(2-i)*5.6,4,4.6]];
-  sides.forEach((str,k)=>{for(let i=0;i<3;i++){const [x,y,w,h]=pos[k](i);o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${COL[str[i]]}"/>`;}});return o+'</svg>';}
+function hlIcon(v){ // PLL 첫 질문 보기. 실제 PLL 상황을 위에서 본 그림(topView)에, 양쪽 끝 칸 색이 같은 곳만 분홍 테두리로 표시한다
+  const c=DATA.PLL.find(c=>c.hl===v);let st=null;
+  for(let k=0;k<4&&!st;k++){const t=caseState(c.a,k);const f=stripOf(t,0);if(v!==1||f[0]===f[2])st=t;} // 1군데는 앞면 쪽에 오게 돌린다
+  let o=topView(st,'PLLC').replace('</svg>','');const g0=14.5,cell=22,gap=2.5,pos=i=>g0+i*(cell+gap),t=7.5,o1=3;
+  const box=(x,y,w,h)=>`<rect x="${x-1.2}" y="${y-1.2}" width="${w+2.4}" height="${h+2.4}" rx="2.6" fill="none" stroke="var(--hl-c)" stroke-width="2.4"/>`;
+  const sides=[[0,(i)=>[pos(i),100-o1-t,cell,t]],[1,(i)=>[100-o1-t,pos(2-i),t,cell]],[2,(i)=>[pos(2-i),o1,cell,t]],[3,(i)=>[o1,pos(i),t,cell]]];
+  for(const [sd,rc] of sides){const f=stripOf(st,sd);if(f[0]===f[2])o+=box(...rc(0))+box(...rc(2));}
+  return o+'</svg>';}
 function stripIcon(cs){return svgOpen('0 0 40 40')+cs.map((c,i)=>`<rect x="${3+i*12}" y="14" width="10" height="12" rx="2" fill="${COL[c]}" stroke="var(--plastic)" stroke-width="1"/>`).join('')+'</svg>';}
 function diamond(pos){const k=5,cx=15,cy=15,h=k*0.9;let o=svgOpen('0 0 30 30');
   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){const X=cx+(x-z)*k,Y=cy+(x+z)*k;const isC=x===1&&z===1,isE=(x+','+z)===pos;
@@ -958,7 +958,7 @@ const EXPLAIN={
   Cross:()=>`<div class="explain">${draw('Cross',DATA.Cross[2].a,0)}<div><b class="t">Cross<span class="full">십자가</span></b><p class="mean">흰 면을 바닥에 두고, 흰 엣지 4개의 옆 색을 옆면 가운데 칸 색에 맞춰 흰색 십자가를 만드는 단계예요.</p><div class="defs">${drow('엣지','두 가지 색이 붙은 변 조각')}${drow('제자리','<i class="sw" style="background:var(--slot)"></i>보라색 부분. 맞춰야 할 엣지가 들어갈 곳')}${drow('1·2·3층','바닥(흰 면)부터 1층, 2층, 3층')}</div>${STAGES('Cross')}</div></div>`,
   F2L:()=>`<div class="explain">${slotFig()}<div><b class="t">F2L<span class="full">First 2 Layers</span></b><p class="mean">흰색 십자가를 맞춘 뒤, 페어 4개를 슬롯에 넣어 1층과 2층을 함께 맞추는 단계예요.</p><div class="defs">${drow('슬롯','<i class="sw" style="background:var(--slot)"></i>보라색 부분. 페어가 들어갈 자리')}${drow('코너','세 가지 색이 붙은 모서리 조각')}${drow('엣지','두 가지 색이 붙은 변 조각')}${drow('페어','한 슬롯에 함께 들어갈 코너와 엣지 한 쌍')}</div>${STAGES('F2L')}</div></div>`,
   OLL:()=>`<div class="explain">${gridIcon([0,1,2,3,4,5,6,7,8])}<div><b class="t">OLL<span class="full">Orientation of the Last Layer</span></b><p class="mean">3층 조각들의 노란 면이 모두 위쪽을 향하게 돌려, 윗면을 노랗게 만드는 단계예요.</p>${STAGES('OLL')}</div></div>`,
-  PLL:()=>`<div class="explain">${sideIcon(['BBB','RRR','FFF','LLL'],true)}<div><b class="t">PLL<span class="full">Permutation of the Last Layer</span></b><p class="mean">윗면이 노란 상태에서 3층 조각들의 자리를 바꿔, 큐브를 완성하는 단계예요.</p>${STAGES('PLL')}</div></div>`
+  PLL:()=>`<div class="explain">${topView(normalize(solved()),'PLLC')}<div><b class="t">PLL<span class="full">Permutation of the Last Layer</span></b><p class="mean">윗면이 노란 상태에서 3층 조각들의 자리를 바꿔, 큐브를 완성하는 단계예요.</p>${STAGES('PLL')}</div></div>`
 };
 /* ---------- 질문 ---------- */
 const SHAPE_CELLS={dot:[4],L:[1,3,4],line:[3,4,5],cross:[1,3,4,5,7]};
@@ -1011,8 +1011,8 @@ function steps(){
     {key:'corners',short:'구석',title:'노란 구석 칸은 몇 개인가요?',note:'구석 칸은 윗면의 네 귀퉁이 칸이에요.',
      opts:()=>[0,1,2,4].map(v=>({v,l:v+'개',icon:gridIcon([...SHAPE_CELLS[a.shape||'dot'],...CORNER_CELLS[v]])}))}];
   return [
-    {key:'hl',short:'양쪽 끝',title:'양쪽 끝 칸이 같은 색인 곳은 몇 군데인가요?',note:'윗면 둘레의 네 옆면에서, 3층 세 칸 중 양쪽 끝 두 칸의 색을 비교해요. 가운데 칸은 보지 않아요.',
-     opts:()=>[[0,'없어요',['LBF','FRB','BLR','RFL']],[1,'1군데',['LBL','FRB','RFB','BLF']],[4,'4군데 모두',['LRL','FBF','RLR','BFB']]].map(([v,l,sd])=>({v,l,icon:sideIcon(sd,true)}))},
+    {key:'hl',short:'양쪽 끝',title:'양쪽 끝 칸이 같은 색인 곳은 몇 군데인가요?',note:'윗면 둘레의 네 옆면에서, 3층 세 칸 중 양쪽 끝 두 칸의 색을 비교해요. 가운데 칸은 보지 않아요. 그림에서 분홍 테두리가 양쪽 끝 칸 색이 같은 곳이에요.',
+     opts:()=>[[0,'없어요'],[1,'1군데'],[4,'4군데 모두']].map(([v,l])=>({v,l,icon:hlIcon(v)}))},
     {key:'bars',short:'한 줄',title:'세 칸이 모두 같은 색인 곳이 있나요?',note:'윗면 둘레의 네 옆면에서, 3층 세 칸의 색이 모두 같은 곳을 찾아요.',
      opts:()=>[[0,'없어요',['R','B','R']],[1,'있어요',['R','R','R']]].map(([v,l,cs])=>({v,l,icon:stripIcon(cs)}))}];
 }
