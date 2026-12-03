@@ -92,6 +92,15 @@ async function check(name, fn) {
     showView('timer'); const b = document.getElementById('t-new'), s = T.state; T.state = 'run'; tHint(); const pe = getComputedStyle(b).pointerEvents;
     T.state = 'idle'; tHint(); const pe2 = getComputedStyle(b).pointerEvents; return (pe === 'none' && pe2 !== 'none') || { run: pe, idle: pe2 }; }));
 
+  await check('가이드 상황 화면: 기호와 가운뎃점이 없음, 끝까지 하면 무대가 완성', () => page.evaluate(async SYMs => {
+    const SYM = new RegExp(SYMs, 'm'); showView('learn'); const bad = []; const done = st => st.every(q => { const f = Object.keys(FACES).find(F => FACES[F].join() === q.n.join()); return q.c === center(st, f); });
+    for (let s = 1; s <= 7; s++) for (let c = 0; c < LEARN[s - 1].cases.length; c++) {
+      learnStep = s; learnCase = c; learnScene = 99; renderLearn();
+      for (let k = 0; k <= LP.toks.length; k++) { learnSeek(k); const t = document.getElementById('learnview').innerText;
+        if (SYM.test(t) || t.includes('·')) { bad.push([s, c, k, (t.match(SYM) || ['·'])[0]]); break; } }
+      learnSeek(0); for (let k = 0; k < LP.toks.length; k++) await learnStepOnce(); if (!done(Stage.state())) bad.push([s, c, 'not solved']); }
+    return bad.length === 0 || bad; }, SYM.source));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
