@@ -54,7 +54,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:10
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 button{font:inherit;color:inherit;transition:var(--press)}
-.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+.mono{font-family:var(--mono)}
 .tk{white-space:nowrap}
 .pre{background:var(--accent);color:var(--accent-ink);border-radius:5px;padding:0 5px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -74,15 +74,6 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .about .info{width:18px;height:18px;flex:none;display:block}
 .about{display:flex;align-items:center;gap:6px;line-height:1;border:0;background:transparent;color:var(--muted);font-size:13px;padding:4px 0;cursor:pointer;min-height:32px}
 .about i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font-size:11px;font-weight:700}
-.explain{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0 16px}
-.explain.ex{grid-template-columns:1fr}
-.explain svg{width:64px;height:64px;display:block}
-.explain b{display:block;font-size:14px;margin-bottom:2px}
-.explain p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
-.explain{align-items:start}
-.explain b.t{display:block;font-size:15px;margin-bottom:4px}
-.samples{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.smp{display:flex;align-items:center;gap:8px;font-size:13px}
 .strip{display:inline-flex;gap:2px;padding:3px;background:var(--plastic);border-radius:5px;flex:none}
 .strip i{width:16px;height:10px;border-radius:2px;display:block}
 /* 진행 */
@@ -187,13 +178,28 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .hlist .lic svg{width:28px;height:20px}
 .hlist b{font-weight:700;color:var(--ink);font-size:13px}
 .hlist span>span,.hlist>div>span:last-child{color:var(--muted)}
-.explain .full{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px;letter-spacing:0}
-.explain .mean{margin:0 0 8px;font-size:13px;line-height:1.55;color:var(--ink)}
-.stages{display:flex;align-items:center;gap:4px;margin-top:10px;flex-wrap:wrap}
-.stages span{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--muted)}
-.stages span.on{background:var(--ink);color:var(--bg)}
-.stages i{font-style:normal;color:var(--muted);font-size:12px}
-.explain,.note{animation:rise var(--dur-2) var(--ease-out) backwards}
+.note{animation:rise var(--dur-2) var(--ease-out) backwards}
+/* 단계 설명 판 */
+.explain{background:var(--surface);border:0;border-radius:18px;padding:16px 16px 14px;margin:6px 0 16px}
+.explain.xin{animation:rise var(--dur-2) var(--ease-out) backwards}
+.explain.xin .xa{animation:rise var(--dur-3) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * 30ms)}
+.xhd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 0 4px}
+.xhd b{font-size:17px;font-weight:700}.xhd span{font-size:12px;font-weight:500;color:var(--muted)}
+.explain .mean{margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--ink)}
+.xterms{list-style:none;margin:0 0 14px;padding:0;display:grid}
+.xterms li{display:grid;grid-template-columns:16px 48px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.xterms li:last-child{border-bottom:1px solid var(--line)}
+.xterms b{font-weight:700}.xterms span{color:var(--muted)}
+.xdot{position:relative;top:1px;display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.xdot.sq{border-radius:3px}
+.xdot.pr{width:16px;background:radial-gradient(circle at 6px 50%,var(--hl-c) 5.5px,transparent 6px),radial-gradient(circle at 10px 50%,var(--hl-e) 5.5px,transparent 6px)}
+.xdot.ly{border-radius:2px;background:linear-gradient(var(--line) 0 3px,transparent 3px 4.5px,var(--muted) 4.5px 7.5px,transparent 7.5px 9px,var(--ink) 9px)}
+.xsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.xsteps button{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;border:0;border-radius:12px;background:var(--soft);color:var(--muted);cursor:pointer;transition:background-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),var(--press)}
+.xsteps i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--surface);color:var(--ink)}
+.xsteps b{font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}.xsteps span{font-size:11px;line-height:1.3}
+.xsteps button[aria-current="step"]{background:var(--ink);color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.xsteps button[aria-current="step"] b{color:var(--bg)}.xsteps button[aria-current="step"] i{background:var(--bg);color:var(--ink)}
 .tile.picked{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:none;transition:none}
 .chip.newchip{animation:pop var(--dur-2) var(--ease-spring) backwards}
 .tiles.locked{pointer-events:none}
@@ -709,7 +715,7 @@ body.prac .tstats,body.prac .thist{display:none}
 .algbig.grouped{text-align:left;font-size:18px}
 .sgroups{display:grid;gap:6px}
 .sgrp{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;padding:6px 10px;border-radius:12px;background:var(--soft);border:2px solid transparent;transition:background-color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
-.sgl{grid-column:1/-1;font-family:Pretendard,sans-serif;font-size:12px;font-weight:700;color:var(--muted)}
+.sgl{grid-column:1/-1;font-family:"IBM Plex Sans KR",sans-serif;font-size:12px;font-weight:700;color:var(--muted)}
 .sgt{grid-column:1/-1;line-height:1.6}
 .sgrp.now{background:var(--surface);border-color:var(--sG)}
 .sgrp.now .sgl{color:var(--sG)}
@@ -849,6 +855,15 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
 .lsbtns button,.lbtns button,.lnext button{padding:0 6px;min-width:0}
 .lsbtns button{flex:1 0 auto;padding:0 12px}
 @media (max-width:374px){.lsbtns button,.lbtns button,.lnext button{font-size:13px}.lstep{font-size:14px}.larrow svg{width:96px;height:96px}}
+/* ---------- 글꼴: 숫자와 기호는 IBM Plex Mono 한 체계(굵기 500, 큰 시간만 600). 한글은 IBM Plex Sans KR(고정폭 글꼴에 한글이 섞이면 Sans KR로 이어진다) ----------
+   크기: 큰 시간(--m-xl) > 기록 시트 큰 숫자(--m-l) > 목록 숫자와 기록 줄 숫자(--m-m) > 스크램블(--m-s) > 공식 기호 칩(--m-xs) */
+:root{--mono:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,Menlo,Consolas,monospace;--m-xl:clamp(56px,20vw,96px);--m-l:22px;--m-m:16px;--m-s:12.5px;--m-xs:12px}
+.mono,.scr-txt,.thist-btn .tbest,.hsum b,.hrm .tm b,.hrow2 b,.mv b,.ch,.alg,.algbig,.pa-alg,.es-alg,.pc-alg,.corec .mono,.hrow .mono,.demo-time{font-family:var(--mono);font-weight:500}
+.ttime{font-size:var(--m-xl);font-weight:600}
+.hsum b{font-size:var(--m-l)}
+.hrm .tm b,.thist-btn .tbest{font-size:var(--m-m)}
+.scr-txt{font-size:var(--m-s)}
+.ch{font-size:var(--m-xs)}
 </style>
 </head>
 <body>
@@ -1144,17 +1159,6 @@ function stripIcon(cs){return svgOpen('0 0 40 40')+cs.map((c,i)=>`<rect x="${3+i
 function diamond(pos){const k=5,cx=15,cy=15,h=k*0.9;let o=svgOpen('0 0 30 30');
   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){const X=cx+(x-z)*k,Y=cy+(x+z)*k;const isC=x===1&&z===1,isE=(x+','+z)===pos;
     o+=`<polygon points="${X},${Y-h} ${X+h},${Y} ${X},${Y+h} ${X-h},${Y}" fill="${isC?'var(--sW)':isE?'var(--sG)':'var(--off)'}" stroke="var(--plastic)" stroke-width=".7"/>`;}return o+'</svg>';}
-function slotFig(){
-  const P=(x,y,z)=>[((x-z)*0.866*16+50).toFixed(2),((-y+(x+z)*0.5)*16+50).toFixed(2)];const h=0.44;
-  const poly=(pts,f)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}"/>`;
-  const outline=[P(-1.5,1.5,-1.5),P(1.5,1.5,-1.5),P(1.5,-1.5,-1.5),P(1.5,-1.5,1.5),P(-1.5,-1.5,1.5),P(-1.5,1.5,1.5)];
-  let o=`<svg viewBox="2 0 96 100" aria-hidden="true"><polygon points="${outline.map(p=>p.join(',')).join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="3" stroke-linejoin="round"/>`;
-  const hi=(a,y)=>(a===1&&y<1)?'var(--slot)':(y===1?'var(--f2l-u)':'var(--f2l-lo)');
-  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)o+=poly([P(x-h,1.5,z-h),P(x+h,1.5,z-h),P(x+h,1.5,z+h),P(x-h,1.5,z+h)],'var(--f2l-u)');
-  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)o+=poly([P(x-h,y+h,1.5),P(x+h,y+h,1.5),P(x+h,y-h,1.5),P(x-h,y-h,1.5)],hi(x,y));
-  for(let z=-1;z<=1;z++)for(let y=-1;y<=1;y++)o+=poly([P(1.5,y+h,z-h),P(1.5,y+h,z+h),P(1.5,y-h,z+h),P(1.5,y-h,z-h)],hi(z,y));
-  return o+'</svg>';}
-/* F2L 질문용 3D 그림. m: 'U:x,z' / 'F:x,y' / 'R:z,y' 칸의 색 */
 function cube3(m,hl){ // hl: 강조할 칸 {'U:1,1':'c'} — c는 코너(분홍), e는 엣지(하늘)
   const P=(x,y,z)=>[((x-z)*0.866*16+50).toFixed(2),((-y+(x+z)*0.5)*16+50).toFixed(2)];const h=0.44;
   const poly=(pts,f)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}"${f==='var(--sW)'?' stroke="#16191E" stroke-width="1.1" stroke-linejoin="round"':''}/>`;
@@ -1186,15 +1190,21 @@ function layerIcon(v){ // Cross 그림과 같은 시점에서 해당 층만 진�
     o+=`<polygon points="${q(0.5)}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/><polygon points="${q(0.44)}" fill="${fill}"/>`;}
   return o+'</svg>';}
 function locIcon(loc){return cube3(locSpec(loc));}
-/* ---------- 단계 설명 ---------- */
-const drow=(k,v)=>`<div class="drow"><b>${k}</b><span>${v}</span></div>`;
-const STAGES=t=>`<div class="stages">${['Cross','F2L','OLL','PLL'].map((x,i)=>`<span class="${x===t?'on':''}">${i+1}. ${x}</span>`).join('<i>›</i>')}</div>`;
-const EXPLAIN={
-  Cross:()=>`<div class="explain">${draw('Cross',DATA.Cross[2].a,0)}<div><b class="t">Cross<span class="full">십자가</span></b><p class="mean">흰 면을 바닥에 두고, 흰 엣지 4개의 옆 색을 옆면 가운데 칸 색에 맞춰 흰색 십자가를 만드는 단계예요.</p><div class="defs">${drow('엣지','두 가지 색이 붙은 변 조각')}${drow('제자리','<i class="sw" style="background:var(--slot)"></i>보라색 부분. 맞춰야 할 엣지가 들어갈 곳')}${drow('1·2·3층','바닥(흰 면)부터 1층, 2층, 3층')}</div>${STAGES('Cross')}</div></div>`,
-  F2L:()=>`<div class="explain">${slotFig()}<div><b class="t">F2L<span class="full">First 2 Layers</span></b><p class="mean">흰색 십자가를 맞춘 뒤, 페어 4개를 슬롯에 넣어 1층과 2층을 함께 맞추는 단계예요.</p><div class="defs">${drow('슬롯','<i class="sw" style="background:var(--slot)"></i>보라색 부분. 페어가 들어갈 자리')}${drow('코너','세 가지 색이 붙은 모서리 조각')}${drow('엣지','두 가지 색이 붙은 변 조각')}${drow('페어','한 슬롯에 함께 들어갈 코너와 엣지 한 쌍')}</div>${STAGES('F2L')}</div></div>`,
-  OLL:()=>`<div class="explain">${gridIcon([0,1,2,3,4,5,6,7,8])}<div><b class="t">OLL<span class="full">Orientation of the Last Layer</span></b><p class="mean">3층의 노란 면이 모두 위쪽을 향하게 해, 윗면을 모두 노랗게 만드는 단계예요.</p>${STAGES('OLL')}</div></div>`,
-  PLL:()=>`<div class="explain">${topView(normalize(solved()),'PLLC')}<div><b class="t">PLL<span class="full">Permutation of the Last Layer</span></b><p class="mean">윗면이 노란 상태에서 3층 조각들의 자리를 바꿔, 큐브를 완성하는 단계예요.</p>${STAGES('PLL')}</div></div>`
-};
+/* ---------- 단계 설명: "○○은 어떤 단계인가요?" 판 ----------
+   테두리 없이 면 하나. 단계 이름과 한 줄 뜻, 용어(색 점: 코너 분홍, 엣지 하늘, 슬롯과 제자리 보라), 1~4단계 칩(지금 단계 강조, 누르면 그 단계로) */
+const XDOT={c:'<i class="xdot" style="--c:var(--hl-c)"></i>',e:'<i class="xdot" style="--c:var(--hl-e)"></i>',s:'<i class="xdot sq" style="--c:var(--slot)"></i>',m:'<i class="xdot sq" style="--c:var(--muted)"></i>',p:'<i class="xdot pr"></i>',l:'<i class="xdot ly"></i>'};
+const XSTEPS=[['Cross','십자가'],['F2L','두 층'],['OLL','윗면'],['PLL','옆면']];
+const EXPLAIN_TX={
+  Cross:['십자가','흰 면을 바닥에 두고, 흰색 엣지 4개의 옆 색을 옆면 센터 색에 맞춰 흰 십자가를 만드는 단계예요.',[['e','엣지','두 가지 색이 붙은 변 조각'],['m','센터','면 한가운데 조각. 움직이지 않아서 그 면의 색을 정해요'],['s','제자리','보라색 부분. 맞춰야 할 엣지가 들어갈 곳'],['l','층','바닥(흰 면)부터 1층, 2층, 3층']]],
+  F2L:['First 2 Layers','흰 십자가를 맞춘 뒤, 페어 4개를 슬롯에 넣어 1층과 2층을 함께 맞추는 단계예요.',[['s','슬롯','보라색 부분. 페어가 들어갈 자리'],['c','코너','세 가지 색이 붙은 모서리 조각'],['e','엣지','두 가지 색이 붙은 변 조각'],['p','페어','한 슬롯에 함께 들어갈 코너와 엣지 한 쌍']]],
+  OLL:['Orientation of the Last Layer','3층의 노란 면이 모두 위쪽을 향하게 해, 윗면을 모두 노랗게 만드는 단계예요.',[]],
+  PLL:['Permutation of the Last Layer','윗면이 노란 상태에서 3층 조각들의 자리를 바꿔, 큐브를 완성하는 단계예요.',[]]};
+let aboutAnim=false; // 펼치거나 단계를 바꾼 그리기에서만 줄마다 차례로 올라온다
+function explainHTML(t){const [full,mean,terms]=EXPLAIN_TX[t];let d=0;const a=()=>` xa" style="--d:${d++}`;
+  let h=`<div class="explain${aboutAnim?' xin':''}"><div class="xhd${a()}"><b>${t}</b><span>${full}</span></div><p class="mean${a()}">${mean}</p>`;
+  if(terms.length)h+=`<ul class="xterms">${terms.map(([k,n,v])=>`<li class="${a()}">${XDOT[k]}<b>${n}</b><span>${v}</span></li>`).join('')}</ul>`;
+  h+=`<ol class="xsteps${a()}">${XSTEPS.map(([x,ko],i)=>`<li><button data-xtab="${x}"${x===t?' aria-current="step"':''}><i>${i+1}</i><b>${x}</b><span>${ko}</span></button></li>`).join('')}</ol></div>`;
+  aboutAnim=false;return h;}
 /* ---------- 질문 ---------- */
 const SHAPE_CELLS={dot:[4],L:[1,3,4],line:[3,4,5],cross:[1,3,4,5,7]};
 const CORNER_CELLS={0:[],1:[8],2:[6,8],4:[0,2,6,8]};
@@ -1378,7 +1388,7 @@ function render(anim){
   $('allbtn').setAttribute('aria-pressed',mode==='all');
   const m=$('main');let h='';
   h+=`<button class="about" id="about" aria-expanded="${showAbout}"><svg class="info" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="6.2" r="1.15" fill="currentColor"/><rect x="9.2" y="8.6" width="1.6" height="5.8" rx=".8" fill="currentColor"/></svg>${tab}${tab==='Cross'?'는':'은'} 어떤 단계인가요?</button>`;
-  if(showAbout)h+=EXPLAIN[tab]();
+  if(showAbout)h+=explainHTML(tab);
   if(mode==='all'){h+=allView();}
   else{
     const st=steps();const answered=st.filter(s=>ans[tab][s.key]!==undefined);
@@ -1428,7 +1438,8 @@ window.addEventListener('scroll',()=>document.querySelector('header').classList.
 $('main').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.am){allMode=t.dataset.am;dir='fade';render();return;}
-  if(t.id==='about'){showAbout=!showAbout;dir='none';render();return;}
+  if(t.id==='about'){showAbout=!showAbout;aboutAnim=showAbout;dir='none';render();return;}
+  if(t.dataset.xtab){if(t.dataset.xtab!==tab){aboutAnim=true;document.querySelector(`.tabs button[data-tab=${t.dataset.xtab}]`).click();}return;}
   if(t.id==='help'){showNote=!showNote;dir='none';render();return;}
   if(t.id==='restart'||t.id==='restart2'){fReset=true;dir='back';ans[tab]={};for(const k in turn)delete turn[k];showNote=false;render();window.scrollTo({top:0,behavior:'smooth'});return;}
   if(t.dataset.undo){dir='back';const st=steps();const keys=Object.keys(ans[tab]);const ki=keys.indexOf(t.dataset.undo);const i=st.findIndex(s=>s.key===t.dataset.undo);if(i>=0){st.slice(i).forEach(s=>delete ans[tab][s.key]);keys.filter(k=>/^(o\d|pc|pick)$/.test(k)).forEach(k=>delete ans[tab][k]);}else keys.slice(ki).forEach(k=>delete ans[tab][k]);if(t.dataset.undo==='loc')delete ans[tab].pos;for(const k in turn)delete turn[k];showNote=false;render();return;}

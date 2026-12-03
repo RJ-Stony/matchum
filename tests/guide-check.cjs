@@ -562,6 +562,37 @@ async function check(name, fn) {
     const a = makeStage({ cls: 'mstage' }); a.show(solved()); await a.turn('R', 0); const s = JSON.stringify(Stage.state()); await a.turn('U', 0);
     return (JSON.stringify(a.state()) === JSON.stringify(apply(solved(), 'R U')) && JSON.stringify(Stage.state()) === s && a.el.className === 'mstage') || 'mixed'; }));
 
+  await check('공식 찾기 설명 판: 그림 없이 면으로만, 용어는 색 점, 1~4단계 칩(지금 단계 강조, 누르면 이동), CONTEXT 문구', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}; showView('finder'); mode = 'ask'; tab = 'Cross'; showAbout = false; render(); document.getElementById('about').click(); await wait(20);
+    const ex = () => document.querySelector('#main .explain'); r.open = !!ex(); r.nofig = ex() && !ex().querySelector('svg');
+    const terms = () => [...ex().querySelectorAll('.xterms li')]; r.dots = terms().length >= 3 && terms().every(li => li.querySelector('.xdot'));
+    const steps = () => [...ex().querySelectorAll('.xsteps button')]; const curStep = () => steps().filter(b => b.getAttribute('aria-current') === 'step').map(b => b.dataset.xtab);
+    r.chips = steps().length === 4 && steps().map(b => b.querySelector('i')?.textContent).join('') === '1234' && curStep().join() === 'Cross';
+    const t = ex().innerText; r.words = t.includes('흰 십자가') && t.includes('센터') && !t.includes('흰색 십자가') && !t.includes('가운데 칸') && !t.includes('·');
+    steps()[1].click(); await wait(20); r.move = tab === 'F2L' && !!ex() && curStep().join() === 'F2L' && terms().some(li => li.textContent.includes('페어'));
+    const cs = getComputedStyle(ex()); r.flat = parseFloat(cs.borderTopWidth) === 0 || /, 0\)|transparent/.test(cs.borderTopColor);
+    document.getElementById('about').click(); showAbout = false; render(); showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('공식 찾기 설명 판: 펼칠 때만 줄마다 차례로 rise(모션 켬), 다시 그릴 때는 없음', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try { return await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}; showView('finder'); await wait(700); tab = 'F2L'; showAbout = false; render();
+      document.getElementById('about').click(); await wait(20); const it = [...document.querySelectorAll('#main .explain .xa')];
+      r.rise = it.length >= 5 && it.every(x => getComputedStyle(x).animationName === 'rise') && it[it.length - 1].style.getPropertyValue('--d') === String(it.length - 1);
+      await wait(600); render(); r.again = [...document.querySelectorAll('#main .explain .xa')].every(x => getComputedStyle(x).animationName === 'none');
+      document.getElementById('about').click(); showView('timer'); return Object.values(r).every(Boolean) || r; });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+  await check('글꼴: 숫자와 기호는 IBM Plex Mono(굵기 500, 큰 시간만 600), 크기 큰 시간 > 기록 시트 큰 숫자 > 목록 숫자 > 스크램블 > 칩, 한글은 IBM Plex Sans KR', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, f = el => { const c = getComputedStyle(el); return { fam: c.fontFamily.split(',')[0].replace(/"/g, '').trim(), w: c.fontWeight, s: parseFloat(c.fontSize) }; };
+    showView('timer'); T.solves = Array.from({ length: 6 }, (_, i) => ({ t: 11000 + i * 300, pen: 0, at: Date.now() })); tStats(); openHist(); await wait(30);
+    const M = { time: f(document.getElementById('t-time')), sum: f(document.querySelector('#histwrap .hsum b')), list: f(document.querySelector('#histwrap .hrm .tm b')), rec: f(document.querySelector('#t-histbtn .tbest')), scr: f(document.getElementById('t-scr')) };
+    closeHist(); showView('finder'); tab = 'F2L'; render(); openSheet(DATA.F2L[5], null); await wait(30); M.chip = f(document.querySelector('#sheetwrap .ch')); M.algbig = f(document.getElementById('sh-alg'));
+    closeSheet(); M.alg = f(document.querySelector('#main .alg') || document.getElementById('t-scr'));
+    for (const [k, v] of Object.entries(M)) if (v.fam !== 'IBM Plex Mono' || v.w !== (k === 'time' ? '600' : '500')) r[k] = v;
+    if (!(M.time.s > M.sum.s && M.sum.s > M.list.s && M.list.s > M.scr.s && M.scr.s > M.chip.s && M.rec.s === M.list.s)) r.order = [M.time.s, M.sum.s, M.list.s, M.rec.s, M.scr.s, M.chip.s];
+    const ko = [document.body, document.querySelector('.bnav button span'), document.querySelector('#finder h1')]; openSheet(DATA.F2L[5], null); await wait(30); document.getElementById('sh-easy').querySelector('#easysim')?.click(); await wait(30);
+    const sgl = document.querySelector('#sheetwrap .sgl'); if (sgl) ko.push(sgl); closeSheet();
+    ko.forEach(el => { const fam = f(el).fam; if (fam !== 'IBM Plex Sans KR') r['ko ' + (el.className || el.tagName)] = fam; });
+    T.solves = []; tStats(); showView('timer'); return Object.keys(r).length === 0 || r; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
