@@ -286,16 +286,6 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 .thead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
 .thead h1{font-size:19px;font-weight:700;margin:0;white-space:nowrap}
 .hbtn.tog[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.scr{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;transition:opacity .25s}
-.scr-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
-.scr-new{min-height:28px;padding:4px 9px}
-.scr-lb{font-size:12px;font-weight:700;color:var(--muted)}
-.scr-new{display:inline-flex;align-items:center;gap:5px;border:0;background:var(--soft);border-radius:10px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);min-height:30px}
-.scr-new svg{width:14px;height:14px}
-.scr-body{display:block}
-.scr-txt{margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px 2px}
-.scr-txt .sm{display:flex;align-items:center;justify-content:center;height:24px;border-radius:6px;font-size:14px;font-weight:600;background:var(--soft);animation:fadeIn .25s ease backwards;animation-delay:calc(var(--d) * 12ms)}
-.scr-txt .sm:nth-child(10n+6),.scr-txt .sm:nth-child(10n+7),.scr-txt .sm:nth-child(10n+8),.scr-txt .sm:nth-child(10n+9),.scr-txt .sm:nth-child(10n+10){background:transparent}
 .tpad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:130px;margin:8px 0;border-radius:20px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:pointer;position:relative}
 body.running .tpad{touch-action:none}
 .tstage{font-size:13px;font-weight:700;color:var(--muted);min-height:20px;letter-spacing:.02em}
@@ -329,9 +319,9 @@ body.running .tpad{touch-action:none}
 .hrow2 b{font-family:"IBM Plex Mono",monospace;font-size:15px}
 .hrow2 .del{border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;min-height:32px}
 .hempty{text-align:center;color:var(--muted);font-size:13px;padding:14px 0}
-body.running .scr,body.running .tstats,body.running .thist,body.running .thead .right{opacity:0;pointer-events:none}
+body.running .scr-ov,body.running .tstats,body.running .thist,body.running .thead .right{opacity:0;pointer-events:none}
 /* 재는 동안: 다른 요소는 자리를 지킨 채 흐려지고, 시간 묶음만 누른 순간부터 화면 가운데로 부드럽게 이동한다 */
-.scr,.tstats,.thist,.thead .right,.thead h1,.pracbar{transition:opacity .3s ease}
+.scr-ov,.tstats,.thist,.thead .right,.thead h1,.pracbar{transition:opacity .3s ease}
 body.running .thead h1{opacity:0}
 .tcore{display:flex;flex-direction:column;align-items:center;transform:translateY(var(--lift,0px));transition:transform .5s cubic-bezier(.22,.8,.24,1);will-change:transform}
 body.running .bnav{transform:translate(-50%,140%);opacity:0}
@@ -450,7 +440,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .chip:active{background:var(--soft)}
 .themebtn svg{width:17px;height:17px}
 html{transition:background-color .25s ease}
-body,header,.tile,.case,.mini,.chip,.sheet,.tabs,.hbtn,.scr,.tstats div{transition:background-color .25s ease,border-color .25s ease,color .25s ease}
+body,header,.tile,.case,.mini,.chip,.sheet,.tabs,.hbtn,.tstats div{transition:background-color .25s ease,border-color .25s ease,color .25s ease}
 body{transition:background-color .25s ease,color .25s ease,opacity .3s ease}
 html{background:var(--bg)}
 
@@ -572,10 +562,6 @@ body.prac .tstats,body.prac .thist{display:none}
 /* 타이머 화면 여백 정리 */
 #timerview{padding:14px 18px 28px}
 .thead{margin:0 0 18px}
-.scr{padding:14px 16px 16px;border-radius:18px}
-.scr-top{margin:0 0 12px}
-.scr-txt{gap:4px 4px}
-.scr-txt .sm{height:26px}
 .tpad{margin:12px 0;min-height:140px}
 .tresult{margin-top:20px;gap:16px}
 .segs{margin-top:2px}
@@ -686,23 +672,38 @@ body.lock{position:fixed;left:0;right:0;overflow:hidden}
 html.touch :focus-visible{outline:none}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---------- 판: 상자 테두리 없이 면 색으로만 구분한다. 목록 행 사이 구분선(.hrow, .hrow2, .hr, .tdefs, .tvis>div, .altrow)은 남긴다 ---------- */
-.mode,.tabs,.explain,.chip,.help,.note,.tile,.case,.nm span,.mini,.hbtn,.mv,.guide,.rotbadge span,.restart,.simbtn.on,.sbtn,.scr,.pen button,.tstats div,.thist-btn,.easybtn,.seg,.corec,.layer,.demo,.hmore,.hclear,.lintro,.lcase,.lplay,.lbtns button,.praccase,.praccta,.altsim,.again,.lstep,.lgoal,.lwhy,.lnext button,.ha button,.tvis{border-color:transparent}
+.mode,.tabs,.explain,.chip,.help,.note,.tile,.case,.nm span,.mini,.hbtn,.mv,.guide,.rotbadge span,.restart,.simbtn.on,.sbtn,.pracpanel,.pen button,.tstats div,.thist-btn,.easybtn,.seg,.corec,.layer,.demo,.hmore,.hclear,.lintro,.lcase,.lplay,.lbtns button,.praccase,.praccta,.altsim,.again,.lstep,.lgoal,.lwhy,.lnext button,.ha button,.tvis{border-color:transparent}
 header{border-bottom-color:transparent}
-.scr,.tile,.case,.explain,.note,.lplay,.lintro,.demo{border-radius:18px}
+.pracpanel,.tile,.case,.explain,.note,.lplay,.lintro,.demo{border-radius:18px}
 .hbtn{border-radius:999px;background:var(--surface)}
-.scr-txt .sm{background:transparent}
 .tstats{background:var(--surface);border-radius:18px;padding:4px;gap:0}.tstats div{background:transparent}
 .again{background:var(--surface)}
 /* ---------- 큐브 무대 ---------- */
 .stage{position:relative;height:var(--stage-h,280px);border-radius:28px;overflow:hidden;background:var(--stage-bg);user-select:none;-webkit-user-select:none;margin:0 0 14px}
 .stage.drag{cursor:grab;touch-action:pan-y}
 .st-sc{position:absolute;inset:0;perspective:900px}
-.st-cam{position:absolute;left:50%;top:47%;width:0;height:0;transform-style:preserve-3d}
+.st-cam{position:absolute;left:50%;top:var(--stage-cam-top,47%);width:0;height:0;transform-style:preserve-3d}
 .st-cb{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .st-fc{position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:var(--stage-plastic);border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .st-fc i{position:absolute;inset:3px;border-radius:6px}
 .st-floor{position:absolute;left:50%;bottom:7%;width:200px;height:30px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,var(--stage-floor),transparent)}
-#timerview{--stage-h:210px}#finder{--stage-h:220px}#learnview{--stage-h:280px}
+#timerview{--stage-h:300px;--stage-cam-top:35%}#finder{--stage-h:220px}#learnview{--stage-h:280px}
+/* ---------- 타이머: 무대 안 스크램블 ---------- */
+:root{--stage-fade:#E9EBEF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--stage-fade:#0E1013}}
+:root[data-theme="dark"]{--stage-fade:#0E1013}
+.tslot{position:relative}
+.scr-ov{position:absolute;left:0;right:0;top:0;height:var(--stage-h);z-index:5;pointer-events:none;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 14px 18px}
+.scr-ov::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to bottom,transparent,var(--stage-fade) 78%);z-index:-1}
+.scr-top{display:flex;align-items:center;justify-content:space-between}
+.scr-lb{font-size:12px;font-weight:700;color:var(--muted)}
+.scr-new{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink);cursor:pointer;font-size:0}
+.scr-new svg{width:16px;height:16px}
+.scr-txt{margin:0 -6px 0 -10px;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;line-height:1.65;color:var(--ink);opacity:.82}
+.scr-txt .sg{display:inline-block;white-space:nowrap;margin:0 .3em}
+.pracpanel{display:none;background:var(--surface);border-radius:18px;padding:14px 16px;margin:0 0 12px}
+body.prac .pracpanel{display:block}
+.pracpanel .pracalg{margin-top:12px}
 </style>
 </head>
 <body>
@@ -710,12 +711,11 @@ header{border-bottom-color:transparent}
   <div class="thead"><h1>큐브 타이머</h1>
     <div class="right"><button class="hbtn tog" id="t-split" aria-pressed="false"><span>구간 기록</span></button><button class="hbtn tog" id="t-insp" aria-pressed="false"><span>관찰 15초</span></button><button class="hbtn qbtn" id="t-help" aria-label="타이머 사용법">?</button><button class="hbtn qbtn themebtn" id="theme-t" aria-label="화면 밝기 바꾸기"></button></div></div>
   <div class="pracbar" id="pracbar" hidden><div><b id="prac-name"></b><span id="prac-stat"></span></div><button id="prac-end">연습 종료</button></div>
-  <div class="stage-slot"></div>
-  <div class="scr">
-    <div class="scr-top"><span class="scr-lb" id="scr-lb">스크램블</span><button class="scr-new" id="t-new" aria-label="새 스크램블"><svg viewBox="0 0 20 20"><path d="M15.5 8A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.5 3.5V8.3H11.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>새로 섞기</button></div>
-    <p class="scr-note" id="scr-note" hidden></p><div class="scr-body"><div class="scr-txt mono" id="t-scr" role="text"></div></div>
-    <div class="pracalg" id="prac-alg" hidden></div>
-  </div>
+  <div class="stage-slot tslot"><div class="scr-ov">
+    <div class="scr-top"><span class="scr-lb" id="scr-lb">스크램블</span><button class="scr-new" id="t-new" aria-label="새 스크램블"><svg viewBox="0 0 20 20"><path d="M15.5 8A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.5 3.5V8.3H11.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>새로 섞기</span></button></div>
+    <div class="scr-txt" id="t-scr" role="text"></div>
+  </div></div>
+  <div class="pracpanel"><p class="scr-note" id="scr-note" hidden></p><div class="pracalg" id="prac-alg" hidden></div></div>
   <div class="tpad" id="tpad">
     <div class="tcore" id="tcore"><div class="tstage" id="t-stage"></div>
     <div class="ttime mono" id="t-time">0.00</div>
@@ -1732,11 +1732,12 @@ function genScramble(){const F='URFDLB',AX={U:0,D:0,R:1,L:1,F:2,B:2},SUF=['',"'"
     if(n&&out[n-1][0]===f)continue;if(n>1&&AX[out[n-1][0]]===AX[f]&&AX[out[n-2][0]]===AX[f])continue;
     out.push(f+SUF[Math.floor(Math.random()*3)]);}return out.join(' ');}
 /* 새 스크램블: 맞춰진 큐브(흰색 위, 초록 앞)에서 스크램블 순서대로 빠르게 섞으며 카메라가 한 바퀴 돈다 */
+const scrHTML=mv=>mv.map((m,i)=>(i%5?'':(i?'</span> ':'')+'<span class="sg">')+(i%5?' ':'')+m).join('')+'</span>'; // 5수씩 묶어 보여준다
 function stageScramble(){if(T._quiet)return; // stopRun이 새 스크램블을 만드는 순간에는 건드리지 않음(돌아온 뒤 섞는다)
   Stage.show(apply(solved(),'z2'));if(view!=='timer'){Stage.show(apply(solved(),'z2 '+T.scr));return;}
   const toks=T.scr.split(' '),[x,y]=Stage.VIEWS.RU;T._scrAnim=true;Stage.view(x,y+360,toks.length*75).then(()=>Stage.view(x,y,0));Stage.play(toks,70).then(()=>{T._scrAnim=false;});}
 function newScramble(){T._stk=(T._stk||0)+1;T.scr=genScramble();const mv=T.scr.split(' ');
-  $('t-scr').innerHTML=mv.map((m,i)=>`<span class="sm" style="--d:${i}">${m}</span>`).join('');$('t-scr').setAttribute('aria-label','스크램블: '+T.scr);
+  $('t-scr').innerHTML=scrHTML(mv);$('t-scr').setAttribute('aria-label','스크램블: '+T.scr);
   stageScramble();}
 const fmtT=ms=>{if(ms==null)return '-';const t=Math.floor(ms/10)/100;if(t<60)return t.toFixed(2);const m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(2).padStart(5,'0');};
 const solveMs=sv=>sv.pen==='DNF'?Infinity:sv.t+(sv.pen===2?2000:0);
@@ -1850,7 +1851,7 @@ function newPrac(){const P=T.prac;if(!P)return;const m=P.stage;
   if(m==='Cross'){P.cur=null;newScramble();pracAlgUI();return;}
   const list=DATA[m];const c=list[Math.floor(Math.random()*list.length)];const k=Math.floor(Math.random()*4);
   const setup=pracSetup(m,c,k);P.cur={c,k,setup};T.scr=setup;const mv=setup.split(' ');
-  $('t-scr').innerHTML=mv.map((x,i)=>`<span class="sm" style="--d:${i}">${x}</span>`).join('');$('t-scr').setAttribute('aria-label','준비 동작: '+setup);
+  $('t-scr').innerHTML=scrHTML(mv);$('t-scr').setAttribute('aria-label','준비 동작: '+setup);
   const st=apply(solved(),setup);Stage.show(normalize(st));Stage.view(...(m==='F2L'?Stage.VIEWS.RU:Stage.VIEWS.TOP),0);pracAlgUI();}
 function pracUI(){const P=T.prac;$('pracbar').hidden=!P;document.body.classList.toggle('prac',!!P);
   if(!P){$('scr-lb').textContent='스크램블';$('scr-note').hidden=true;$('t-new').lastChild.textContent='새로 섞기';return;}
