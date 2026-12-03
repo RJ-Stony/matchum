@@ -20,8 +20,11 @@ async function check(name, fn) {
   await check('하단 메뉴: 알약이 고른 탭으로', () => page.evaluate(() => {
     showView('learn'); const i = document.querySelector('.bnav').style.getPropertyValue('--i'); showView('timer'); return i === '1' || i; }));
 
-  await check('하단 메뉴: 숨김 모션(transform, opacity) 유지', () => page.evaluate(() => {
-    const p = getComputedStyle(document.querySelector('.bnav')).transitionProperty; return (p.includes('transform') && p.includes('opacity')) || p; }));
+  await check('하단 메뉴: 숨김 모션(transform, opacity) 유지', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    const p = await page.evaluate(() => getComputedStyle(document.querySelector('.bnav')).transitionProperty);
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    return (p.includes('transform') && p.includes('opacity')) || p; });
 
   /* CHECKS */
 
