@@ -694,7 +694,7 @@ header{border-bottom-color:transparent}
 :root[data-theme="dark"]{--stage-fade:#0E1013}
 .tslot{position:relative}
 .scr-ov{position:absolute;left:0;right:0;top:0;height:var(--stage-h);z-index:5;pointer-events:none;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 14px 18px}
-.scr-ov::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to bottom,transparent,var(--stage-fade) 78%);z-index:-1}
+.scr-ov::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(to bottom,transparent,var(--stage-fade) 70%);z-index:-1}
 .scr-top{display:flex;align-items:center;justify-content:space-between}
 .scr-lb{font-size:12px;font-weight:700;color:var(--muted)}
 .scr-new{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink);cursor:pointer;font-size:0}
@@ -703,6 +703,8 @@ header{border-bottom-color:transparent}
 .scr-txt .sg{display:inline-block;white-space:nowrap;margin:0 .3em}
 .pracpanel{display:none;background:var(--surface);border-radius:18px;padding:14px 16px;margin:0 0 12px}
 body.prac .pracpanel{display:block}
+body.running .scr-new{pointer-events:none}
+body.prac #timerview{--stage-cam-top:42%}
 .pracpanel .pracalg{margin-top:12px}
 </style>
 </head>
@@ -1735,7 +1737,7 @@ function genScramble(){const F='URFDLB',AX={U:0,D:0,R:1,L:1,F:2,B:2},SUF=['',"'"
 const scrHTML=mv=>mv.map((m,i)=>(i%5?'':(i?'</span> ':'')+'<span class="sg">')+(i%5?' ':'')+m).join('')+'</span>'; // 5수씩 묶어 보여준다
 function stageScramble(){if(T._quiet)return; // stopRun이 새 스크램블을 만드는 순간에는 건드리지 않음(돌아온 뒤 섞는다)
   Stage.show(apply(solved(),'z2'));if(view!=='timer'){Stage.show(apply(solved(),'z2 '+T.scr));return;}
-  const toks=T.scr.split(' '),[x,y]=Stage.VIEWS.RU;T._scrAnim=true;Stage.view(x,y+360,toks.length*75).then(()=>Stage.view(x,y,0));Stage.play(toks,70).then(()=>{T._scrAnim=false;});}
+  const toks=T.scr.split(' '),[x,y]=Stage.VIEWS.RU;const sk=T._sk=(T._sk||0)+1;T._scrAnim=true;Stage.view(x,y+360,toks.length*75).then(()=>Stage.view(x,y,0));Stage.play(toks,70).then(()=>{if(T._sk===sk)T._scrAnim=false;});}
 function newScramble(){T._stk=(T._stk||0)+1;T.scr=genScramble();const mv=T.scr.split(' ');
   $('t-scr').innerHTML=scrHTML(mv);$('t-scr').setAttribute('aria-label','스크램블: '+T.scr);
   stageScramble();}
@@ -1854,10 +1856,10 @@ function newPrac(){const P=T.prac;if(!P)return;const m=P.stage;
   $('t-scr').innerHTML=scrHTML(mv);$('t-scr').setAttribute('aria-label','준비 동작: '+setup);
   const st=apply(solved(),setup);Stage.show(normalize(st));Stage.view(...(m==='F2L'?Stage.VIEWS.RU:Stage.VIEWS.TOP),0);pracAlgUI();}
 function pracUI(){const P=T.prac;$('pracbar').hidden=!P;document.body.classList.toggle('prac',!!P);
-  if(!P){$('scr-lb').textContent='스크램블';$('scr-note').hidden=true;$('t-new').lastChild.textContent='새로 섞기';return;}
+  if(!P){$('scr-lb').textContent='스크램블';$('scr-note').hidden=true;$('t-new').lastChild.textContent='새로 섞기';$('t-new').setAttribute('aria-label','새 스크램블');return;}
   $('prac-name').textContent=P.stage+' 연습';const n=P.times.length;$('prac-stat').textContent=n?` ${n}회, 평균 ${fmtT(P.times.reduce((a,b)=>a+b,0)/n)}`:' 아직 기록이 없어요';
-  if(P.stage==='Cross'){$('scr-lb').textContent='스크램블';$('scr-note').hidden=false;$('scr-note').innerHTML='<span>흰색 십자가까지 맞추면 화면을 눌러 멈춰요</span>';$('t-new').lastChild.textContent='새로 섞기';}
-  else{$('scr-lb').textContent='상황 만들기';$('scr-note').hidden=false;$('scr-note').innerHTML='<span><i>1</i>맞춘 큐브를 노란 면이 위, 초록 면이 앞으로 오게 잡아요</span><span><i>2</i>아래 순서대로 돌리면 연습할 상황이 만들어져요</span>';$('t-new').lastChild.textContent='다른 상황';}}
+  if(P.stage==='Cross'){$('scr-lb').textContent='스크램블';$('scr-note').hidden=false;$('scr-note').innerHTML='<span>흰색 십자가까지 맞추면 화면을 눌러 멈춰요</span>';$('t-new').lastChild.textContent='새로 섞기';$('t-new').setAttribute('aria-label','새 스크램블');}
+  else{$('scr-lb').textContent='상황 만들기';$('scr-note').hidden=false;$('scr-note').innerHTML='<span><i>1</i>맞춘 큐브를 노란 면이 위, 초록 면이 앞으로 오게 잡아요</span><span><i>2</i>큐브 판 아래쪽 순서대로 돌리면 연습할 상황이 만들어져요</span>';$('t-new').lastChild.textContent='다른 상황';$('t-new').setAttribute('aria-label','다른 상황');}}
 
 /* 연습: 만든 상황의 공식을 바로 볼 수 있게 한다. 한 번 펼치면 다음 상황에서도 펼친 채로 둔다 */
 function pracAlgUI(){const box=$('prac-alg');const P=T.prac;if(!P||!P.cur){box.hidden=true;box.innerHTML='';return;}box.hidden=false;const {c,k}=P.cur;const m=P.stage;

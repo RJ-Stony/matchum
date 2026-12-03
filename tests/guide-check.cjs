@@ -88,6 +88,10 @@ async function check(name, fn) {
       return before === after || 'stage overwritten'; }
     finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
 
+  await check('실행 중에는 새로 섞기 단추가 눌리지 않음', () => page.evaluate(() => {
+    showView('timer'); const b = document.getElementById('t-new'), s = T.state; T.state = 'run'; tHint(); const pe = getComputedStyle(b).pointerEvents;
+    T.state = 'idle'; tHint(); const pe2 = getComputedStyle(b).pointerEvents; return (pe === 'none' && pe2 !== 'none') || { run: pe, idle: pe2 }; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
