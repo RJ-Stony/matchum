@@ -213,6 +213,77 @@ async function check(name, fn) {
     const b = document.querySelectorAll('#histwrap .hrm').length === 30; document.getElementById('hist-more').click(); const c = document.querySelectorAll('#histwrap .hrm').length === 40; closeHist(); T.solves = []; tStats();
     return (a && b && c) || { a, b, c }; }));
 
+  /* ---------- 모션 체계 ---------- */
+  const SRC = require('fs').readFileSync('C:/Users/노준석/Desktop/match/index.html', 'utf8');
+  await check('모션: cubic-bezier는 :root 토큰 정의에만 있음(토큰 밖 0개), 토큰 4종과 길이 4종', async () => {
+    const outside = (SRC.replace(/--ease-(out|spring|in|io):cubic-bezier\([^)]*\)/g, '').match(/cubic-bezier\(/g) || []).length;
+    const tok = await page.evaluate(() => { const c = getComputedStyle(document.documentElement); return ['--ease-out', '--ease-spring', '--ease-in', '--ease-io', '--dur-1', '--dur-2', '--dur-3', '--dur-4'].map(k => c.getPropertyValue(k).replace(/\s/g, '')); });
+    const want = ['cubic-bezier(.2,.8,.2,1)', 'cubic-bezier(.3,1.4,.5,1)', 'cubic-bezier(.4,0,1,1)', 'cubic-bezier(.65,0,.35,1)', '.16s', '.26s', '.4s', '.6s'];
+    return (outside === 0 && JSON.stringify(tok) === JSON.stringify(want)) || { outside, tok }; });
+  await check('모션: keyframe은 쓰는 것만, rise/pop/swapIn/fadeIn 외에는 그리기 전용(flow, grow, hdraw, hopen, hclose, nudge)뿐', () => {
+    const names = [...SRC.matchAll(/@keyframes\s+(\w+)/g)].map(m => m[1]);
+    const allowed = ['rise', 'pop', 'swapIn', 'fadeIn', 'flow', 'grow', 'hdraw', 'hopen', 'hclose', 'nudge'];
+    const extra = names.filter(n => !allowed.includes(n));
+    const unused = names.filter(n => !new RegExp('animation(-name)?\\s*:[^;}"\'`]*\\b' + n + '\\b').test(SRC));
+    return (extra.length === 0 && unused.length === 0) || { extra, unused }; });
+  await check('모션: 켜짐(pop)은 스프링, 목록 차례는 모두 30ms 간격', () => {
+    const pops = [...SRC.matchAll(/animation:pop\s[^;}]*/g)].map(m => m[0]); const badPop = pops.filter(x => !x.includes('var(--ease-spring)'));
+    const gaps = [...SRC.matchAll(/animation-delay:calc\(var\(--d,0\) \* (\d+)ms\)/g)].map(m => m[1]); const badGap = gaps.filter(g => g !== '30');
+    return (pops.length > 0 && badPop.length === 0 && gaps.length > 0 && badGap.length === 0) || { badPop, badGap }; });
+  await check('모션: 누르는 것은 모두 놓을 때 스프링(scale 전환)을 가짐', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try {
+      return await page.evaluate(async () => { const miss = new Set(); const sel = 'button,.tile,.case,.lcase,.lstep,.chip,.mini,.mv';
+        const ids = { timer: 'timerview', learn: 'learnview', finder: 'finder' };
+        for (const v of ['timer', 'learn', 'finder']) { showView(v); await new Promise(r => setTimeout(r, 120));
+          document.querySelectorAll(sel.split(',').map(x => '#' + ids[v] + ' ' + x).join(',')).forEach(el => {
+            if (el.classList.contains('hrm') || el.disabled) return; const t = getComputedStyle(el).transitionProperty; if (!/scale|all/.test(t)) miss.add(el.tagName + '.' + el.className + ' [' + t + ']'); }); }
+        showView('timer'); return miss.size === 0 || [...miss].slice(0, 8); });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+  const cdp = await page.createCDPSession(); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const activeScale = async sel => { const { root } = await cdp.send('DOM.getDocument', { depth: -1 }); const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: sel });
+    await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['active'] }); await new Promise(r => setTimeout(r, 350));
+    const v = await page.evaluate(s => getComputedStyle(document.querySelector(s)).scale, sel); await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] }); return v; };
+  await check('모션: 누르면 scale .97, 모션 줄이기에서는 scale 없음(버튼, 타일)', async () => {
+    await page.evaluate(() => { showView('finder'); });
+    await page.evaluate(() => new Promise(r => setTimeout(r, 200)));
+    const sel = await page.evaluate(() => document.querySelector('#finder .tile') ? '#finder .tile' : '#finder .case');
+    const reduceV = [await activeScale('#allbtn'), await activeScale(sel)];
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    let motionV; try { motionV = [await activeScale('#allbtn'), await activeScale(sel)]; } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); }
+    await page.evaluate(() => showView('timer'));
+    return (reduceV.every(v => v === 'none') && motionV.every(v => v === '0.97')) || { reduceV, motionV }; });
+  await check('모션: 시트는 열 때 스프링(--dur-3), 닫을 때 빠르게 ease-in(--dur-2), 아래가 비지 않게 시트 색을 깔아 둠', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try {
+      return await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), sh = document.getElementById('sheetwrap').querySelector('.sheet'); const g = () => { const c = getComputedStyle(sh); return [c.transitionTimingFunction.match(/^(cubic-bezier\([^)]*\)|[\w-]+)/)[0], c.transitionDuration.split(',')[0].trim()]; };
+        showView('finder'); await wait(100); openSheet(DATA.Cross[0], null); await wait(60); const open = g(); const shadow = getComputedStyle(sh).boxShadow !== 'none';
+        await wait(500); closeSheet(); await wait(30); const close = g(); await wait(400); showView('timer');
+        return (open[0] === 'cubic-bezier(0.3, 1.4, 0.5, 1)' && open[1] === '0.4s' && close[0] === 'cubic-bezier(0.4, 0, 1, 1)' && close[1] === '0.26s' && shadow) || { open, close, shadow }; });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+  await check('모션: 탭을 바꾸면 타이머 판이 rise로 올라옴(모션 줄이기에서는 없음)', async () => {
+    const run = async () => page.evaluate(async () => { showView('learn'); await new Promise(r => setTimeout(r, 40)); showView('timer'); await new Promise(r => setTimeout(r, 20)); return getComputedStyle(document.querySelector('#timerview .tpad')).animationName; });
+    const off = await run();
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    let on; try { on = await run(); } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); }
+    return (on === 'rise' && off === 'none') || { on, off }; });
+  await check('기록 시트: 펼침 모션은 연 클릭에서만, 접을 때도 모션, 다시 그려도 포커스 유지, 누르는 영역 44px 이상', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try {
+      return await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), r = {};
+        showView('timer'); const now = Date.now(); T.solves = []; for (let i = 0; i < 14; i++) T.solves.push({ t: 14000 - i * 150, pen: 0, at: now - (14 - i) * 3600e3 }); tSave(); tStats(); openHist(); await wait(700);
+        const row = () => document.querySelector('#histwrap .hrm'); row().focus(); row().click(); await wait(20);
+        const an = () => { const x = document.querySelector('#histwrap .hx'); return x ? getComputedStyle(x).animationName : null; };
+        r.openAnim = an() === 'hopen'; r.focusRow = document.activeElement === row() && row().getAttribute('aria-expanded') === 'true'; await wait(350);
+        const p2 = document.querySelector('#histwrap [data-pen="2"]'); p2.focus(); p2.click(); await wait(20);
+        r.noReplay = an() === 'none' && document.activeElement === document.querySelector('#histwrap [data-pen="2"]');
+        const dnf = document.querySelector('#histwrap [data-pen="DNF"]'); dnf.scrollIntoView({ block: 'center' }); await wait(50);
+        const b = dnf.getBoundingClientRect(), cx = b.left + b.width / 2; r.h = Math.round(b.height); r.hitTop = document.elementFromPoint(cx, b.top - 4.5) === dnf; r.hitBot = document.elementFromPoint(cx, b.bottom + 4.5) === dnf;
+        row().focus(); row().click(); await wait(30); r.closing = !!document.querySelector('#histwrap .hx.hout') && getComputedStyle(document.querySelector('#histwrap .hx')).animationName === 'hclose';
+        await wait(400); r.closed = !document.querySelector('#histwrap .hx') && row().getAttribute('aria-expanded') === 'false' && document.activeElement === row();
+        closeHist(); T.solves = []; tSave(); tStats(); return Object.entries(r).every(([k, v]) => k === 'h' ? v === 34 : v === true) || r; });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
