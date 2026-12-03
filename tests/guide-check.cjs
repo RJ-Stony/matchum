@@ -284,6 +284,32 @@ async function check(name, fn) {
         closeHist(); T.solves = []; tSave(); tStats(); return Object.entries(r).every(([k, v]) => k === 'h' ? v === 34 : v === true) || r; });
     } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
 
+  await check('기록 시트: 줄은 시트를 열 때만 차례로(rise, --d 최대 12), 알약을 눌러 다시 그릴 때는 없음', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try {
+      return await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), r = {};
+        showView('timer'); const now = Date.now(); T.solves = []; for (let i = 0; i < 20; i++) T.solves.push({ t: 14000 - i * 150, pen: 0, at: now - (20 - i) * 3600e3 }); tSave(); tStats(); openHist(); await wait(30);
+        const rows = () => [...document.querySelectorAll('#histwrap .hrw')];
+        r.open = rows().every(x => getComputedStyle(x).animationName === 'rise') && rows()[0].style.getPropertyValue('--d') === '0' && rows()[19].style.getPropertyValue('--d') === '12';
+        await wait(900); document.querySelector('#histwrap .hrm').click(); await wait(20); document.querySelector('#histwrap [data-pen="2"]').click(); await wait(20);
+        r.none = rows().every(x => getComputedStyle(x).animationName === 'none');
+        closeHist(); T.solves = []; tSave(); tStats(); return Object.values(r).every(Boolean) || r; });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+  await check('모션: 탭을 바꾸면 공식 찾기와 가이드의 목록 밖 내용도 한 번 rise, 목록은 이중 모션 없음, 곧 .vin 해제', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try {
+      return await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), an = s => { const e = document.querySelector(s); return e ? getComputedStyle(e).animationName : null; }, r = {};
+        showView('timer'); await wait(700);
+        showView('finder'); await wait(30); r.about = an('#main>.about'); r.enter = an('#main>.enter'); r.enterVin = getComputedStyle(document.querySelector('#main>.enter')).animationDuration;
+        showView('timer'); await wait(700); showView('learn'); await wait(30); r.lintro = an('#learn>.lintro'); r.lcont = an('#learn>.lcont'); r.lpath = an('#learn>.lpath');
+        await wait(800); r.gone = !document.getElementById('learnview').classList.contains('vin'); showView('timer');
+        return (r.about === 'rise' && r.enter === 'rise' && r.enterVin === '0.26s' && r.lintro === 'rise' && r.lcont === 'rise' && r.lpath === 'none' && r.gone) || r; });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+  await check('모션: 숨김 visibility 지연은 토큰, 기록 줄 위 5px 죽은 영역 없음, 그래프 길이는 --dur-4', () => {
+    const bad = [...SRC.matchAll(/visibility 0s[^;}]*?\s(\.\d+s)[;}]/g)].map(m => m[0]);
+    const nohard = !/const D=\.6;/.test(SRC) && /\.hx\{pointer-events:none\}\.hx>\*\{pointer-events:auto\}/.test(SRC);
+    return (bad.length === 0 && nohard) || { bad, nohard }; });
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);

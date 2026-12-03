@@ -169,7 +169,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .note li::before{content:"";position:absolute;left:0;top:.7em;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .rotbadge{display:flex;justify-content:center;margin:0 0 8px}
 #sh-rot{transition:opacity var(--dur-2) var(--ease-out)}
-#sh-rot.off{opacity:0;visibility:hidden;transition:opacity var(--dur-2) var(--ease-out),visibility 0s .2s} /* 시뮬레이션 중에는 자리는 남기고 글만 숨겨 공식이 움직이지 않게 */
+#sh-rot.off{opacity:0;visibility:hidden;transition:opacity var(--dur-2) var(--ease-out),visibility 0s var(--dur-2)} /* 시뮬레이션 중에는 자리는 남기고 글만 숨겨 공식이 움직이지 않게 */
 .rotbadge span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .rotbadge span.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .hlegend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 0}
@@ -401,6 +401,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .hrm .mo{font-style:normal;font-size:16px;line-height:1;letter-spacing:1px;color:var(--muted)}
 .bpill{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap;color:var(--pinkink);background:color-mix(in srgb,var(--hl-c) 22%,var(--surface));border-radius:999px;padding:2px 9px}
 .hx{overflow:hidden;padding:5px 2px 12px 36px;margin-top:-5px} /* 위쪽 5px는 알약의 누르는 영역이 잘리지 않게 한 여유(자리는 그대로) */
+.hx{pointer-events:none}.hx>*{pointer-events:auto} /* 위로 당겨 올린 5px가 윗줄 누르기를 가로막지 않게 */
 .hx.hin{animation:hopen var(--dur-2) var(--ease-out)}
 .hx.hout{animation:hclose var(--dur-2) var(--ease-in) forwards}
 .hx .hsp{margin:0 0 10px}
@@ -568,7 +569,7 @@ body.running .pracbar{opacity:0;pointer-events:none}
 .pracbar{transition:opacity var(--dur-2) var(--ease-out),max-height var(--dur-3) var(--ease-out),margin var(--dur-3) var(--ease-out),padding var(--dur-3) var(--ease-out);max-height:80px}
 body.prac .tstats,body.prac .thist{display:none}
 .tresult{transition:opacity var(--dur-2) var(--ease-out)}
-.tresult.faded{opacity:0;visibility:hidden;transition:opacity var(--dur-1) var(--ease-out),visibility 0s linear .12s}
+.tresult.faded{opacity:0;visibility:hidden;transition:opacity var(--dur-1) var(--ease-out),visibility 0s linear var(--dur-1)}
 .tresult.faded *{animation:none!important}
 .tstage.steps{display:flex;gap:6px;margin:0 0 14px;min-height:0}
 .tstage.steps span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:62px;height:46px;border-radius:12px;background:var(--soft);color:var(--muted);transition:background var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
@@ -709,7 +710,8 @@ body.lock{position:fixed;left:0;right:0;overflow:hidden}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 html.touch :focus-visible{outline:none}
 /* 탭을 바꿀 때 무대 아래 판이 아래에서 올라온다(무대가 흩어졌다 모이는 전환과 같은 순간). 공식 찾기와 가이드는 목록이 제 순서대로 올라오므로 main은 뺀다 */
-.vin>:not(header):not(.stage-slot):not(main){animation:rise var(--dur-3) var(--ease-out) backwards}
+.vin>:not(header):not(.stage-slot):not(main),.vin>main>:not(.enter):not(.lscene):not(.lpath){animation:rise var(--dur-3) var(--ease-out) backwards} /* main 안은 제 모션이 있는 목록(.enter, .lscene, .lpath)만 뺀다 */
+.hrw.hst{animation:rise var(--dur-2) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * 30ms)} /* 기록 줄은 시트를 열 때만 차례로 */
 /* 누르기: 모든 버튼, 카드, 칩이 같은 크기로 눌린다. 손을 떼면 --press(스프링)로 돌아온다 */
 :is(button,.tile,.case,.lcase,.lstep,.chip,.mini,.mv,.praccase,.praccta):not(:disabled):not(.hrm):active{scale:.97;transition:scale var(--dur-1) var(--ease-out)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}*:active{scale:none!important}}
@@ -1695,7 +1697,7 @@ function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden
   document.querySelectorAll('.bnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
   document.querySelector('.bnav').style.setProperty('--i',['timer','learn','finder'].indexOf(v));
   const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer');Stage.mount(slot);if(v==='timer')Stage.view(...Stage.VIEWS.RU,0); // 자동 회전으로 어긋난 각도를 타이머의 기본 각도로
-  if(showView._init){Stage.burst();const vw=$({timer:'timerview',learn:'learnview',finder:'finder'}[v]);vw.classList.remove('vin');void vw.offsetWidth;vw.classList.add('vin');}showView._init=true; // 판이 올라오는 모션을 큐브가 흩어지는 순간과 같이 시작
+  if(showView._init){Stage.burst();const vw=$({timer:'timerview',learn:'learnview',finder:'finder'}[v]);vw.classList.remove('vin');void vw.offsetWidth;vw.classList.add('vin');const tk=showView._tk=(showView._tk||0)+1;setTimeout(()=>{if(showView._tk===tk)vw.classList.remove('vin');},600);}showView._init=true; // 판이 올라오는 모션을 큐브가 흩어지는 순간과 같이 시작
   try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')T._stk=(T._stk||0)+1;if(v==='timer')Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));if(v==='finder'){fLast='';render(true);}if(v==='learn')renderLearn();}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});
 
@@ -1927,14 +1929,14 @@ function histChart(best,box){const sl=T.solves.slice(-30);if(sl.length<2)return 
   const ys=a5ok?fin.concat(a5):fin;const lo=Math.min(...ys);let hi=Math.max(...ys);if(hi-lo<1)hi=lo+1;
   const X=i=>px+(W-2*px)*i/(sl.length-1),Y=v=>py+(H-2*py)*(hi-v)/(hi-lo),f=n=>n.toFixed(1);
   const segs=[];let cur=[];ms.forEach((v,i)=>{if(v===Infinity){if(cur.length)segs.push(cur);cur=[];}else cur.push([i,v]);});if(cur.length)segs.push(cur);
-  const D=.6;let g='';
+  const D=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-4'))||.6;let g='';
   segs.forEach(sg=>{const x0=X(sg[0][0]),x1=X(sg[sg.length-1][0]);
     if(sg.length===1)g+=`<circle class="hcp" cx="${f(x0)}" cy="${f(Y(sg[0][1]))}" r="2.5" style="--dl:${(x0/W*D).toFixed(2)}s"/>`;
     else g+=`<polyline class="hcl" pathLength="1" points="${sg.map(([i,v])=>f(X(i))+','+f(Y(v))).join(' ')}" style="--dl:${(x0/W*D).toFixed(2)}s;--d:${Math.max(.05,(x1-x0)/W*D).toFixed(2)}s"/>`;});
   if(a5ok)g+=`<line class="hca" x1="${px}" x2="${W-px}" y1="${f(Y(a5))}" y2="${f(Y(a5))}"/>`;
   const bi=best==null?-1:ms.indexOf(best);if(bi>=0)g+=`<circle class="hcb" cx="${f(X(bi))}" cy="${f(Y(best))}" r="4.5"/>`;
   return `<div class="hchart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="최근 ${sl.length}회 기록 흐름">${g}</svg><div class="hleg"><span><i class="l1"></i>기록</span>${a5ok?'<span><i class="l2"></i>5회 평균</span>':''}${bi>=0?'<span><i class="l3"></i>최고 기록</span>':''}</div></div>`;}
-let histPlay=-1,hxBusy=false; // histPlay: 방금 눌러서 연 줄만 펼침 모션을 한 번 준다. 다시 그릴 때마다 되풀이하지 않는다
+let histPlay=-1,hxBusy=false,hxTok=0; // histPlay: 방금 눌러서 연 줄만 펼침 모션을 한 번 준다. 다시 그릴 때마다 되풀이하지 않는다
 function focusKey(a){if(!a)return null;if(a.id)return '#'+a.id;const d=a.dataset;if(d.row!==undefined)return `[data-row="${d.row}"]`;if(d.pen!==undefined)return `[data-pen="${d.pen}"][data-i="${d.i}"]`;return null;} // 다시 그리면 눌러 둔 버튼이 사라지므로, 같은 단추를 찾아 포커스를 돌려준다
 function tHist(){const box=$('hist-body');if(!box||!$('histwrap').classList.contains('open'))return;
   const sh=$('hist-sheet'),sy=sh.scrollTop,a=document.activeElement,fk=a&&box.contains(a)?focusKey(a):null;try{tHist2(box);}finally{sh.scrollTop=sy;}
@@ -1946,12 +1948,12 @@ function tHist2(box){
   if(!n){box.innerHTML=h+'<p class="hempty">아직 기록이 없어요. 타이머에서 한 번 재 보세요.</p>';return;}
   const noAnim=!histAnim;h+=histChart(best,box);histAnim=false;
   const bestI=best==null?-1:T.solves.findIndex(sv=>solveMs(sv)===best);
-  const rows=T.solves.map((sv,i)=>({sv,i})).reverse().slice(0,histN);const play=histPlay;histPlay=-1;
-  h+='<div class="hrecs">'+rows.map(({sv,i})=>{const isBest=i===bestI,open=i===histOpen;
+  const stag=!noAnim;const rows=T.solves.map((sv,i)=>({sv,i})).reverse().slice(0,histN);const play=histPlay;histPlay=-1;
+  h+='<div class="hrecs">'+rows.map(({sv,i},k)=>{const isBest=i===bestI,open=i===histOpen;
     const sg=open?segsOf(sv):null;const seg=sg?sg.map(x=>x.v):null;const slow=seg?seg.indexOf(Math.max(...seg)):-1;
     const sp=seg?`<span class="hsp"><span class="hbar">${seg.map((v,k)=>`<i style="flex:${v}" class="${k===slow?'o':''}"></i>`).join('')}</span><span class="hsl">${sg[slow].n}${sg[slow].n==='Cross'?'가':'이'} 가장 느려요</span></span>`:'';
     const bt=(p,l)=>`<button data-hp="${p}" data-pen="${p}" data-i="${i}" aria-pressed="${p===2?sv.pen===2:sv.pen==='DNF'}">${l}</button>`;
-    return `<div class="hrw${open?' open':''}"><button class="hrm" data-row="${i}" aria-expanded="${open}"><span class="no">${i+1}</span><span class="tm"><b>${showSolve(sv)}</b>${isBest?'<em class="bpill">최고 기록</em>':''}</span><span class="rt">${relT(sv.at)}<i class="mo" aria-hidden="true">⋯</i></span></button>`+
+    return `<div class="hrw${open?' open':''}${stag?' hst':''}"${stag?` style="--d:${Math.min(k,12)}"`:''}><button class="hrm" data-row="${i}" aria-expanded="${open}"><span class="no">${i+1}</span><span class="tm"><b>${showSolve(sv)}</b>${isBest?'<em class="bpill">최고 기록</em>':''}</span><span class="rt">${relT(sv.at)}<i class="mo" aria-hidden="true">⋯</i></span></button>`+
       (open?`<div class="hx${i===play?' hin':''}">${sp}<div class="ha">${bt(2,'+2')}${bt('DNF','DNF')}<button class="dl" data-hp="del" data-pen="del" data-i="${i}">지우기</button></div></div>`:'')+'</div>';}).join('')+'</div>';
   if(n>histN)h+=`<button class="hmore" id="hist-more">이전 기록 ${Math.min(30,n-histN)}개 더 보기</button>`;
   h+=`<button class="hclear" id="hist-clear">${histClear?'한 번 더 누르면 모든 기록을 지워요':'모든 기록 지우기'}</button>`;
@@ -1962,7 +1964,7 @@ $('t-histbtn').onclick=openHist;$('hist-close').onclick=closeHist;$('hist-scrim'
 $('hist-body').addEventListener('click',e=>{const rw=e.target.closest('[data-row]');if(rw){if(hxBusy)return;const i=+rw.dataset.row;
     const flip=()=>{histOpen=histOpen===i?-1:i;histPlay=histOpen===i?i:-1;tHist();};
     const hx=histOpen===i&&!matchMedia('(prefers-reduced-motion: reduce)').matches?rw.parentNode.querySelector('.hx'):null;
-    if(hx){hxBusy=true;hx.classList.add('hout');const end=()=>{if(!hxBusy)return;hxBusy=false;flip();};hx.addEventListener('animationend',end,{once:true});setTimeout(end,320);return;} // 닫을 때는 접히는 모션이 끝난 뒤에 다시 그린다
+    if(hx){hxBusy=true;const tk=++hxTok;hx.classList.add('hout');const end=()=>{if(!hxBusy||tk!==hxTok)return;hxBusy=false;flip();};hx.addEventListener('animationend',end,{once:true});setTimeout(end,320);return;} // 닫을 때는 접히는 모션이 끝난 뒤에 다시 그린다
     flip();return;}const b=e.target.closest('button');if(!b)return;
   if(b.id==='hist-more'){histN+=30;tHist();return;}
   if(b.id==='hist-clear'){if(!histClear){histClear=true;tHist();setTimeout(()=>{histClear=false;tHist();},3000);return;}T.solves=[];histClear=false;T.state='idle';$('t-time').textContent='0.00';tSave();tStats();tHist();tResult();tHint();toast('모든 기록을 지웠어요.');return;}
