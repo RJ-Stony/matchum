@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--mark:#ff2d87;--hl-c:#EC7FB0;--hl-e:#58B2E8; /* 강조: 코너 = 파스텔 분홍, 엣지 = 파스텔 하늘 */
+:root{--mark:#ff2d87;--hl-c:#EC7FB0;--hl-e:#58B2E8;--pinkink:#A8316F; /* 강조: 코너 = 파스텔 분홍, 엣지 = 파스텔 하늘 */
   --bg:#F2F3F5;--surface:#E7E9ED;--ink:#16191E;--muted:#5D6570;--line:#D3D7DD;--soft:#DCDFE4;--stage-bg:radial-gradient(120% 80% at 50% 30%,#FFFFFF 0,#E9EBEF 72%);--stage-floor:rgba(20,25,30,.24);--stage-plastic:#15181C;
   --accent:#FFD500;--accent-ink:#16191E;--slot:#8B5CF6;--off:#59606B;--f2l-u:#C9CED5;--f2l-lo:#8E949E;--plastic:#1D2127;
   --sY:#FFD500;--sW:#FFFFFF;--sG:#009B48;--sB:#0046AD;--sO:#FF5800;--sR:#C41E3A;
@@ -37,12 +37,12 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;
+    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;
     --off:#4A515C;--f2l-u:#5A616C;--f2l-lo:#383E47;--plastic:#000000;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;
+  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;
   --off:#4A515C;--f2l-u:#5A616C;--f2l-lo:#383E47;--plastic:#000000;color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -312,8 +312,8 @@ body.running .tpad{touch-action:none}
 .golook{border:0;background:var(--sO);color:#fff;border-radius:12px;padding:0 14px;min-height:40px;font-size:13px;font-weight:700;cursor:pointer}
 .tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;transition:opacity .25s}
 .tstats div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
-.tstats span{display:block;font-size:11px;font-weight:600;color:var(--muted)}
-.tstats b{display:block;font-family:"IBM Plex Mono",monospace;font-size:15px;margin-top:2px;font-variant-numeric:tabular-nums}
+.tstats div>span{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.tstats b{display:block;font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
 .thist{margin-top:10px;transition:opacity .25s}
 .thist-btn{width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:40px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .hrow2{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}
@@ -382,17 +382,39 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .vx.bars i{display:block;height:6px;border-radius:3px;background:var(--muted)}.vx.bars i.o{background:var(--sO)}
 .vx.chips5{gap:2px;font-size:9px;padding:0 3px}.vx.chips5 i,.vx.chips5 s{font-style:normal;padding:2px 2px;border-radius:4px;background:var(--surface);letter-spacing:-.02em}
 #hist-sheet{z-index:31}#hist-scrim{z-index:30}
-.hsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px;position:sticky;top:-10px;background:var(--surface);padding:6px 0;z-index:1}
-.hsum div{background:var(--soft);border-radius:10px;padding:6px 2px;text-align:center}.hsum span{display:block;font-size:10px;font-weight:600;color:var(--muted)}.hsum b{font-family:"IBM Plex Mono",monospace;font-size:14px}
+.hsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px}
+.hsum div{background:var(--surface);border-radius:18px;padding:12px 14px}.hsum span{display:block;font-size:11px;font-weight:600;color:var(--muted)}.hsum b{display:block;margin-top:2px;font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hchart{background:var(--surface);border-radius:18px;padding:10px 12px 8px;margin:0 0 6px}
+.hchart svg{display:block;width:100%;height:64px;overflow:visible}
+.hcl{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:0;animation:hdraw var(--d,.6s) linear var(--dl,0s) backwards}
+.hcp{fill:var(--muted);animation:hfade .25s ease var(--dl,0s) backwards}
+.hca{stroke:var(--hl-e);stroke-width:1.5;stroke-dasharray:4 4;animation:hfade .3s ease .5s backwards}
+.hcb{fill:var(--hl-c);animation:hfade .3s ease .55s backwards}
+.hleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted)}
+.hleg i{display:inline-block;vertical-align:middle;margin-right:5px}
+.hleg .l1{width:14px;height:2px;border-radius:1px;background:var(--muted)}
+.hleg .l2{width:14px;height:0;border-top:2px dashed var(--hl-e)}
+.hleg .l3{width:8px;height:8px;border-radius:50%;background:var(--hl-c)}
+@keyframes hdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes hfade{from{opacity:0}to{opacity:1}}
+@keyframes hopen{from{max-height:0;opacity:0}to{max-height:140px;opacity:1}}
 .hrecs{display:grid}
-.hr{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
-.hr .no{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.hm b{font-size:16px}.hm em{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:var(--sG);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.hrw{border-bottom:1px solid var(--line)}.hrw:last-child{border-bottom:0}
+.hrm{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;width:100%;min-height:52px;padding:6px 2px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.hrm .no{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hrm .tm{display:flex;align-items:center;gap:8px;min-width:0}
+.hrm .tm b{font-family:"IBM Plex Mono",monospace;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.hrm .rt{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.hrm .mo{font-style:normal;font-size:16px;line-height:1;letter-spacing:1px;color:var(--muted)}
+.bpill{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap;color:var(--pinkink);background:color-mix(in srgb,var(--hl-c) 22%,var(--surface));border-radius:999px;padding:2px 9px}
+.hx{overflow:hidden;padding:0 2px 12px 36px;animation:hopen .2s ease}
+.hx .hsp{margin:0 0 10px}
+.ha{display:flex;gap:8px}.ha button{border:0;background:var(--surface);border-radius:999px;min-width:56px;height:34px;padding:0 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.ha button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ha button.dl{color:var(--sR)}
 .hsp{display:flex;align-items:center;gap:6px;margin-top:4px}
 .hbar{display:flex;gap:2px;width:96px;height:6px;flex:none}.hbar i{display:block;height:100%;border-radius:3px;background:var(--line)}.hbar i.o{background:var(--sO)}
 .hsl{font-size:11px;color:var(--muted);white-space:nowrap}
-.ha{display:flex;gap:4px}.ha button{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-width:34px;height:30px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer}
-.ha button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hmore,.hclear{width:100%;margin-top:10px;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:42px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .hclear{border:0;color:var(--sR);margin-top:6px}
 .slownote{margin:2px 0 0;font-size:15px;font-weight:600;text-align:center;color:var(--ink)}
@@ -520,7 +542,7 @@ html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 �
 .ttime{transition:color .12s,transform .2s cubic-bezier(.2,.8,.2,1)}
 @keyframes stopPop{0%{transform:scale(1.08)}100%{transform:scale(1)}}
 .ttime.stopped{animation:stopPop .35s cubic-bezier(.2,.8,.2,1)}
-.newbest{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#fff;background:var(--sG);border-radius:10px;padding:3px 10px;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+.newbest{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--pinkink);background:color-mix(in srgb,var(--hl-c) 22%,var(--surface));border-radius:999px;padding:3px 12px;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
 .tresult>*{animation:rise .3s cubic-bezier(.2,.8,.2,1) backwards}
 .tresult>*:nth-child(2){animation-delay:60ms}.tresult>*:nth-child(3){animation-delay:120ms}
 .tstats div{transition:background-color .4s ease}
@@ -1896,28 +1918,49 @@ function tStats(){const valid=T.solves.map(solveMs).filter(x=>x!==Infinity);cons
   $('t-histbtn').textContent=T.solves.length?`기록 보기 (${T.solves.length})`:'기록 보기';
   const set=()=>$('t-stats').querySelectorAll('.od i').forEach(i=>i.style.setProperty('--n',i.dataset.n));
   matchMedia('(prefers-reduced-motion: reduce)').matches?set():requestAnimationFrame(()=>requestAnimationFrame(set));}
-let histN=30,histClear=false;
+let histN=30,histClear=false,histOpen=-1,histAnim=false;
+const relT=at=>{if(!at)return '';const d=Date.now()-at;if(d<6e4)return '방금';if(d<36e5)return Math.floor(d/6e4)+'분 전';if(d<864e5)return Math.floor(d/36e5)+'시간 전';const D=new Date(at);return (D.getMonth()+1)+'월 '+D.getDate()+'일';};
+/* 흐름 그래프: 최근 최대 30회. 빠를수록 위. DNF는 선을 끊고, 5회 평균은 가로 점선, 최고 기록은 분홍 점 */
+function histChart(best,box){const sl=T.solves.slice(-30);if(sl.length<2)return '';
+  const ms=sl.map(solveMs),fin=ms.filter(x=>x!==Infinity);if(!fin.length)return '';
+  const W=Math.max(200,(box.clientWidth||344)-24),H=64,px=6,py=8,a5=aoN(5),a5ok=a5!==null&&a5!==Infinity;
+  const ys=a5ok?fin.concat(a5):fin;const lo=Math.min(...ys);let hi=Math.max(...ys);if(hi-lo<1)hi=lo+1;
+  const X=i=>px+(W-2*px)*i/(sl.length-1),Y=v=>py+(H-2*py)*(hi-v)/(hi-lo),f=n=>n.toFixed(1);
+  const segs=[];let cur=[];ms.forEach((v,i)=>{if(v===Infinity){if(cur.length)segs.push(cur);cur=[];}else cur.push([i,v]);});if(cur.length)segs.push(cur);
+  const D=.6;let g='';
+  segs.forEach(sg=>{const x0=X(sg[0][0]),x1=X(sg[sg.length-1][0]);
+    if(sg.length===1)g+=`<circle class="hcp" cx="${f(x0)}" cy="${f(Y(sg[0][1]))}" r="2.5" style="--dl:${(x0/W*D).toFixed(2)}s"/>`;
+    else g+=`<polyline class="hcl" pathLength="1" points="${sg.map(([i,v])=>f(X(i))+','+f(Y(v))).join(' ')}" style="--dl:${(x0/W*D).toFixed(2)}s;--d:${Math.max(.05,(x1-x0)/W*D).toFixed(2)}s"/>`;});
+  if(a5ok)g+=`<line class="hca" x1="${px}" x2="${W-px}" y1="${f(Y(a5))}" y2="${f(Y(a5))}"/>`;
+  const bi=best==null?-1:ms.indexOf(best);if(bi>=0)g+=`<circle class="hcb" cx="${f(X(bi))}" cy="${f(Y(best))}" r="4.5"/>`;
+  return `<div class="hchart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="최근 ${sl.length}회 기록 흐름">${g}</svg><div class="hleg"><span><i class="l1"></i>기록</span>${a5ok?'<span><i class="l2"></i>5회 평균</span>':''}${bi>=0?'<span><i class="l3"></i>최고 기록</span>':''}</div></div>`;}
 function tHist(){const box=$('hist-body');if(!box||!$('histwrap').classList.contains('open'))return;
+  const sh=$('hist-sheet'),sy=sh.scrollTop;try{tHist2(box);}finally{sh.scrollTop=sy;}}
+function tHist2(box){
   const n=T.solves.length;let h='';
   const valid=T.solves.map(solveMs).filter(x=>x!==Infinity);const best=valid.length?Math.min(...valid):null;const ao=k=>{const v=aoN(k);return v===null?'-':v===Infinity?'DNF':fmtT(v);};
   h+=`<div class="hsum"><div><span>최고</span><b>${best==null?'-':fmtT(best)}</b></div><div><span>5회 평균</span><b>${ao(5)}</b></div><div><span>12회 평균</span><b>${ao(12)}</b></div><div><span>횟수</span><b>${n}</b></div></div>`;
   if(!n){box.innerHTML=h+'<p class="hempty">아직 기록이 없어요. 타이머에서 한 번 재 보세요.</p>';return;}
+  const noAnim=!histAnim;h+=histChart(best,box);histAnim=false;
+  const bestI=best==null?-1:T.solves.findIndex(sv=>solveMs(sv)===best);
   const rows=T.solves.map((sv,i)=>({sv,i})).reverse().slice(0,histN);
-  h+='<div class="hrecs">'+rows.map(({sv,i})=>{const isBest=solveMs(sv)===best;
-    const sg=segsOf(sv);const seg=sg?sg.map(x=>x.v):null;const slow=seg?seg.indexOf(Math.max(...seg)):-1;
+  h+='<div class="hrecs">'+rows.map(({sv,i})=>{const isBest=i===bestI,open=i===histOpen;
+    const sg=open?segsOf(sv):null;const seg=sg?sg.map(x=>x.v):null;const slow=seg?seg.indexOf(Math.max(...seg)):-1;
     const sp=seg?`<span class="hsp"><span class="hbar">${seg.map((v,k)=>`<i style="flex:${v}" class="${k===slow?'o':''}"></i>`).join('')}</span><span class="hsl">${sg[slow].n}${sg[slow].n==='Cross'?'가':'이'} 가장 느려요</span></span>`:'';
-    return `<div class="hr${isBest?' best':''}"><span class="no">${i+1}</span><div class="hm"><b class="mono">${showSolve(sv)}</b>${isBest?'<em>최고</em>':''}${sp}</div><div class="ha"><button data-hp="2" data-i="${i}" aria-pressed="${sv.pen===2}">+2</button><button data-hp="DNF" data-i="${i}" aria-pressed="${sv.pen==='DNF'}">DNF</button><button data-hp="del" data-i="${i}" aria-label="삭제">×</button></div></div>`;}).join('')+'</div>';
+    const bt=(p,l)=>`<button data-hp="${p}" data-pen="${p}" data-i="${i}" aria-pressed="${p===2?sv.pen===2:sv.pen==='DNF'}">${l}</button>`;
+    return `<div class="hrw${open?' open':''}"><button class="hrm" data-row="${i}" aria-expanded="${open}"><span class="no">${i+1}</span><span class="tm"><b>${showSolve(sv)}</b>${isBest?'<em class="bpill">최고 기록</em>':''}</span><span class="rt">${relT(sv.at)}<i class="mo" aria-hidden="true">⋯</i></span></button>`+
+      (open?`<div class="hx">${sp}<div class="ha">${bt(2,'+2')}${bt('DNF','DNF')}<button class="dl" data-hp="del" data-pen="del" data-i="${i}">지우기</button></div></div>`:'')+'</div>';}).join('')+'</div>';
   if(n>histN)h+=`<button class="hmore" id="hist-more">이전 기록 ${Math.min(30,n-histN)}개 더 보기</button>`;
   h+=`<button class="hclear" id="hist-clear">${histClear?'한 번 더 누르면 모든 기록을 지워요':'모든 기록 지우기'}</button>`;
-  box.innerHTML=h;}
-let hsY=0;function openHist(){histN=30;histClear=false;hsY=window.scrollY;document.body.style.top=(-hsY)+'px';document.body.classList.add('lock');$('histwrap').classList.add('open');tHist();$('hist-close').focus({preventScroll:true,focusVisible:false});}
+  box.innerHTML=h;if(noAnim)box.querySelectorAll('.hchart svg *').forEach(e=>{e.style.animation='none';});}
+let hsY=0;function openHist(){histN=30;histClear=false;histOpen=-1;histAnim=true;$('hist-sheet').scrollTop=0;hsY=window.scrollY;document.body.style.top=(-hsY)+'px';document.body.classList.add('lock');$('histwrap').classList.add('open');tHist();$('hist-close').focus({preventScroll:true,focusVisible:false});}
 function closeHist(){$('histwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,hsY);}
 $('t-histbtn').onclick=openHist;$('hist-close').onclick=closeHist;$('hist-scrim').onclick=closeHist;
-$('hist-body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+$('hist-body').addEventListener('click',e=>{const rw=e.target.closest('[data-row]');if(rw){const i=+rw.dataset.row;histOpen=histOpen===i?-1:i;tHist();return;}const b=e.target.closest('button');if(!b)return;
   if(b.id==='hist-more'){histN+=30;tHist();return;}
   if(b.id==='hist-clear'){if(!histClear){histClear=true;tHist();setTimeout(()=>{histClear=false;tHist();},3000);return;}T.solves=[];histClear=false;T.state='idle';$('t-time').textContent='0.00';tSave();tStats();tHist();tResult();tHint();toast('모든 기록을 지웠어요.');return;}
   const i=+b.dataset.i,sv=T.solves[i];if(!sv)return;const p=b.dataset.hp;
-  if(p==='del'){T.solves.splice(i,1);toast('기록을 지웠어요.');}else{const v=p==='DNF'?'DNF':2;sv.pen=sv.pen===v?0:v;}
+  if(p==='del'){T.solves.splice(i,1);histOpen=-1;toast('기록을 지웠어요.');}else{const v=p==='DNF'?'DNF':2;sv.pen=sv.pen===v?0:v;}
   tSave();tStats();tHist();if(i===T.solves.length-1||p==='del')tResult();});
 const STAGE=['Cross','F2L','OLL','PLL'];
 function segsOf(sv){if(!sv.sp)return null;const pts=[0,...sv.sp,sv.t];const names=sv.sp.length===3?STAGE:STAGE.slice(1);return names.map((n,i)=>({n,v:pts[i+1]-pts[i]}));}

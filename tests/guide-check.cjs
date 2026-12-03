@@ -190,6 +190,29 @@ async function check(name, fn) {
     const bad = []; let n = 0; LEARN.forEach((S, si) => S.cases.forEach((c, ci) => { n++; if (!done(apply(learnStart(c), learnToks(c).toks.join(' ')))) bad.push([si + 1, ci]); }));
     return (n >= 23 && bad.length === 0) || { n, bad }; })); // 계획은 23가지로 적었지만 지금 경우 수는 25
 
+  await check('기록 시트: 흐름 그래프, 숨은 단추, 한 줄만 펼침, 분홍 최고 기록 알약, 기능 유지', () => page.evaluate(async () => {
+    showView('timer'); const now = Date.now(); T.solves = []; for (let i = 0; i < 14; i++) T.solves.push({ t: 14000 - i * 150 + (i % 3) * 400, pen: 0, at: now - (14 - i) * 3600e3 });
+    T.solves[5].pen = 2; T.solves[8].pen = 'DNF'; tSave(); tStats(); openHist(); await new Promise(r => setTimeout(r, 50));
+    const q = s => [...document.querySelectorAll(s)], vis = el => el.offsetParent !== null, r = {};
+    r.poly = q('#histwrap svg polyline').length > 0;
+    r.pen0 = q('#histwrap [data-pen]').filter(vis).length === 0;
+    const rows = () => q('#histwrap .hrm'); rows()[0].click();
+    r.open1 = q('#histwrap [data-pen]').filter(vis).length === 3 && q('#histwrap .hx').length === 1;
+    rows()[1].click(); r.only1 = q('#histwrap .hx').length === 1 && rows()[0].getAttribute('aria-expanded') === 'false';
+    rows()[1].click(); r.closed = q('#histwrap [data-pen]').filter(vis).length === 0;
+    const pill = document.querySelector('#histwrap .bpill'); r.pill = !!pill && pill.textContent === '최고 기록' && !/rgb\(0, 155, 72\)/.test(getComputedStyle(pill).backgroundColor);
+    r.green = q('#histwrap *').every(el => !/rgb\(0, 155, 72\)/.test(getComputedStyle(el).backgroundColor));
+    r.sum = q('#histwrap .hsum div').length === 4;
+    rows()[0].click(); const n0 = T.solves.length; q('#histwrap [data-hp="2"]')[0].click(); r.p2 = T.solves[n0 - 1].pen === 2; q('#histwrap [data-hp="DNF"]')[0].click(); r.dnf = T.solves[n0 - 1].pen === 'DNF';
+    q('#histwrap [data-hp="del"]')[0].click(); r.del = T.solves.length === n0 - 1;
+    document.getElementById('hist-clear').click(); r.arm = document.getElementById('hist-clear').textContent.includes('한 번 더'); document.getElementById('hist-clear').click(); r.clr = T.solves.length === 0;
+    closeHist(); return Object.values(r).every(Boolean) || r; }));
+  await check('기록 시트: 기록 2개 미만이면 그래프 숨김, 더 보기 동작', () => page.evaluate(async () => {
+    T.solves = [{ t: 12000 }]; openHist(); await new Promise(r => setTimeout(r, 30)); const a = !document.querySelector('#histwrap svg'); closeHist();
+    T.solves = Array.from({ length: 40 }, (_, i) => ({ t: 10000 + i * 10 })); openHist(); await new Promise(r => setTimeout(r, 30));
+    const b = document.querySelectorAll('#histwrap .hrm').length === 30; document.getElementById('hist-more').click(); const c = document.querySelectorAll('#histwrap .hrm').length === 40; closeHist(); T.solves = []; tStats();
+    return (a && b && c) || { a, b, c }; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
