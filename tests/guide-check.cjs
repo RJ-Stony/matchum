@@ -73,6 +73,10 @@ async function check(name, fn) {
     const b = document.querySelector('#t-stats b'), n = [...b.querySelectorAll('.od i')].map(i => i.style.getPropertyValue('--n')).join('');
     return (b.dataset.v === '11.97' && n === '1197' && b.getAttribute('aria-label') === '11.97') || { v: b.dataset.v, n }; }));
 
+  await check('타이머: 390x844에서 시간과 기록 면이 하단 메뉴 위에 보임', () => page.evaluate(() => {
+    showView('timer'); const a = document.querySelector('#t-stats').getBoundingClientRect(), n = document.querySelector('.bnav').getBoundingClientRect();
+    const t = document.querySelector('#t-time').getBoundingClientRect(); return (a.bottom <= n.top && t.bottom <= n.top) || { stats: a.bottom, nav: n.top, time: t.bottom }; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
