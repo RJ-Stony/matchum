@@ -451,11 +451,14 @@ html{background:var(--bg)}
 .lprin span{display:inline-block;animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
 .lprin span:nth-child(2){animation-delay:.35s}.lprin span:nth-child(3){animation-delay:.7s}
 .lpath{list-style:none;margin:0 0 14px;padding:4px 0 4px 26px;position:relative}
-.lpath::before,.lpath::after{content:"";position:absolute;left:9px;top:22px;width:2px;background:var(--line);bottom:22px}
-.lpath::after{background:var(--ink);bottom:auto;height:calc(var(--fill) * (100% - 44px) / 6);transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.lpath li{position:relative}
+.lpath li::before,.lpath li::after{content:"";position:absolute;left:-17px;width:2px;top:50%;height:100%;background:var(--line);margin-left:-1px}
+.lpath li:last-child::before,.lpath li:last-child::after{display:none}
+.lpath li::after{background:var(--ink);opacity:0;transition:opacity .4s}
+.lpath li.fl::after{opacity:1}
 .lstep{position:relative;display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1.4;padding:10px 0;min-height:44px;cursor:pointer;animation:rise .32s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0) * 30ms)}
 .lstep b{color:var(--ink);font-weight:700}
-.lstep::before{content:"";position:absolute;left:-22px;top:50%;width:10px;height:10px;margin-top:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.lstep::before{content:"";position:absolute;z-index:1;left:-22px;top:50%;width:10px;height:10px;margin-top:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
 .lstep.dn::before{background:var(--ink);border-color:var(--ink)}.lstep.now::before{border-color:var(--ink)}.lstep.now{color:var(--ink)}
 .lcont{width:100%;height:50px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;cursor:pointer}
 .lhint{margin:8px 0 0;font-size:12px;color:var(--muted)}
@@ -1571,7 +1574,7 @@ const Stage=(()=>{
     for(const [n,r] of FD){const d=document.createElement('div');d.className='st-fc';d.style.transform=r+' translateZ('+S/2+'px)';let i=null;
       if(n[0]*x+n[1]*y+n[2]*z>0){i=document.createElement('i');d.appendChild(i);}c.appendChild(d);faces.push({d,n,i});}
     cam.appendChild(c);cubies.push({c,p,faces,Q:null,ex:0,spin:I3,ax:[0,1,0],ang:0,dim:0,lift:0});}
-  let bt=0,home=null,cx=-26,cy=-38,cs=1,st=solved(),tint=null,gen=0,dragOn=false,idleOn=false,sol=false;
+  let bt=0,home=null,cx=-26,cy=-38,cs=1,st=solved(),tint=null,gen=0,dragOn=false,idleOn=false,idleTok=0,sol=false;
   const L=(v=>{const l=Math.hypot(...v);return v.map(x=>x/l);})([-.35,-.8,.5]); // 화면 기준 왼쪽 위 앞에서 오는 빛
   const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const back=k=>1+2.5*Math.pow(k-1,3)+1.5*Math.pow(k-1,2),io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
@@ -1613,7 +1616,7 @@ const Stage=(()=>{
         requestAnimationFrame(f);return Promise.resolve();}
       const from=cubies.map(q=>[q.ex,q.ang%TAU]),c0=cs;
       return tween(650,k=>{const e=back(k);cubies.forEach((q,i)=>{const [x0,a0]=from[i],to=a0>Math.PI?TAU:0;q.ex=x0*(1-e);q.spin=k<1?RA(q.ax,a0+(to-a0)*Math.min(1,e)):I3;});cs=c0+(1-c0)*e;});},
-    idle(on){if(on===idleOn)return;idleOn=on;if(!on||reduce())return;let t=performance.now();const f=now=>{if(!idleOn)return;cy+=(now-t)*.012;t=now;render();requestAnimationFrame(f);};requestAnimationFrame(f);},
+    idle(on){if(on===idleOn)return;idleOn=on;const my=++idleTok;if(!on||reduce())return;let t=performance.now();const f=now=>{if(!idleOn||my!==idleTok)return;cy+=(now-t)*.012;t=now;render();requestAnimationFrame(f);};requestAnimationFrame(f);},
     drag(on){dragOn=on;el.classList.toggle('drag',on);},
     _cam:()=>[cx,cy],
     _Q(tok){const {axis,th}=moveInfo(tok);return R3(axis,th);}};
@@ -1676,6 +1679,7 @@ const KO_MOVE={R:['오른쪽 면을 위로 올려요','오른쪽 면을 아래�
 function moveKo(t){const b=t[0];if(t.endsWith('2'))return b==='y'?'큐브를 통째로 반 바퀴 돌려서 잡아요. 뒷면이 앞으로 와요':b==='x'?'큐브를 앞뒤로 반 바퀴 돌려서 잡아요':KO_FACE[b]+'을 두 번 돌려요';return KO_MOVE[b][t.endsWith("'")?1:0];}
 let learnStep=null,learnCase=0,learnLast=0,learnMax=0;
 try{learnLast=+localStorage.getItem('cube-learn')||0;learnMax=+localStorage.getItem('cube-learn-max')||0;}catch(e){}
+learnMax=Math.max(learnMax,learnLast);
 const LP={toks:[],grp:[],i:0,st:null,start:null,timer:0,playing:false,anim:0};
 function learnToks(c){const toks=[],grp=[];c.g.forEach(([t,m],gi)=>m.split(' ').filter(Boolean).forEach(x=>{toks.push(x);grp.push(gi);}));return {toks,grp};}
 function learnStart(c){const {toks}=learnToks(c);return apply(solved(),invert(toks.join(' ')));} // 돌려 잡기가 섞인 경우가 있어 방향을 바꾸지 않는다
@@ -1769,7 +1773,7 @@ function learnStop(){scTok++;clearTimeout(LP.timer);LP.playing=false;Stage.stop(
 function renderLearn(){learnStop();const m=$('learn');let h='';
   if(learnStep===null){const fill=Math.max(0,learnMax-1);Stage.show(solved());Stage.view(...Stage.VIEWS.RU,0);Stage.idle(true);
     h+=`<div class="lintro"><b>공식 없이, 원리 하나로</b><p class="lprin"><span>치워 두고,</span> <span>넣고,</span> <span>되돌리기</span></p><p class="lhint">위에 있는 큐브는 손가락으로 밀어서 돌려 볼 수 있어요</p></div>`;
-    h+=`<ol class="lpath" style="--fill:${fill}">${LEARN.map((S,i)=>`<li><button class="lstep${i<fill?' dn':''}${i+1===learnLast?' now':''}" style="--d:${i}" data-lstep="${i+1}"><b>${i+1}단계</b> - ${S.name}</button></li>`).join('')}</ol>`;
+    h+=`<ol class="lpath">${LEARN.map((S,i)=>`<li${i<fill?' class="fl"':''}><button class="lstep${i<fill?' dn':''}${i+1===learnLast?' now':''}" style="--d:${i}" data-lstep="${i+1}"><b>${i+1}단계</b> - ${S.name}</button></li>`).join('')}</ol>`;
     h+=`<button class="lcont" id="lcont" data-lstep="${learnLast||1}">${learnLast?learnLast+'단계부터 이어서 하기':'1단계부터 시작하기'}</button>`;
     m.innerHTML=h;return;}
   Stage.idle(false);

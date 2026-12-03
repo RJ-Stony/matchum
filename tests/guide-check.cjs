@@ -147,6 +147,14 @@ async function check(name, fn) {
     const rows = [...document.querySelectorAll('.lpath .lstep')].map(b => b.innerText.replace(/\s+/g, ' ').trim()), t = document.getElementById('learnview').innerText;
     return (rows.length === 7 && rows[1] === '2단계 - 1층 코너 넣기' && t.includes('치워 두고, 넣고, 되돌리기') && !t.includes('·') && document.querySelector('#lcont')?.textContent.includes('3단계부터 이어서 하기')) || { rows, t }; }));
 
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  try {
+    await check('모션 켜고: 가이드 탭을 여러 번 눌러도 큐브가 한 번의 속도로 돈다', async () => {
+      await page.evaluate(() => { showView('learn'); showView('learn'); showView('learn'); });
+      const a = await page.evaluate(() => Stage._cam()[1]); await new Promise(r => setTimeout(r, 500)); const b = await page.evaluate(() => Stage._cam()[1]);
+      const rate = (b - a) / 500; return (rate > .0084 && rate < .0156) || rate; });
+  } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); }
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
