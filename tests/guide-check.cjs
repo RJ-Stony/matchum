@@ -310,6 +310,95 @@ async function check(name, fn) {
     const nohard = !/const D=\.6;/.test(SRC) && /\.hx\{pointer-events:none\}\.hx>\*\{pointer-events:auto\}/.test(SRC);
     return (bad.length === 0 && nohard) || { bad, nohard }; });
 
+  /* ---------- 배치와 글줄(Task 13) ---------- */
+  const injectL = () => page.evaluate(() => { window.__L = {
+    // 텍스트 노드의 줄 상자를 줄마다 하나로 모은다(.wi 아이콘 글자는 뺀다)
+    lines(el) { const rs = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) { if (!n.textContent.trim() || n.parentElement.closest('.wi')) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.width > .5) rs.push(q); }
+      rs.sort((a, b) => a.top - b.top); const L = [];
+      for (const q of rs) { const m = (q.top + q.bottom) / 2; const l = L.find(x => m > x.t && m < x.b); if (l) { l.l = Math.min(l.l, q.left); l.r = Math.max(l.r, q.right); } else L.push({ t: q.top, b: q.bottom, l: q.left, r: q.right }); }
+      return L; },
+    vis(el) { if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden') return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; },
+    // (b) 버튼, 칩, 알약 글자: 텍스트 노드 하나가 두 줄로 갈라지면 안 됨
+    oneLine(root) { const bad = [], sel = 'button:not(.lcase):not(.tile):not(.case):not(.mini):not(.mv):not(.fig):not(.body):not(.praccta):not(.hrm),.chip,.bpill,.newbest,.lprog i,.nm span,.rotbadge span,.stages span,.simdone,header h1,.thead h1';
+      root.querySelectorAll(sel).forEach(el => { if (!__L.vis(el)) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+        while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); const tops = new Set([...r.getClientRects()].filter(q => q.width > .5).map(q => Math.round((q.top + q.bottom) / 2 / 4)));
+          if (tops.size > 1) { bad.push((el.id || el.className || el.tagName) + ': ' + n.textContent.trim().slice(0, 20)); break; } }
+        if (el.matches('button') && (() => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return t.left < b.left - 1 || t.right > b.right + 1; })()) bad.push((el.id || el.className) + ' 넘침: ' + el.textContent.trim().slice(0, 20)); });
+      return bad; },
+    // (c) 마지막 줄이 한 낱말만 남지 않음: 마지막 줄 너비가 첫 줄의 25% 이상
+    orphan(root) { const bad = []; root.querySelectorAll('.lstx,.lkey p').forEach(el => { if (!__L.vis(el)) return; const L = __L.lines(el); if (L.length < 2) return; const f = L[0].r - L[0].l, l = L[L.length - 1].r - L[L.length - 1].l; if (l < f * .25) bad.push(el.textContent.trim().slice(0, 24) + ' ' + Math.round(l) + '/' + Math.round(f)); }); return bad; },
+    // (e) 끝까지 스크롤한 뒤 마지막 내용 아래쪽이 하단 메뉴 위쪽보다 24px 이상 위
+    async clear(view) { const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); for (let i = 0; i < 3; i++) { window.scrollTo(0, 1e6); await raf(); } const nav = document.querySelector('.bnav').getBoundingClientRect(); let mb = -1e9, who = '';
+      view.querySelectorAll('*').forEach(el => { if (el.children.length || !__L.vis(el) || el.closest('.stage')) return; const b = el.getBoundingClientRect().bottom; if (b > mb) { mb = b; who = el.className || el.tagName; } });
+      const gap = nav.top - mb; window.scrollTo(0, 0); return gap >= 24 ? null : who + ' ' + Math.round(gap); },
+    hscroll() { const d = document.documentElement; return d.scrollWidth <= d.clientWidth ? null : d.scrollWidth + '>' + d.clientWidth; } }; });
+
+  const layoutRun = () => page.evaluate(async () => {
+    const out = [], L = __L, wait = ms => new Promise(r => setTimeout(r, ms));
+    const at = async (name, root, view) => { const h = L.hscroll(); if (h) out.push([name, 'a 가로 스크롤', h]);
+      const b = L.oneLine(root); if (b.length) out.push([name, 'b 두 줄', b.slice(0, 3)]);
+      const o = L.orphan(root); if (o.length) out.push([name, 'c 외톨이 줄', o]);
+      if (view) { const c = await L.clear(view); if (c) out.push([name, 'e 메뉴와 간격', c]); } };
+    const TV = document.getElementById('timerview'), LV = document.getElementById('learnview'), FV = document.getElementById('finder');
+    showView('timer'); const now = Date.now(); T.solves = []; for (let i = 0; i < 14; i++) T.solves.push({ t: 14000 - i * 150 + (i % 3) * 400, pen: 0, at: now - (14 - i) * 3600e3 }); tStats();
+    await at('타이머', TV, TV);
+    T.prac = null; T.state = 'run'; T.t0 = performance.now() - 12345; stopRun(); await at('타이머 결과', TV, TV);
+    openHist(); await wait(30); await at('기록 시트', document.getElementById('histwrap')); document.querySelector('#histwrap .hrm').click(); await at('기록 시트 펼침', document.getElementById('histwrap')); closeHist(); T.solves = []; tStats();
+    // (d) 큐브 판 좌우 여백이 세 탭에서 같고 16px
+    const m = {}; for (const v of ['timer', 'learn', 'finder']) { showView(v); const r = document.querySelector('.stage').getBoundingClientRect(); m[v] = [Math.round(r.left), Math.round(innerWidth - r.right)]; }
+    if (!Object.values(m).every(([a, b]) => a === 16 && b === 16)) out.push(['세 탭', 'd 큐브 판 여백', m]);
+    showView('learn'); learnStep = null; renderLearn(); await at('가이드 첫 화면', LV, LV);
+    if (document.querySelector('#learnview header').innerText.trim() !== '큐브 가이드' || document.getElementById('lback')) out.push(['가이드 첫 화면', 'f 머리', document.querySelector('#learnview header').innerText]);
+    const head = (name, s) => { const hd = document.querySelector('#learnview header'), b = document.getElementById('lback'), h1 = hd.querySelector('h1'); const r = b && b.getBoundingClientRect();
+      const ok = b && hd.contains(b) && r.width >= 44 && r.height >= 44 && h1.textContent.trim() === s + '단계 - ' + LEARN[s - 1].name && !document.querySelector('#learn .lhead,#learn .lback');
+      if (!ok) out.push([name, 'f 머리에 뒤로 단추와 제목', { b: !!b, w: r && r.width, h: r && r.height, h1: h1.textContent }]); };
+    for (let s = 1; s <= 7; s++) { for (let k = 0; k < learnSceneCount(s); k++) { learnStep = s; learnScene = k; renderLearn(); await at(`${s}단계 장면 ${k + 1}`, LV, LV); if (k === 0) head(`${s}단계`, s); }
+      for (let c = 0; c < LEARN[s - 1].cases.length; c++) { learnStep = s; learnScene = 99; learnCase = c; renderLearn(); await at(`${s}단계 상황 ${c + 1}`, LV, LV); } }
+    learnStep = null; learnCase = 0; learnScene = 0; renderLearn();
+    showView('finder');
+    for (const t of ['Cross', 'F2L', 'OLL', 'PLL']) { document.querySelector(`.tabs button[data-tab=${t}]`).click(); await at(`공식 찾기 ${t} 질문`, FV, FV);
+      for (let i = 0; i < 8 && document.querySelector('#main .tile'); i++) document.querySelector('#main .tile').click();
+      await at(`공식 찾기 ${t} 결과`, FV, FV); document.getElementById('restart')?.click(); }
+    document.getElementById('allbtn').click(); await at('공식 찾기 전체 보기', FV, FV); document.getElementById('allbtn').click();
+    openSheet(DATA.OLL[0], null); await wait(30); await at('공식 시트', document.getElementById('sheetwrap')); closeSheet();
+    showView('timer'); return out; });
+
+  for (const [vw, vh] of [[360, 740], [390, 844], [430, 932]]) for (const theme of ['light', 'dark']) {
+    await check(`배치 ${vw}x${vh} ${theme}: 가로 스크롤 없음, 버튼 글자 한 줄, 외톨이 줄 없음, 큐브 판 여백 16px, 메뉴 위 24px, 가이드 머리`, async () => {
+      try { await page.setViewport({ width: vw, height: vh, isMobile: true, hasTouch: true }); await page.evaluate(t => document.documentElement.dataset.theme = t, theme);
+        await injectL(); const r = await layoutRun(); return r.length === 0 || r.slice(0, 6);
+      } finally { await page.evaluate(() => delete document.documentElement.dataset.theme); await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); } });
+  }
+  for (const [vw, vh] of [[360, 740], [390, 844], [430, 932]]) {
+    await check(`타이머 스크램블 ${vw}x${vh}: ${vw >= 390 ? 2 : 3}줄 이하, 큐브와 6px 이상 떨어짐(30번)`, async () => {
+      try { await page.setViewport({ width: vw, height: vh, isMobile: true, hasTouch: true });
+        return await page.evaluate(async max => { showView('timer'); const bad = [];
+          for (let i = 0; i < 30; i++) { newScramble(); await new Promise(r => setTimeout(r, 0));
+            const sg = [...document.querySelectorAll('#t-scr .sg')].map(e => e.getBoundingClientRect()); const lines = new Set(sg.map(q => Math.round(q.top))).size;
+            let cb = -1e9; document.querySelectorAll('.stage .st-fc').forEach(f => { cb = Math.max(cb, f.getBoundingClientRect().bottom); });
+            const top = Math.min(...sg.map(q => q.top)), st = document.querySelector('.stage').getBoundingClientRect();
+            if (lines > max || top - cb < 6 || Math.max(...sg.map(q => q.bottom)) > st.bottom - 8) { bad.push({ lines, gap: Math.round(top - cb), scr: T.scr }); if (bad.length > 2) break; } }
+          return bad.length === 0 || bad; }, vw >= 390 ? 2 : 3);
+      } finally { await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); } });
+  }
+
+  await check('원리 장면: 돌리는 동작이 없는 장면에는 다시 보기 단추가 없고, 있는 장면에는 있음. 건너뛰기와 마지막 단추 문구', () => page.evaluate(() => {
+    showView('learn'); const bad = [];
+    for (let s = 1; s <= 7; s++) for (let k = 0; k < SC[s].length; k++) { learnStep = s; learnScene = k; renderLearn(); const has = !!document.getElementById('lsagain'); if (has !== !!SC[s][k].m) bad.push([s, k, has]); }
+    learnStep = 2; learnScene = learnSceneCount(2) - 1; renderLearn(); const last = document.getElementById('lsnext').textContent, skip = document.getElementById('lskip').textContent;
+    learnStep = null; renderLearn(); const hint = document.querySelector('.lhint').textContent;
+    return (bad.length === 0 && last === '내 큐브 상황 고르기' && skip === '원리는 건너뛰고 바로 따라 하기' && hint === '화면의 큐브는 손가락으로 돌려볼 수 있어요') || { bad, last, skip, hint }; }));
+  await check('원리 장면: 동작 없는 장면은 문장이 말하는 조각을 들어 올림(2단계 밀려난 흰색 엣지)', () => page.evaluate(() => {
+    const s = SC[2][1], f = scCue(s.cue, scStart(s)); const hits = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if (f([x, y, z])) hits.push([x, y, z].join());
+    return hits.length === 1 || hits; }));
+  await check('공식 찾기: 답을 고르면 흩어지지 않고 돌려서 새 경우 모양으로(모션 끔), 처음부터는 흩어짐', () => page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)); showView('finder'); document.querySelector('.tabs button[data-tab=F2L]').click(); document.getElementById('restart')?.click(); await wait(50);
+    let n = 0; const ob = Stage.burst; Stage.burst = (...a) => { n++; return ob(...a); }; const same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); }; const r = {};
+    try { for (let i = 0; i < 3 && document.querySelector('#main .tile'); i++) { document.querySelector('#main .tile').click(); await wait(80); const c = finderPreview(); r['a' + i] = same(Stage.state(), caseState(c.a, turns(c))); }
+      r.noBurst = n === 0; document.getElementById('restart').click(); await wait(50); r.resetBurst = n === 1;
+    } finally { Stage.burst = ob; } showView('timer'); return Object.values(r).every(Boolean) || r; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);

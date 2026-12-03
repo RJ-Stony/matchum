@@ -483,8 +483,6 @@ html{background:var(--bg)}
 .lstep.dn::before{background:var(--ink);border-color:var(--ink)}.lstep.now::before{border-color:var(--ink)}.lstep.now{color:var(--ink)}
 .lcont{width:100%;height:50px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;cursor:pointer}
 .lhint{margin:8px 0 0;font-size:12px;color:var(--muted)}
-.lback{border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;padding:4px 0;cursor:pointer;min-height:36px}
-.lhead{margin:4px 0 10px}.lhead .no{font-size:13px;font-weight:700;color:var(--muted)}.lhead h2{margin:2px 0 0;font-size:22px}
 .lfirst{font-size:14px;line-height:1.6;margin:0 0 14px;color:var(--ink)}
 .lsub{font-size:15px;margin:16px 0 8px}
 .lcases{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -505,7 +503,6 @@ html{background:var(--bg)}
 .lbtns button.pr{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lbtns button:disabled{opacity:.4;cursor:default}
 .lnext{display:flex;gap:8px;margin:14px 0 0}.lnext button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
-.lhead h2{font-size:20px}
 .lscene{background:var(--surface);border-radius:18px;padding:14px;animation:rise var(--dur-2) var(--ease-out)}
 .lstx{font-size:17px;line-height:1.65;margin:2px 2px 14px;min-height:3.3em}
 .hl{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--hl-e) 50%,transparent) 58%) no-repeat 0 0/0 100%;color:inherit;transition:background-size var(--dur-4) var(--ease-out)}
@@ -750,6 +747,58 @@ body.prac .pracpanel{display:block}
 body.running .scr-new{pointer-events:none}
 body.prac #timerview{--stage-cam-top:42%}
 .pracpanel .pracalg{margin-top:12px}
+.stage.swap .st-sc{animation:fadeIn var(--dur-2) var(--ease-out)} /* 공식 찾기: 돌려서 가기엔 먼 경우로 바꿀 때 */
+/* ---------- 배치: 여백, 간격, 글줄. 세 탭이 같은 규칙을 쓰도록 마지막에 모아 앞 규칙을 덮는다 ----------
+   바깥 좌우 여백은 --gutter 하나, 판 사이 세로 간격은 --gap-s / --gap-m / --gap-l 세 단계만 쓴다.
+   떠 있는 하단 메뉴(높이 54px, 아래 12px) 위로 마지막 내용이 늘 --gap-l 이상 떨어지게 body 아래 여백에 메뉴 높이와 안전 영역을 넣는다 */
+:root{--gutter:16px;--gap-s:8px;--gap-m:14px;--gap-l:24px;--nav-h:54px;--nav-clear:calc(var(--nav-h) + 12px + var(--gap-l) + var(--gap-s) + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--nav-clear)}
+header{padding:12px var(--gutter) var(--gap-m)}
+.top{margin:0 0 var(--gap-m);min-height:36px}
+#learnview .top{margin:0}
+main{padding:var(--gap-m) var(--gutter) 0}
+#main{padding-top:0}
+#learn{padding:0 var(--gutter)}
+#timerview{padding:12px var(--gutter) 0;min-height:calc(100dvh - var(--nav-clear) - env(safe-area-inset-top,0px))}
+.thead{margin:0 0 var(--gap-m);min-height:36px}
+#finder>.stage-slot,#learnview>.stage-slot{max-width:560px;margin:0 auto;padding:0 var(--gutter)}
+.stage{margin:0 0 var(--gap-m)}
+#learnview{--stage-h:clamp(250px,calc(100dvh - 500px),340px)}
+/* 타이머 스크램블: 390px 이상에서는 두 줄(5수 묶음 셋 + 둘), 좁은 화면에서는 세 줄까지. 줄 수만큼 큐브 아래 자리를 비워 둔다 */
+.scr-ov{padding:12px 12px 12px var(--gutter)}
+.scr-txt{margin:0 -4px 0 -8px;font-size:12px;line-height:1.7}
+.scr-txt .sg{margin:0 .15em}
+#timerview{--stage-h:256px;--stage-res-b:38px}
+@media (max-width:389px){#timerview{--stage-h:276px;--stage-res-b:70px}}
+/* 가이드 머리: 첫 화면은 "가이드"만, 단계 화면은 뒤로 단추(누르는 영역 44px)와 "N단계 - 이름"을 한 줄에 */
+.lhd{display:flex;align-items:center;justify-content:flex-start;gap:2px;min-width:0}
+.lhd h1{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lhd h1.st{font-size:clamp(16px,4.6vw,19px)}
+.lback{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;margin:-4px 0 -4px -12px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
+.lback svg{width:22px;height:22px}
+.lintro{margin:var(--gap-s) 0 var(--gap-m)}
+.lprin{margin:var(--gap-s) 0 0}
+.lhint{margin:var(--gap-s) 0 0}
+.lpath{margin:0 0 var(--gap-m)}
+.lscene{padding:var(--gap-m)}
+.lstx{margin:0 2px var(--gap-m)}
+.ldots{margin:0 0 var(--gap-m)}
+.lskip{margin:var(--gap-s) auto 0}
+.lprev{margin:0 0 var(--gap-m)}
+.lfirst{margin:0 0 var(--gap-m)}
+.lplay{margin:var(--gap-m) 0 0}
+.lnext{margin:var(--gap-m) 0 0}
+.larrow svg{margin:0 auto var(--gap-m)}
+/* 주의할 점: 아이콘 20px, 간격 8px. 문장은 아이콘 오른쪽에서 줄을 고르게 */
+.lwarn{gap:var(--gap-s);padding:12px 14px 12px 12px}
+.lwarn .wi{width:20px;height:20px;font-size:13px;margin-top:4px}
+/* 글줄: 본문은 끝줄에 한 낱말만 남지 않게(pretty), 장면 문장과 제목은 줄 길이를 고르게(balance). 버튼, 칩, 알약은 한 줄로 */
+p,li,.lfirst,.tx span,.hsec p,.note,.explain p,.reshint,.rotnote,.mapintro p,.cx-note,.lmove .tx{text-wrap:pretty}
+h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance}
+.lsbtns button,.lbtns button,.lnext button,.lcont,.lskip,.btn,.pen button,.ha button,.thist-btn,.hmore,.hclear,.restart,.altbtns button,.stageplay,.pa-open,.pa-sim,.pa-hide,.close,.linkbtn,.seg button,.bnav button,.hbtn,.lprog i,.bpill,.newbest,.again,.easybtn,.simbtn,.lstep,.golook,.pracbar button,.sbtn{white-space:nowrap}
+.lsbtns button,.lbtns button,.lnext button{padding:0 6px;min-width:0}
+.lsbtns button{flex:1 0 auto;padding:0 12px}
+@media (max-width:374px){.lsbtns button,.lbtns button,.lnext button{font-size:13px}.lstep{font-size:14px}.larrow svg{width:96px;height:96px}}
 </style>
 </head>
 <body>
@@ -787,7 +836,7 @@ body.prac #timerview{--stage-cam-top:42%}
 <main id="main"></main>
 </div>
 <section id="learnview" class="view" hidden>
-<header><div class="top"><h1>가이드</h1></div></header>
+<header><div class="top lhd" id="lhd"><h1>큐브 가이드</h1></div></header>
 <div class="stage-slot"></div>
 <main id="learn"></main>
 </section>
@@ -1081,7 +1130,7 @@ const STAGES=t=>`<div class="stages">${['Cross','F2L','OLL','PLL'].map((x,i)=>`<
 const EXPLAIN={
   Cross:()=>`<div class="explain">${draw('Cross',DATA.Cross[2].a,0)}<div><b class="t">Cross<span class="full">십자가</span></b><p class="mean">흰 면을 바닥에 두고, 흰 엣지 4개의 옆 색을 옆면 가운데 칸 색에 맞춰 흰색 십자가를 만드는 단계예요.</p><div class="defs">${drow('엣지','두 가지 색이 붙은 변 조각')}${drow('제자리','<i class="sw" style="background:var(--slot)"></i>보라색 부분. 맞춰야 할 엣지가 들어갈 곳')}${drow('1·2·3층','바닥(흰 면)부터 1층, 2층, 3층')}</div>${STAGES('Cross')}</div></div>`,
   F2L:()=>`<div class="explain">${slotFig()}<div><b class="t">F2L<span class="full">First 2 Layers</span></b><p class="mean">흰색 십자가를 맞춘 뒤, 페어 4개를 슬롯에 넣어 1층과 2층을 함께 맞추는 단계예요.</p><div class="defs">${drow('슬롯','<i class="sw" style="background:var(--slot)"></i>보라색 부분. 페어가 들어갈 자리')}${drow('코너','세 가지 색이 붙은 모서리 조각')}${drow('엣지','두 가지 색이 붙은 변 조각')}${drow('페어','한 슬롯에 함께 들어갈 코너와 엣지 한 쌍')}</div>${STAGES('F2L')}</div></div>`,
-  OLL:()=>`<div class="explain">${gridIcon([0,1,2,3,4,5,6,7,8])}<div><b class="t">OLL<span class="full">Orientation of the Last Layer</span></b><p class="mean">3층 조각들의 노란 면이 모두 위쪽을 향하게 돌려, 윗면을 노랗게 만드는 단계예요.</p>${STAGES('OLL')}</div></div>`,
+  OLL:()=>`<div class="explain">${gridIcon([0,1,2,3,4,5,6,7,8])}<div><b class="t">OLL<span class="full">Orientation of the Last Layer</span></b><p class="mean">3층의 노란 면이 모두 위쪽을 향하게 해, 윗면을 모두 노랗게 만드는 단계예요.</p>${STAGES('OLL')}</div></div>`,
   PLL:()=>`<div class="explain">${topView(normalize(solved()),'PLLC')}<div><b class="t">PLL<span class="full">Permutation of the Last Layer</span></b><p class="mean">윗면이 노란 상태에서 3층 조각들의 자리를 바꿔, 큐브를 완성하는 단계예요.</p>${STAGES('PLL')}</div></div>`
 };
 /* ---------- 질문 ---------- */
@@ -1247,9 +1296,19 @@ function finderTint(t,st){
     return (p,n,c)=>{const ctr=p.filter(v=>v!==0).length===1;if(tg.has(p.join())||(ctr&&(c==='F'||c==='R')))return COL[c];return p[1]===1?'var(--f2l-u)':'var(--f2l-lo)';};}
   return null;}
 let fLast=null; // null이면 아직 공식 찾기 화면을 연 적 없음(첫 그리기에서는 Stage가 없다)
+/* 경우 상태를 맞춰진 큐브에서 가는 동작으로: caseState와 같게 거꾸로 한 공식, 세워 잡기, 윗면 돌리기 순서 */
+function caseSeq(alg,r){const inv=invert(alg),s=apply(solved(),inv);const o=ORI.find(o=>{const t=apply(clone(s),o);return center(t,'U')==='U'&&center(t,'F')==='F';})||'';return (inv+' '+o+' '+'U '.repeat(r||0)).trim();}
+let fSeq=null,fReset=false; // fSeq: 무대가 가고 있는(또는 도착한) 경우의 동작. fReset: 처음부터, 탭 바꾸기 때만 흩어졌다 모이기
 function finderStage(){if(fLast===null||view!=='finder'||$('sheetwrap').classList.contains('open'))return;const c=finderPreview();if(!c)return;const k=tab+c.n+turns(c);if(k===fLast)return;const first=!fLast;fLast=k;
-  const go=()=>{const st=caseState(c.a,turns(c));Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);};
-  if(first)go();else Stage.burst(120,700).then(ok=>{if(ok&&fLast===k&&view==='finder'&&!$('sheetwrap').classList.contains('open'))go();});}
+  const live=()=>fLast===k&&view==='finder'&&!$('sheetwrap').classList.contains('open');
+  const st=caseState(c.a,turns(c)),seq=caseSeq(c.a,turns(c)),prev=fSeq,reset=fReset;fSeq=seq;fReset=false;
+  const go=()=>{Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);};
+  if(first||prev===null){go();return;}
+  if(reset){Stage.burst(120,700).then(ok=>{if(ok&&live())go();});return;}
+  /* 답을 고를 때마다: 지금 보이는 경우에서 새 경우로 실제로 돌려서 간다. 길면 바로 바꾸고 살짝 나타나게 */
+  const path=tk(simplify(invert(prev)+' '+seq));const from=apply(solved(),prev);Stage.show(from,finderTint(tab,from));
+  if(path.length>24){go();const sc=Stage.el;sc.classList.remove('swap');void sc.offsetWidth;sc.classList.add('swap');return;}
+  Stage.play(path,Math.min(80,1600/Math.max(1,path.length))).then(ok=>{if(ok&&live())go();});}
 /* ---------- 렌더 ---------- */
 function render(anim){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
@@ -1301,7 +1360,7 @@ function allList(){
     h+=`<section class="group"><h3>${groups[1][k]}<span>${list.length}개</span></h3><div class="grid">${list.map(c=>`<button class="mini" style="--d:${Math.min(d++,12)}" data-open="${c.n}">${draw(tab,c.a,0)}<b>${nameOf(tab,c)}</b></button>`).join('')}</div></section>`;}
   return h;}
 /* ---------- 이벤트 ---------- */
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;showNote=false;dir='fade';try{localStorage.setItem('cube-tab',tab);}catch(err){}render(true);window.scrollTo({top:0,behavior:'smooth'});});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(tab!==b.dataset.tab)fReset=true;tab=b.dataset.tab;showNote=false;dir='fade';try{localStorage.setItem('cube-tab',tab);}catch(err){}render(true);window.scrollTo({top:0,behavior:'smooth'});});
 $('allbtn').addEventListener('click',()=>{mode=mode==='all'?'ask':'all';dir='fade';render(true);window.scrollTo({top:0});});
 window.addEventListener('scroll',()=>document.querySelector('header').classList.toggle('scrolled',window.scrollY>4),{passive:true});
 $('main').addEventListener('click',e=>{
@@ -1309,7 +1368,7 @@ $('main').addEventListener('click',e=>{
   if(t.dataset.am){allMode=t.dataset.am;dir='fade';render();return;}
   if(t.id==='about'){showAbout=!showAbout;dir='none';render();return;}
   if(t.id==='help'){showNote=!showNote;dir='none';render();return;}
-  if(t.id==='restart'||t.id==='restart2'){dir='back';ans[tab]={};for(const k in turn)delete turn[k];showNote=false;render();window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(t.id==='restart'||t.id==='restart2'){fReset=true;dir='back';ans[tab]={};for(const k in turn)delete turn[k];showNote=false;render();window.scrollTo({top:0,behavior:'smooth'});return;}
   if(t.dataset.undo){dir='back';const st=steps();const keys=Object.keys(ans[tab]);const ki=keys.indexOf(t.dataset.undo);const i=st.findIndex(s=>s.key===t.dataset.undo);if(i>=0){st.slice(i).forEach(s=>delete ans[tab][s.key]);keys.filter(k=>/^(o\d|pc|pick)$/.test(k)).forEach(k=>delete ans[tab][k]);}else keys.slice(ki).forEach(k=>delete ans[tab][k]);if(t.dataset.undo==='loc')delete ans[tab].pos;for(const k in turn)delete turn[k];showNote=false;render();return;}
   if(t.dataset.key){const raw=t.dataset.v;const key=t.dataset.key;t.classList.add('picked');t.parentElement.classList.add('locked');const go=()=>{ans[tab][key]=(isNaN(+raw)||/^(o\d|pc|pick)$/.test(key))?raw:+raw;lastKey=key;showNote=false;render();if(window.scrollY>40)window.scrollTo(0,0);};if(matchMedia('(prefers-reduced-motion: reduce)').matches)go();else setTimeout(go,110);return;}
   if(t.dataset.rot){const c=DATA[tab].find(x=>x.n===t.dataset.rot);spin(t,c,()=>{turn[tab+c.n]=((turn[tab+c.n]||0)+1)%4;render();});return;}
@@ -1673,8 +1732,8 @@ const Stage=(()=>{
     async burst(dy=360,ms=900){const my=++bt;if(home===null)home=cy;const y0=home;cubies.forEach(q=>{q.ax=unit();q.ex=0;q.spin=I3;});
       await tween(ms,k=>{if(my!==bt)return;const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=k<1?y0+dy*io(k):((y0+dy+180)%360+360)%360-180;cs=1-.12*s;});
       if(my!==bt)return false;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;home=null;render();return true;},
-    focus(fn,ms=500){const g=++fgen,from=cubies.map(q=>[q.dim,q.lift]);
-      return tween(ms,k=>{if(g!==fgen)return;const e=io(k);cubies.forEach((q,i)=>{const on=fn?!!fn(q.p):false;q.dim=from[i][0]+((fn&&!on?.85:0)-from[i][0])*e;q.lift=from[i][1]+((on?.2:0)-from[i][1])*e;});});},
+    focus(fn,ms=500,dk=.85){const g=++fgen,from=cubies.map(q=>[q.dim,q.lift]);
+      return tween(ms,k=>{if(g!==fgen)return;const e=io(k);cubies.forEach((q,i)=>{const on=fn?!!fn(q.p):false;q.dim=from[i][0]+((fn&&!on?dk:0)-from[i][0])*e;q.lift=from[i][1]+((on?.2:0)-from[i][1])*e;});});},
     solving(on){if(on===sol)return Promise.resolve();sol=on;
       if(on){if(reduce())return Promise.resolve();cubies.forEach(q=>q.ax=unit());const t0=performance.now(),y0=cy;
         const f=now=>{if(!sol)return;const s=(now-t0)/1000,e=io(Math.min(1,s/.7));cubies.forEach(q=>{q.ex=1.2*e*(.7+.6*Math.abs(q.ax[1]));q.ang=s*1.2;q.spin=RA(q.ax,q.ang);});cy=y0+s*40;cs=1-.25*e;render();requestAnimationFrame(f);};
@@ -1781,21 +1840,21 @@ const SC={
  1:[{full:'U F2',m:'',t:'면 한가운데에 있는 조각은 센터예요. 센터는 움직이지 않아서 **그 면의 색을 정해요.**',k:'e',side:'RU',focus:'center'},
     {full:'U F2',m:'U',t:'엣지는 **엣지 자리로만** 움직여요.',k:'e',side:'RU'},
     {full:'U F2',m:'U F2',t:'흰색과 초록색 엣지는 **초록 센터와 색을 맞춘 다음** 내려요.',k:'e',side:'RU'},
-    {full:"U' R' F R",pre:"U'",m:'',t:'흰색이 옆면에 놓이면, 그대로 내릴 때 흰색이 옆면에 놓인 채로 들어가는 문제가 생겨요.',warn:true,side:'R'},
+    {full:"U' R' F R",pre:"U'",m:'',t:'흰색이 옆면에 놓이면, 그대로 내릴 때 흰색이 옆면에 놓인 채로 들어가는 문제가 생겨요.',warn:true,side:'R',cue:{k:2,c:'D'}},
     {full:"U' R' F R",pre:"U'",m:"R' F R",t:'그래서 **옆면을 치워 두고, 넣고, 되돌려요.**',k:'e',side:'R'}],
  2:[{full:"F R' F' R",m:'F',t:'흰색이 있는 면을 돌려 내리면 **코너가 제자리에 놓여요.**',k:'c',side:'R'},
-    {full:"F R' F' R",pre:'F',m:'',t:'그런데 그 면에 있던 흰색 엣지가 밀려나요.',warn:true,side:'R'},
+    {full:"F R' F' R",pre:'F',m:'',t:'그런데 그 면에 있던 흰색 엣지가 밀려나요.',warn:true,side:'R',cue:{k:2,c:'D'}},
     {full:"F R' F' R",pre:'F',m:"R' F' R",t:'넣은 쪽을 치워 두고 밀려난 엣지를 되돌리면, **둘 다 맞아요.**',k:'c',side:'R'},
-    {full:"U R U2 R' R' F R F'",m:'',t:'흰색이 윗면에 놓이면, 어느 쪽으로 내려도 흰색이 아랫면으로 가지 않아요.',warn:true,side:'RU'},
+    {full:"U R U2 R' R' F R F'",m:'',t:'흰색이 윗면에 놓이면, 어느 쪽으로 내려도 흰색이 아랫면으로 가지 않아요.',warn:true,side:'RU',cue:{k:3,c:'D'}},
     {full:"U R U2 R' R' F R F'",m:"U R U2 R'",t:'그래서 먼저 **흰색이 옆면에 놓이게 옮겨요.**',k:'c',side:'RU'}],
- 3:[{full:F2,m:'',t:'2층 자리로는 **엣지만 따로 내려보낼 길이 없어요.**',k:'e',side:'RU'},
+ 3:[{full:F2,m:'',t:'2층 자리로는 **엣지만 따로 내려보낼 길이 없어요.**',k:'e',side:'RU',cue:{k:2,c:'U',not:true}},
     {full:F2,m:"U R U' R'",t:'코너를 꺼내 엣지와 **붙여 두면,**',k:'c',side:'RU'},
     {full:F2,pre:"U R U' R'",m:"F R' F' R",t:'2단계와 같은 동작으로 **엣지도 따라 들어가요.**',k:'e',side:'RU'}],
  4:[{full:LA[4]+' '+LA[4],m:LA[4],t:'윗면이 점, 일자, ㄱ자 모양이면 **같은 동작으로 한 단계씩** 십자가에 가까워져요.',k:'e',side:'TOP'},
-    {full:LA[4],m:'',t:'노란색 엣지 하나만 노란색이 윗면에 놓이게 바꿀 수는 없어요.',warn:true,side:'TOP'},
+    {full:LA[4],m:'',t:'노란색 엣지 하나만 노란색이 윗면에 놓이게 바꿀 수는 없어요.',warn:true,side:'TOP',cue:{k:2,c:'U'}},
     {full:LA[4],m:"F U R U' R'",t:'앞면을 돌려 엣지를 치워 두고, 그사이 **윗면을 한 칸 돌려 둬요.**',k:'e',side:'RU'},
     {full:LA[4],pre:"F U R U' R'",m:"F'",t:'되돌리면 **노란색 엣지 두 개의 노란색이 함께 윗면으로 올라와요.**',k:'e',side:'TOP'},
-    {full:LA[4],m:'',t:'ㄱ자를 뒤쪽과 왼쪽에 두는 건, **노란색이 올라오는 두 엣지가 앞쪽과 오른쪽이라서**예요.',k:'e',side:'TOP'}],
+    {full:LA[4],m:'',t:'ㄱ자를 뒤쪽과 왼쪽에 두는 건, **노란색이 올라오는 두 엣지가 앞쪽과 오른쪽이라서**예요.',k:'e',side:'TOP',cue:{k:2,c:'U'}}],
  5:[{full:LA[5],m:"R' U'",t:'오른쪽 면을 내렸다 올리는 동안, 노란색 엣지가 하나씩 **2층에 잠깐 내려가요.**',k:'e',side:'RU'},
     {full:LA[5],pre:"R' U'",m:"R U' R'",t:'내려가 있는 동안에도 **윗면은 계속 돌아요.**',k:'e',side:'RU'},
     {full:LA[5],pre:"R' U' R U' R'",m:'U2 R',t:'그래서 한 번씩 내려갔던 **노란색 엣지 셋만 한 칸씩** 자리를 바꿔요.',k:'e',side:'TOP',arrows:true}],
@@ -1831,30 +1890,34 @@ function swapArrows(before,after,kind){  const ids=st=>{const m={};const l=looku
     const a1=[x1+ux*9,y1+uy*9],a2=[x2-ux*10,y2-uy*10];
     o+=`<path d="M${a1[0].toFixed(1)} ${a1[1].toFixed(1)}Q${(mx+nx*20).toFixed(1)} ${(my+ny*20).toFixed(1)} ${a2[0].toFixed(1)} ${a2[1].toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>`;}
   return o+'</svg>';}
+/* 돌리는 동작이 없는 장면: 문장이 말하는 조각만 살짝 들어 올려 보여 준다(cue: k = 조각 칸 수, c = 그 색이 있는(not이면 없는) 조각 중 제자리가 아닌 것) */
+function scCue(cue,st){const at=lookup(st),sol=lookup(solved());
+  return p=>{const nz=[0,1,2].filter(i=>p[i]);if(nz.length!==cue.k)return false;const ns=nz.map(i=>{const n=[0,0,0];n[i]=p[i];return n;});
+    const has=ns.some(n=>at(p,n)===cue.c);return (cue.not?!has:has)&&ns.some(n=>at(p,n)!==sol(p,n));};}
 let scTok=0;
 async function scPlay(){const s=SC[learnStep]?.[learnScene];if(!s)return;const my=++scTok,live=()=>my===scTok&&view==='learn';const st=scStart(s);Stage.show(st,learnTint(learnStep,st));Stage.view(...Stage.VIEWS[s.side]);Stage.focus(null,0);
   document.querySelectorAll('.lscene .hl').forEach(m=>m.classList.remove('on'));
   await new Promise(r=>setTimeout(r,450));if(!live())return;const ok=await Stage.play(tk(s.m),560);
   if(ok&&live()&&SC[learnStep]?.[learnScene]===s){const now=Stage.state();Stage.show(now,learnTint(learnStep,now));document.querySelectorAll('.lscene .hl').forEach(m=>m.classList.add('on'));
     if(s.arrows&&$('larrow'))$('larrow').innerHTML=swapArrows(apply(solved(),invert(s.full)),solved(),s.k);
-    if(s.focus==='center')Stage.focus(p=>p.filter(v=>v).length===1);}}
+    if(s.focus==='center')Stage.focus(p=>p.filter(v=>v).length===1);else if(s.cue)Stage.focus(scCue(s.cue,now),500,0);}}
 function learnStop(){scTok++;clearTimeout(LP.timer);LP.playing=false;Stage.stop();Stage.focus(null,0);if(miniStop){miniStop();miniStop=null;}}
 function renderLearn(){learnStop();const m=$('learn');let h='';
-  if(learnStep===null){const fill=Math.max(0,learnMax-1);Stage.show(solved());Stage.view(...Stage.VIEWS.RU,0);Stage.idle(true);
-    h+=`<div class="lintro"><b>공식 없이, 원리 하나로</b><p class="lprin"><span>치워 두고,</span> <span>넣고,</span> <span>되돌리기</span></p><p class="lhint">위에 있는 큐브는 손가락으로 밀어서 돌려 볼 수 있어요</p></div>`;
+  if(learnStep===null){$('lhd').innerHTML='<h1>큐브 가이드</h1>';const fill=Math.max(0,learnMax-1);Stage.show(solved());Stage.view(...Stage.VIEWS.RU,0);Stage.idle(true);
+    h+=`<div class="lintro"><b>공식 없이, 원리 하나로</b><p class="lprin"><span>치워 두고,</span> <span>넣고,</span> <span>되돌리기</span></p><p class="lhint">화면의 큐브는 손가락으로 돌려볼 수 있어요</p></div>`;
     h+=`<ol class="lpath">${LEARN.map((S,i)=>`<li${i<fill?' class="fl"':''}><button class="lstep${i<fill?' dn':''}${i+1===learnLast?' now':''}" style="--d:${i}" data-lstep="${i+1}"><b>${i+1}단계</b> - ${S.name}</button></li>`).join('')}</ol>`;
     h+=`<button class="lcont" id="lcont" data-lstep="${learnLast||1}">${learnLast?learnLast+'단계부터 이어서 하기':'1단계부터 시작하기'}</button>`;
     m.innerHTML=h;return;}
   Stage.idle(false);
   const S=LEARN[learnStep-1],n=learnSceneCount(learnStep);
-  h+=`<button class="lback" id="lback">‹ 단계 목록</button><div class="lhead"><h2>${learnStep}단계 - ${S.name}</h2></div>`;
+  $('lhd').innerHTML=`<button class="lback" id="lback" aria-label="단계 목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="st">${learnStep}단계 - ${S.name}</h1>`;
   if(learnScene<n){const key=learnStep===KEY_AFTER&&learnScene===SC[learnStep].length,s=SC[learnStep][learnScene],pv=SC_PREV[learnStep];
     h+=`<div class="lscene" id="lscene">`;
     if(pv&&learnScene===0)h+=`<div class="lprev"><div class="lpvfig" id="lpvfig"></div><span>${pv[1]}</span></div>`;
     h+=key?`<div class="lkey"><p>${KEY_LINE}</p></div>`:s.warn?`<p class="lstx lwarn"><span class="wi" aria-hidden="true">!</span>${s.t}</p>`:`<p class="lstx">${scText(s.t,s.k)}</p>${s.arrows?'<div class="larrow" id="larrow"></div>':''}`;
     h+=`<div class="ldots">${Array.from({length:n},(_,k)=>`<i class="${k===learnScene?'on':''}"></i>`).join('')}</div>
-      <div class="lsbtns"><button id="lsprev"${learnScene===0?' disabled':''}>이전</button>${key?'':'<button id="lsagain">다시 보기</button>'}<button class="pr" id="lsnext">${learnScene===n-1?'상황 고르기':'다음'}</button></div>
-      <button class="lskip" id="lskip">상황 고르기로 건너뛰기</button></div>`;
+      <div class="lsbtns"><button id="lsprev"${learnScene===0?' disabled':''}>이전</button>${key||!s.m?'':'<button id="lsagain">다시 보기</button>'}<button class="pr" id="lsnext">${learnScene===n-1?'내 큐브 상황 고르기':'다음'}</button></div>
+      <button class="lskip" id="lskip">원리는 건너뛰고 바로 따라 하기</button></div>`;
     m.innerHTML=h;if(pv&&learnScene===0)miniStop=miniLoop($('lpvfig'),pv[0]);
     if(key){Stage.show(solved(),learnTint(learnStep,solved()));Stage.view(...Stage.VIEWS.RU);}else scPlay();return;}
   const c=S.cases[Math.min(learnCase,S.cases.length-1)];
@@ -1876,7 +1939,6 @@ async function learnPlay(){if(LP.playing){learnStop();learnDraw();return;}if(LP.
   while(LP.playing&&LP.i<LP.toks.length){if(!await learnStepOnce())break;await new Promise(r=>LP.timer=setTimeout(r,380));}LP.playing=false;learnDraw();}
 $('learn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lstep!==undefined){learnStep=+b.dataset.lstep||null;learnCase=0;learnScene=0;if(learnStep){learnLast=learnStep;learnMax=Math.max(learnMax,learnStep);try{localStorage.setItem('cube-learn',learnStep);localStorage.setItem('cube-learn-max',learnMax);}catch(err){}}renderLearn();window.scrollTo(0,0);return;}
-  if(b.id==='lback'){learnStep=null;renderLearn();window.scrollTo(0,0);return;}
   const n=learnStep?learnSceneCount(learnStep):0;
   if(b.id==='lsnext'||b.id==='lskip'){learnScene=b.id==='lskip'?n:learnScene+1;renderLearn();window.scrollTo(0,0);return;}
   if(b.id==='lsprev'){learnScene=Math.max(0,learnScene-1);renderLearn();return;}
@@ -1884,6 +1946,7 @@ $('learn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.id==='lwhyagain'){learnScene=0;renderLearn();window.scrollTo(0,0);return;}
   if(b.dataset.lcase!==undefined){learnCase=+b.dataset.lcase;const y=window.scrollY;renderLearn();window.scrollTo(0,y);return;}
   if(b.id==='lfirst')learnSeek(0);else if(b.id==='lprev'){learnStop();if(LP.i>0)learnSeek(LP.i-1);}else if(b.id==='lnextm'){learnStop();learnStepOnce();}else if(b.id==='lplaybtn')learnPlay();});
+$('lhd').addEventListener('click',e=>{if(e.target.closest('#lback')){learnStep=null;renderLearn();window.scrollTo(0,0);}}); // 머리의 뒤로 단추: 단계 목록으로
 /* 원리 장면은 옆으로 밀어서도 넘긴다 */
 {let x0=null,y0=0;$('learn').addEventListener('touchstart',e=>{x0=e.target.closest('.lscene')?e.touches[0].clientX:null;y0=e.touches[0].clientY;},{passive:true});
  $('learn').addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
