@@ -404,12 +404,12 @@ async function check(name, fn) {
     return (bad.length === 0 && last === '내 큐브는?' && skip === '원리는 됐어! 바로 맞춰볼래' && hint === '화면의 큐브는 손가락으로 돌려볼 수 있어요') || { bad, last, skip, hint }; }));
   await check('원리 장면: 주의 장면은 문장이 말하는 조각을 분홍으로 표시(2단계 밀려난 흰색 엣지 하나, 그 흰색 면에 ×)', () => page.evaluate(() => {
     const s = SC[2][1], b = scBad(s.bad, scStart(s)); return (b.face.length === 1 && b.all.length === 2 && b.all.filter(x => x.x).length === 1 && b.face[0].p.join() === b.all.find(x => x.x).p.join()) || b; }));
-  await check('공식 찾기: 답을 고르면 흩어지지 않고 돌려서 새 경우 모양으로(모션 끔), 처음부터는 흩어짐', () => page.evaluate(async () => {
+  await check('공식 찾기: 답을 고르면 흩어지지 않고 돌려서 새 경우 모양으로(모션 끔), 처음부터도 흩어지지 않고 옅어지며 바뀜(Task 17)', () => page.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms)); showView('finder'); document.querySelector('.tabs button[data-tab=F2L]').click(); document.getElementById('restart')?.click(); await wait(50);
-    let n = 0; const ob = Stage.burst; Stage.burst = (...a) => { n++; return ob(...a); }; const same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); }; const r = {};
+    let n = 0, m = 0; const ob = Stage.burst, om = Stage.morph; Stage.burst = (...a) => { n++; return ob(...a); }; Stage.morph = (...a) => { m++; return om(...a); }; const same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); }; const r = {};
     try { for (let i = 0; i < 3 && document.querySelector('#main .tile'); i++) { document.querySelector('#main .tile').click(); await wait(80); const c = finderPreview(); r['a' + i] = same(Stage.state(), caseState(c.a, turns(c))); }
-      r.noBurst = n === 0; document.getElementById('restart').click(); await wait(50); r.resetBurst = n === 1;
-    } finally { Stage.burst = ob; } showView('timer'); return Object.values(r).every(Boolean) || r; }));
+      r.noBurst = n === 0; document.getElementById('restart').click(); await wait(50); r.resetMorph = n === 0 && m === 1;
+    } finally { Stage.burst = ob; Stage.morph = om; } showView('timer'); return Object.values(r).every(Boolean) || r; }));
 
   /* ---------- Task 14a: 타이머 다듬기 ---------- */
   await check('기록 줄(B1): 세 칸 판이 없고 "최고 기록 11.40 · 기록 확인 (14)" 한 줄, 기록 없으면 "기록 확인", 라벨과 숫자와 가운뎃점과 버튼 글자의 기준선 차이 1px 이하', () => page.evaluate(() => {
@@ -545,16 +545,16 @@ async function check(name, fn) {
     showView('finder'); const r = {}; for (const t of ['Cross', 'F2L', 'OLL', 'PLL']) { tab = t; mode = 'ask'; render(); openSheet(DATA[t][0], null); await new Promise(z => setTimeout(z, 30));
       const f = document.getElementById('sh-fig'); if (f.offsetParent !== null && (f.querySelector('svg,.mstage,.stage'))) r[t] = 'fig'; closeSheet(); }
     tab = 'F2L'; render(); showView('timer'); return Object.keys(r).length === 0 || r; }));
-  await check('따라 하기(공식 찾기): 위에 있는 큐브를 돌림. 처음엔 공식 찾기 색, 한 걸음 뒤 상태가 맞고 평범한 색, 기호 칸 강조, 이전으로 되돌림', () => page.evaluate(async () => {
+  await check('시뮬레이션(공식 찾기): 위에 있는 큐브를 돌림. 처음엔 공식 찾기 색, 한 걸음 뒤 상태가 맞고 평범한 색, 조작부 칩 강조, 이전으로 되돌림', () => page.evaluate(async () => {
     const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); };
     const grey = () => [...Stage.el.querySelectorAll('.st-fc i')].some(i => /f2l-u|f2l-lo|--off/.test(i.style.background));
     showView('finder'); tab = 'F2L'; mode = 'ask'; render(); const c = DATA.F2L[5]; openSheet(c, null); await wait(30); const st0 = caseState(c.a, turns(c));
-    r.label = document.getElementById('simbtn').textContent.trim() === '위에 있는 큐브로 돌려 보기' && !document.getElementById('stageplay');
-    document.getElementById('simbtn').click(); await wait(20); r.tint0 = grey();
-    document.getElementById('sim-next').click(); await wait(80); const tok = sim.toks[0];
+    r.label = document.getElementById('simbtn').textContent.trim() === '시뮬레이션 재생' && !document.getElementById('stageplay');
+    document.getElementById('simbtn').click(); sim.busy = true; await wait(300); sim.busy = false; r.tint0 = grey();
+    document.getElementById('sm-next').click(); await wait(80); const tok = sim.toks[0];
     r.state1 = same(Stage.state(), apply(clone(st0), tok)) && sim.i === 1; r.plain = !grey();
-    const tks = document.querySelectorAll('#sh-alg .tk'); r.cur = tks[1] && tks[1].classList.contains('cur') && tks[0].classList.contains('done');
-    document.getElementById('sim-prev').click(); await wait(80); r.back = same(Stage.state(), st0) && sim.i === 0;
+    const tks = document.querySelectorAll('#simpanel .smchips .ch'); r.cur = tks[1] && tks[1].classList.contains('cur') && tks[0].classList.contains('done');
+    document.getElementById('sm-prev').click(); await wait(80); r.back = same(Stage.state(), st0) && sim.i === 0;
     closeSheet(); await wait(30); r.closed = !sim.on; showView('timer'); return Object.values(r).every(Boolean) || r; }));
   await check('따라 하기(타이머 연습): 타이머 무대는 그대로, 시트 안 작은 입체 큐브(.mstage)가 돌아감', () => page.evaluate(async () => {
     const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); };
@@ -659,7 +659,7 @@ async function check(name, fn) {
   /* ---------- 마지막 리뷰 고침 ---------- */
   const motionOn = async () => { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await page.waitForFunction(() => !matchMedia('(prefers-reduced-motion: reduce)').matches, { timeout: 3000 }); };
   const motionOff = () => page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  await check('무대: 가이드 자동 회전이나 타이머에서 끈 뒤 공식 찾기로 가면 그 탭 각도로 도착(모션 켬, 네 탭)', async () => {
+  await check('무대: 가이드 자동 회전이나 타이머에서 끈 뒤 공식 찾기로 가면 1.5초 안에 그 탭 각도로 도착하고 그 뒤 움직이지 않음(모션 켬, 네 탭)', async () => {
     await motionOn();
     try { return await page.evaluate(async () => {
       const wait = ms => new Promise(z => setTimeout(z, ms)), d = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180), out = {}, t0 = tab;
@@ -669,15 +669,13 @@ async function check(name, fn) {
           const pe = (ty, dx) => sc.dispatchEvent(new PointerEvent(ty, { bubbles: true, clientX: x + dx, clientY: y, pointerId: 7 })); pe('pointerdown', 0); pe('pointermove', 150); pe('pointerup', 150); T.state = 'idle'; }
         const dbg = { fReset, fSeq, fLast, n: 0 }, ot = Stage.turn, ov = Stage.view, t1 = performance.now(); Stage.turn = (...a) => { dbg.n++; return ot(...a); }; Stage.view = (...a) => { dbg['v' + Math.round(performance.now() - t1)] = a.join(); return ov(...a); };
         const ob = Stage.burst, oi = Stage.idle, os = Stage.solving; Stage.burst = (...a) => { dbg['b' + Math.round(performance.now() - t1)] = a.join(); return ob(...a); }; Stage.idle = on => { dbg['i' + Math.round(performance.now() - t1)] = on; return oi(on); }; Stage.solving = on => { dbg['s' + Math.round(performance.now() - t1)] = on; return os(on); };
-        dbg.cy = []; const smp = setInterval(() => dbg.cy.push(Math.round(Stage._cam()[1])), 150);
+        dbg.cy = []; const smp = setInterval(() => dbg.cy.push(Math.round(performance.now() - t1) + ':' + Math.round(Stage._cam()[1])), 150); dbg.raf = []; const fr = []; let rl = t1, gap = 0; const rf = now => { if (now - rl > 60) dbg.raf.push(Math.round(rl - t1) + '+' + Math.round(now - rl)); gap = Math.max(gap, now - rl); rl = now; fr.push([now - t1, near()]); if (now - t1 < 1800 || fr.filter(f => f[0] >= 600).length < 3) requestAnimationFrame(rf); }; requestAnimationFrame(rf);
         const e = Stage.VIEWS[FVIEW[t]], near = () => { const c = Stage._cam(); return d(c[0], e[0]) <= 1 && d(c[1], e[1]) <= 1; };
-        tab = t; showView('finder'); await wait(1300); for (let k = 0; k < 27 && !near(); k++) await wait(100); // Task 16: 전체 확인 중에 가끔 늦게 도착해 최대 4초까지 기다린다(도착하지 않으면 실패, dbg에 그사이 호출과 카메라 흐름)
-        dbg.ms = Math.round(performance.now() - t1); clearInterval(smp); Stage.turn = ot; Stage.view = ov; Stage.burst = ob; Stage.idle = oi; Stage.solving = os;
-        const c = Stage._cam(); if (!near()) out[t + ' ' + from] = [c.map(v => +v.toFixed(1)), dbg]; else if (dbg.ms > 1500) out.slow = (out.slow || []).concat(t + ' ' + from + ' ' + dbg.ms); }
-      if (out.slow) { window.__slowArrive = out.slow; delete out.slow; }
+        tab = t; showView('finder'); await wait(1200); for (let k = 0; k < 30 && !(fr.filter(f => f[0] >= 520).length >= 2 && near()); k++) await wait(100); // Task 17: 카메라는 흩어짐의 앞 절반(0.45초)에 도착 각도로 가고 조각이 모이는 동안 그대로 둔다. 화면이 그려진 프레임 기준으로 0.52초 뒤 모든 프레임에서 도착 각도, 1.5초 안에 도착(그 사이 프레임이 0.3초 넘게 그려지지 않았으면 밀린 만큼 봐준다. dbg.raf: 그려지지 않은 틈)
+        dbg.ms = Math.round(performance.now() - t1); const c1 = Stage._cam(); await wait(150); const c2 = Stage._cam(), moved = d(c1[0], c2[0]) > .2 || d(c1[1], c2[1]) > .2; clearInterval(smp); Stage.turn = ot; Stage.view = ov; Stage.burst = ob; Stage.idle = oi; Stage.solving = os; const late = fr.slice(0, -1).map((f, i) => [f[0], fr[i + 1][1]]).filter(f => f[0] >= 520), firstOk = late.length ? late[0][0] : 1e9; // rAF에서 본 카메라는 앞 프레임에 그려진 모습이라 한 칸 당겨 짝짓는다
+        if (!near() || moved || !late.length || !late.every(f => f[1]) || (firstOk > 1500 && gap < 300)) out[t + ' ' + from] = [c2.map(v => +v.toFixed(1)), moved, Math.round(firstOk), Math.round(gap), dbg]; }
       tab = t0; showView('timer'); return Object.keys(out).length === 0 || out; });
     } finally { await motionOff(); } });
-  { const sl = await page.evaluate(() => window.__slowArrive); if (sl) console.log('NOTE 늦게 도착(1.5초 넘게): ' + sl.join(', ')); }
   await check('무대: 가이드 탭으로 가도 흩어졌다 모임(모션 켬, 첫 화면과 장면: 흩어짐이 시작되고 끊기지 않고 끝남)', async () => {
     await motionOn();
     try { return await page.evaluate(async () => {
@@ -1047,6 +1045,128 @@ async function check(name, fn) {
     return Object.values(r).every(Boolean) || r; }));
 
   /* CHECKS */
+  /* ---------- Task 17: 공식 찾기 폰 피드백 ---------- */
+  await check('17-1 단추 이름: 시뮬레이션 재생 / 시뮬레이션 종료(공식 찾기, 타이머 연습, 주요 공식), "돌려 보기"와 "그만 보기"와 "시뮬레이션 실행"이 남지 않음', () => page.evaluate(async src => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, txt = () => document.getElementById('simbtn').textContent.trim();
+    showView('finder'); tab = 'OLL'; mode = 'all'; render(); openSheet(DATA.OLL[3], null); await wait(30); r.f0 = txt() === '시뮬레이션 재생';
+    r.easy = document.querySelector('#easysim')?.textContent.trim() === '주요 공식 시뮬레이션 재생';
+    document.getElementById('simbtn').click(); await wait(30); r.f1 = txt() === '시뮬레이션 종료' && document.getElementById('sm-end').textContent.trim() === '시뮬레이션 종료';
+    closeSheet(); await wait(30); mode = 'ask'; tab = 'F2L'; render();
+    showView('timer'); startPrac('OLL'); T.prac.show = true; pracAlgUI(); document.querySelector('[data-pa=sim]').click(); await wait(450); r.t1 = txt() === '시뮬레이션 종료';
+    document.getElementById('simbtn').click(); await wait(30); simReset(); r.t0 = txt() === '시뮬레이션 재생'; closeSheet(); endPrac(); T.solves = []; tStats();
+    r.src = !['위에 있는 큐브로 돌려 보기', '그만 보기', '시뮬레이션 실행'].some(w => src.includes(w));
+    return Object.values(r).every(Boolean) || r; }, SRC));
+  await check('17-2.1 시뮬레이션 조작부: 큐브 판 바로 아래 한 면(틈 0, 같은 면색, 아래 모서리만 둥글게), 칩 한 줄과 지금 동작 문장, 아이콘 단추 4개와 종료, 시트는 비키고 큐브 판만 가림막 밖, 종료하면 접히고 상황 그림으로', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); };
+    showView('finder'); tab = 'F2L'; mode = 'ask'; render(); const c = DATA.F2L[5]; openSheet(c, null); await wait(30); const st0 = caseState(c.a, turns(c));
+    document.getElementById('simbtn').click(); sim.busy = true; await wait(350); sim.busy = false; sim.playing = false; // 저절로 재생되기 전에 멈춰 둔다
+    const P = document.getElementById('simpanel'), pr = P.getBoundingClientRect(), sr = Stage.el.getBoundingClientRect(), pc = getComputedStyle(P), sc = getComputedStyle(Stage.el);
+    const end = (() => { const d = document.createElement('i'); d.style.color = 'var(--stage-end)'; Stage.el.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; })();
+    r.gap = Math.abs(pr.top - sr.bottom) <= 1.01 && Math.abs(pr.left - sr.left) < .5 && Math.abs(pr.width - sr.width) < .5;
+    r.face = pc.backgroundColor === end && sc.borderBottomLeftRadius === '0px' && sc.borderTopLeftRadius === '28px' && pc.borderBottomLeftRadius === '28px' && pc.borderTopLeftRadius === '0px';
+    r.sheet = document.getElementById('sheetwrap').classList.contains('simming') && document.querySelector('#sheetwrap .sheet').getBoundingClientRect().top >= innerHeight - 2;
+    const hit = (x, y) => document.elementFromPoint(x, y); r.stageHit = Stage.el.contains(hit(sr.left + sr.width / 2, sr.top + 30)); r.scrimHit = hit(sr.left + 10, Math.min(innerHeight - 4, pr.bottom + 20))?.id === 'scrim';
+    r.fit = innerHeight >= pr.bottom;
+    const chips = [...P.querySelectorAll('.smchips .ch')]; r.chips = chips.length === sim.toks.length && chips[0].classList.contains('cur') && P.querySelector('.smchips').scrollHeight <= 44;
+    r.say = document.getElementById('sm-say').textContent === simKo(sim.toks[0]);
+    const bs = [...P.querySelectorAll('.lbtns button')]; r.btns = bs.map(b => b.getAttribute('aria-label')).join('/') === '처음/이전/재생/다음' && bs.every(b => b.querySelector('svg') && !b.textContent.trim());
+    document.getElementById('sm-next').click(); await wait(80); r.step = sim.i === 1 && chips[0].classList.contains('done') && chips[1].classList.contains('cur') && document.getElementById('sm-say').textContent === simKo(sim.toks[1]);
+    r.sayR = simKo('R') === '오른쪽 면을 위로 올려요';
+    document.getElementById('sm-end').click(); await wait(300);
+    r.fold = !P.classList.contains('on') && !Stage.el.classList.contains('simon') && !document.getElementById('sheetwrap').classList.contains('simming') && document.getElementById('sheetwrap').classList.contains('open');
+    r.back = same(Stage.state(), st0) && !sim.on && document.getElementById('simbtn').textContent.trim() === '시뮬레이션 재생';
+    closeSheet(); await wait(30); showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('17-2.2 시뮬레이션 카메라: 시작하면 돌려 둔 각도를 버리고 상황의 기본 각도, L 전에 왼쪽 각도, B 전에 앞을 둔 채 위로(좌우각은 앞쪽), 같은 각도면 머묾, 손으로 돌린 뒤 다음 동작에서 돌아옴, 도는 층만 또렷', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, d = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+    showView('finder'); tab = 'F2L'; mode = 'ask'; render(); openSheet(DATA.F2L[5], null); await wait(30); const base = Stage.VIEWS[FVIEW.F2L];
+    Stage.view(30, 150, 0); simOpen("R L U B R x"); sim.busy = true; await wait(350); sim.busy = false; sim.playing = false;
+    r.start = d(Stage._cam()[0], base[0]) < .5 && d(Stage._cam()[1], base[1]) < .5;
+    const at = [], ot = Stage.turn; Stage.turn = (...a) => { at.push([a[0], ...Stage._cam().map(v => +v.toFixed(1)), a[3]]); return ot(...a); };
+    try { for (let i = 0; i < 6; i++) { if (i === 4) Stage.view(10, 160, 0); document.getElementById('sm-next').click(); await wait(60); } } finally { Stage.turn = ot; }
+    const [R, L, U, B, R2, X] = at; r.calls = at.length === 6 || at;
+    r.R = d(R[1], base[0]) < .5 && d(R[2], base[1]) < .5;
+    r.L = L[2] > 20 && L[2] < 70 || L; r.Ustay = d(U[1], L[1]) < .5 && d(U[2], L[2]) < .5 || U;
+    r.B = B[1] <= -55 && Math.abs(B[2]) < 60 && d(B[2], base[1]) < .5 || B; // 앞을 둔 채 위로: 좌우각은 기본 그대로(앞쪽 범위)
+    r.back = d(R2[1], B[1]) < .5 && d(R2[2], B[2]) < .5 || R2; // 손으로 돌려 둔 뒤 다음 동작: B 각도(R도 보임)로 돌아와 머묾
+    r.X = d(X[1], base[0]) < .5 && d(X[2], base[1]) < .5 || X;
+    r.shade = at.every(a => a[3] > 0.07 && a[3] <= 0.1) || at.map(a => a[3]);
+    simClose(); await wait(50); closeSheet(); await wait(30); showView('timer'); return Object.values(r).every(v => v === true) || r; }));
+  await check('17-3 단계 탭 바꾸기(모션 켬): 흩어지지 않고 옅어지며 바뀌고, 카메라는 같은 0.4초 안에 새 각도, 그 뒤로 더 움직이지 않음. PLL은 옆면이 보이는 각도', async () => {
+    await motionOn();
+    try { return await page.evaluate(async () => {
+      const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, d = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+      const spread = () => Math.max(...[...Stage.el.querySelectorAll('.st-cb')].map(c => { const m = new DOMMatrix(c.style.transform); return Math.hypot(m.m41, m.m42, m.m43); }));
+      showView('finder'); mode = 'ask'; tab = 'F2L'; render(); await wait(1200);
+      for (const t of ['OLL', 'PLL', 'Cross', 'F2L']) { const ob = Stage.burst; let bursts = 0; Stage.burst = (...a) => { bursts++; return ob(...a); };
+        const e = Stage.VIEWS[FVIEW[t]], tr = []; let mx = 0; const t0 = performance.now();
+        document.querySelector(`.tabs button[data-tab=${t}]`).click();
+        for (let k = 0; k < 18; k++) { await wait(50); tr.push([Math.round(performance.now() - t0), ...Stage._cam()]); mx = Math.max(mx, spread()); }
+        Stage.burst = ob; const near = c => d(c[1], e[0]) < .5 && d(c[2], e[1]) < .5, after = tr.filter(x => x[0] >= 520);
+        r[t] = (bursts === 0 && mx < 83 && after.length > 3 && after.every(near)) || { bursts, mx: +mx.toFixed(1), tr: tr.map(x => x.map(v => Math.round(v))).slice(0, 12) }; }
+      r.pll = Stage.VIEWS[FVIEW.PLL][0] > -50 && Stage.VIEWS[FVIEW.PLL][0] < -20 && FVIEW.OLL === 'TOP';
+      showView('timer'); return Object.values(r).every(v => v === true) || r; });
+    } finally { await motionOff(); } });
+  await check('17-3 하단 메뉴로 공식 찾기에 올 때(모션 켬): 분해 모션은 그대로, 조각이 모이는 동안(뒤 절반) 카메라는 이미 도착 각도, 다 모인 뒤 더 움직이지 않음', async () => {
+    await motionOn();
+    try { return await page.evaluate(async () => {
+      const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, d = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+      const spread = () => Math.max(...[...Stage.el.querySelectorAll('.st-cb')].map(c => { const m = new DOMMatrix(c.style.transform); return Math.hypot(m.m41, m.m42, m.m43); }));
+      for (const t of ['PLL', 'Cross']) { showView('timer'); await wait(1000); Stage.view(-10, 120, 0); tab = t; mode = 'ask'; const e = Stage.VIEWS[FVIEW[t]], tr = [], t0 = performance.now();
+        showView('finder'); for (let k = 0; k < 26; k++) { await wait(50); const c = Stage._cam(); tr.push([Math.round(performance.now() - t0), d(c[0], e[0]) + d(c[1], e[1]), spread()]); }
+        const gather = tr.filter(x => x[0] >= 560 && x[0] <= 820), after = tr.filter(x => x[0] >= 980);
+        r[t] = (Math.max(...tr.map(x => x[2])) > 120 && gather.length > 2 && gather.every(x => x[1] < 1) && after.length > 3 && after.every(x => x[1] < .5 && x[2] < 83)) || tr.map(x => x.map(v => Math.round(v))); }
+      showView('timer'); return Object.values(r).every(v => v === true) || r; });
+    } finally { await motionOff(); } });
+  await check('17-4기호 설명: B는 앞에서 본 채 카메라를 위로(좌우각 앞쪽), L은 왼쪽에서, D는 기본 각도, 시연과 되돌리기 모두 460~480ms, 작은 큐브도 손가락으로 돌리고 시트는 스크롤되지 않음', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}; showView('finder'); openHelp(); await wait(30);
+    const C = HelpCube, durs = [], ot = C.turn; C.turn = (...a) => { durs.push(a[1]); return ot(...a); };
+    try { const cam = async k => { document.querySelector(`.mv[data-mv="${k}"]`).click(); await wait(40); return C._cam(); };
+      const B = await cam('B'); r.B = B[0] <= -50 && Math.abs(B[1]) < 60 || B;
+      const L = await cam('L'); r.L = L[1] > 20 || L; const D = await cam('D'); r.D = Math.abs(D[0] - Stage.VIEWS.RU[0]) < .5 && Math.abs(D[1] - Stage.VIEWS.RU[1]) < .5 || D;
+      await wait(1500); } finally { C.turn = ot; }
+    r.dur = durs.length >= 4 && durs.every(v => v >= 420 && v <= 480) || durs;
+    const sc = C.el.querySelector('.st-sc'), b = sc.getBoundingClientRect(), mk = (ty, dy = 0) => { const tc = new Touch({ identifier: 3, target: sc, clientX: b.left + 40, clientY: b.top + 40 + dy }); return new TouchEvent(ty, { bubbles: true, cancelable: true, touches: [tc], targetTouches: [tc], changedTouches: [tc] }); };
+    r.ta = getComputedStyle(C.el).touchAction === 'none'; sc.dispatchEvent(mk('touchstart')); const mv = mk('touchmove', 40); sc.dispatchEvent(mv); r.prevent = mv.defaultPrevented && !document.getElementById('help-sheet').style.transform; sc.dispatchEvent(mk('touchend', 40));
+    closeHelp(); showView('timer'); return Object.values(r).every(v => v === true) || r; }));
+  await check('17-5 회전 느낌: 시뮬레이션 한 동작 440~480ms(튕김 없는 io), 윗면 돌리기 420ms', () => page.evaluate(async () => {
+    const r = {}; for (const t of ['R', "R'", 'R2', 'U', 'x', 'M2']) r[t] = simDur(t) >= 420 && simDur(t) <= 480; r.src = /c\.turn\('U',420\)/.test(document.documentElement.innerHTML);
+    return Object.values(r).every(Boolean) || r; }));
+  await check('17-7 들어갈 곳: 십자가는 네 곳을 보라색으로(지금 엣지가 들어갈 곳 하나는 진하게, 나머지 셋은 45%), 설명 문장', () => page.evaluate(async () => {
+    const r = {}, HOME = ['0,-1,1', '1,-1,0', '0,-1,-1', '-1,-1,0'];
+    for (const c of DATA.Cross) { const st = caseState(c.a, 0), f = crossCol(st), at = lookup(st), byP = {}; st.forEach(q => (byP[q.p.join()] = byP[q.p.join()] || []).push(q));
+      const solid = HOME.filter(k => byP[k].every(q => f(q.p, q.n, q.c) === 'var(--slot)')), light = HOME.filter(k => byP[k].every(q => /--slot\) 45%/.test(f(q.p, q.n, q.c))));
+      const occupied = HOME.filter(k => byP[k].some(q => q.c === 'F') && byP[k].some(q => q.c === 'D')); // 맞춰야 할 엣지가 놓인 곳은 그 엣지 색
+      const want = 4 - occupied.length, got = solid.length + light.length;
+      if (got !== want || solid.length !== (occupied.includes('0,-1,1') ? 0 : 1)) r[c.n] = { solid, light, occupied }; }
+    showView('finder'); tab = 'Cross'; mode = 'ask'; for (const k in ans.Cross) delete ans.Cross[k]; showNote = true; render();
+    r.note = document.querySelector('#main .note').textContent.includes('보라색으로 표시한 부분이 엣지가 들어갈 곳이에요.');
+    tab = 'F2L'; for (const k in ans.F2L) delete ans.F2L[k]; render(); r.noteF = document.querySelector('#main .note').textContent.includes('보라색으로 표시한 부분이 페어가 들어갈 슬롯이에요.');
+    showNote = false; render(); showView('timer'); return Object.keys(r).filter(k => r[k] !== true).length === 0 || r; }));
+  await check('17-8 공식 찾기 문구: 용어 풀이는 온전한 문장(가이드와 같은 말), 보이는 글에 "제자리", "변 조각", "뒤집혀", 가운뎃점이 없음(네 단계, 질문 안내, 설명 판, 기호 설명)', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, bad = [];
+    const T8 = Object.fromEntries(['Cross', 'F2L'].flatMap(t => EXPLAIN_TX[t][2].map(([, n, v]) => [t + n, v])));
+    r.terms = T8['Cross엣지'] === '두 가지 색이 붙은 조각이에요.\n센터와 센터 사이에 있어요.' && T8['F2L코너'] === '세 가지 색이 붙은 조각이에요.\n큐브의 여덟 귀퉁이에 있어요.' && T8['Cross센터'] === '면 한가운데에 있는 조각이에요.\n움직이지 않아, 그 면의 색을 결정해요.'
+      && T8['F2L슬롯'].replace(/\n/g, ' ') === '코너 하나와 그 위 엣지 하나가 들어갈 곳이에요.' && T8['F2L페어'].replace(/\n/g, ' ') === '한 슬롯에 함께 들어갈 코너와 엣지 한 쌍이에요.'
+      && T8['Cross들어갈 곳'].replace(/\n/g, ' ') === '보라색으로 표시한 부분이 엣지가 들어갈 곳이에요.' && T8['F2L엣지'] === T8['Cross엣지'] || T8;
+    r.lines = getComputedStyle(document.querySelector('#main') || document.body).wordBreak === 'keep-all';
+    showView('finder'); mode = 'ask';
+    const scan = w => { const t = document.getElementById('finder').innerText + ' ' + [...document.querySelectorAll('#finder [aria-label]')].map(e => e.getAttribute('aria-label')).join(' '); for (const x of ['제자리', '변 조각', '뒤집혀', '·']) if (t.includes(x)) bad.push(w + ' ' + x); };
+    for (const t of ['Cross', 'F2L', 'OLL', 'PLL']) { tab = t; for (const k in ans[t]) delete ans[t][k]; showAbout = true; showNote = true; render(); scan(t);
+      for (let i = 0; i < 6; i++) { const tile = document.querySelector('#main .tile'); if (!tile) break; tile.click(); await wait(140); showNote = true; render(); scan(t + i); } for (const k in ans[t]) delete ans[t][k]; }
+    showAbout = false; showNote = false; tab = 'F2L'; render(); openHelp(); await wait(20); const h = document.getElementById('help-body').innerText; for (const x of ['제자리', '변 조각', '뒤집혀', '·']) if (h.includes(x)) bad.push('help ' + x); closeHelp();
+    r.bad = bad.length === 0 || bad; showView('timer'); return Object.values(r).every(v => v === true) || r; }));
+  await check('17-9 문장 줄바꿈: 공식 찾기 질문 안내와 설명 판 용어가 360, 390, 430에서 낱말 중간에 끊기지 않고 마지막 줄이 세 글자 이상', async () => {
+    const out = {};
+    for (const w of [360, 390, 430]) { await page.setViewport({ width: w, height: 800, isMobile: true, hasTouch: true });
+      out[w] = await page.evaluate(async () => { const bad = []; showView('finder'); mode = 'ask';
+        const lastLine = el => { const rg = document.createRange(), tn = [], wk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (wk.nextNode()) tn.push(wk.currentNode); const ch = []; for (const n of tn) for (let i = 0; i < n.length; i++) { if (/\s/.test(n.data[i])) continue; rg.setStart(n, i); rg.setEnd(n, i + 1); const b = rg.getBoundingClientRect(); if (b.width) ch.push([Math.round(b.top), n.data[i]]); }
+          const lines = {}; for (const [t, c] of ch) (lines[t] = lines[t] || []).push(c); const ks = Object.keys(lines).map(Number).sort((a, b) => a - b); return ks.length > 1 ? lines[ks[ks.length - 1]].join('') : null; };
+        for (const t of ['Cross', 'F2L', 'OLL', 'PLL']) { tab = t; for (const k in ans[t]) delete ans[t][k]; showAbout = true; showNote = true; render();
+          for (const el of document.querySelectorAll('#main .note li, #main .xterms span, #main .xterms b, #main .explain .mean, #main .qtitle h2')) { const l = lastLine(el); if (l !== null && l.replace(/[.,?]/g, '').length < 3) bad.push(t + ': ' + el.textContent.slice(0, 24) + ' / ' + l); } }
+        showAbout = false; showNote = false; tab = 'F2L'; render(); showView('timer'); return bad.length === 0 || bad; }); }
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    return Object.values(out).every(v => v === true) || out; });
+
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
   await browser.close();
