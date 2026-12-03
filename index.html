@@ -1585,7 +1585,7 @@ const Stage=(()=>{
       layer.forEach(q=>q.Q=null);if(!ok||g!==gen){render();return false;}apply(st,tok);paint();render();return true;},
     async play(toks,ms){const g=gen;for(const t of toks){if(g!==gen)return false;if(!await API.turn(t,ms))return false;}return true;},
     stop(){gen++;cubies.forEach(q=>q.Q=null);endBurst(true);render();},
-    view(x,y,ms=500){const a=cx,b=cy;return tween(ms,k=>{const e=io(k);cx=a+(x-a)*e;cy=b+(y-b)*e;});},
+    view(x,y,ms=500){const g=gen,a=cx,b=cy;return tween(ms,k=>{const e=io(k);cx=a+(x-a)*e;cy=b+(y-b)*e;},g);},
     async burst(dy=360,ms=900){const my=++bt;if(home===null)home=cy;const y0=home;cubies.forEach(q=>{q.ax=unit();q.ex=0;q.spin=I3;});
       await tween(ms,k=>{if(my!==bt)return;const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=k<1?y0+dy*io(k):((y0+dy+180)%360+360)%360-180;cs=1-.12*s;});
       if(my!==bt)return;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;home=null;render();},
@@ -1610,7 +1610,7 @@ function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden
   document.querySelector('.bnav').style.setProperty('--i',['timer','learn','finder'].indexOf(v));
   const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer');Stage.mount(slot);
   if(showView._init)Stage.burst();showView._init=true;
-  try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));if(v==='finder')render(true);if(v==='learn')renderLearn();}
+  try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')T._stk=(T._stk||0)+1;if(v==='timer')Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));if(v==='finder')render(true);if(v==='learn')renderLearn();}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});
 
 /* ---------- 배우기 (초보자 가이드) ----------
@@ -1734,8 +1734,8 @@ function genScramble(){const F='URFDLB',AX={U:0,D:0,R:1,L:1,F:2,B:2},SUF=['',"'"
 /* 새 스크램블: 맞춰진 큐브(흰색 위, 초록 앞)에서 스크램블 순서대로 빠르게 섞으며 카메라가 한 바퀴 돈다 */
 function stageScramble(){if(T._quiet)return; // stopRun이 새 스크램블을 만드는 순간에는 건드리지 않음(돌아온 뒤 섞는다)
   Stage.show(apply(solved(),'z2'));if(view!=='timer'){Stage.show(apply(solved(),'z2 '+T.scr));return;}
-  const toks=T.scr.split(' '),[x,y]=Stage.VIEWS.RU;Stage.view(x,y+360,toks.length*75).then(()=>Stage.view(x,y,0));Stage.play(toks,70);}
-function newScramble(){T.scr=genScramble();const mv=T.scr.split(' ');
+  const toks=T.scr.split(' '),[x,y]=Stage.VIEWS.RU;T._scrAnim=true;Stage.view(x,y+360,toks.length*75).then(()=>Stage.view(x,y,0));Stage.play(toks,70).then(()=>{T._scrAnim=false;});}
+function newScramble(){T._stk=(T._stk||0)+1;T.scr=genScramble();const mv=T.scr.split(' ');
   $('t-scr').innerHTML=mv.map((m,i)=>`<span class="sm" style="--d:${i}">${m}</span>`).join('');$('t-scr').setAttribute('aria-label','스크램블: '+T.scr);
   stageScramble();}
 const fmtT=ms=>{if(ms==null)return '-';const t=Math.floor(ms/10)/100;if(t<60)return t.toFixed(2);const m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(2).padStart(5,'0');};
@@ -1787,7 +1787,8 @@ function tHint(y0){if(y0==null)y0=$('t-time').getBoundingClientRect().top;const 
     [...stEl.children].forEach((sp,i)=>{sp.className=i<n?'done':i===n?'now':'';const em=sp.querySelector('em');if(i<n&&!em.textContent)em.textContent=fmtT(T.splits[i]-(i?T.splits[i-1]:0));if(i>=n)em.textContent='';});}
   else{stEl.className='tstage';stEl.textContent=T.prac&&T.state==='run'?T.prac.stage+' 연습 중':'';}
   const pad=$('tpad');pad.classList.toggle('hold',T.state==='hold');pad.classList.toggle('ready',T.state==='ready');pad.classList.toggle('insp',T.state==='insp');
-  const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);if(view==='timer')Stage.solving(T.state==='run');liftCore(on,y0);}
+  const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);if(view==='timer'){if(T._scrAnim&&T.state!=='idle'&&T.state!=='done'){T._scrAnim=false;Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));Stage.view(...Stage.VIEWS.RU,0);} // 섞는 중에 새로 시작하면 섞기와 카메라 회전을 멈추고 섞인 상태로
+    Stage.solving(T.state==='run');}liftCore(on,y0);}
 function liftCore(on,y0){const c=$('tcore');if(!c)return; // 실행 중에는 타이머를 화면 가운데로 올린다
   // 단계 상자가 생기거나 없어져 레이아웃이 바뀌어도, 지금 보이는 위치에서 이어서 움직이게 한다(튀지 않게)
   const tt=$('t-time').getBoundingClientRect();const m=getComputedStyle(c).transform;const ty=m&&m!=='none'?new DOMMatrix(m).m42:0;
@@ -1822,10 +1823,10 @@ function tickInsp(){if(T.state!=='insp'&&T.state!=='hold'&&T.state!=='ready')ret
 function startRun(){T.inspPen=0;if(T.inspT0){const el=(performance.now()-T.inspT0)/1000;T.inspPen=el>=17?'DNF':el>=15?2:0;}T.inspT0=0;
   T.state='run';T.splits=[];T.t0=performance.now();tHint();tResult();tickRun();}
 function stopRun(){const t=performance.now()-T.t0;const y0=$('t-time').getBoundingClientRect().top;cancelAnimationFrame(T.raf);
-  if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';Stage.solving(false);$('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint(y0);return;}
+  if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';Stage.solving(false).then(()=>{if(view==='timer')Stage.view(...(P.cur&&P.stage!=='F2L'?Stage.VIEWS.TOP:Stage.VIEWS.RU),400);});$('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint(y0);return;}
   const sv={t:Math.round(t),pen:T.inspPen||0,scr:T.scr,at:Date.now()};if(T.split&&T.splits.length===3)sv.sp=T.splits.map(Math.round);
   const prevBest=T.solves.map(solveMs).filter(x=>x!==Infinity);T._newBest=prevBest.length>0&&solveMs(sv)<Math.min(...prevBest);
-  T.solves.push(sv);T.state='done';T._quiet=true;$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();newScramble();T._quiet=false;const scr0=T.scr;Stage.solving(false).then(()=>{Stage.show(apply(solved(),'z2'));setTimeout(()=>{if(T.scr!==scr0)return;if(view==='timer'&&(T.state==='idle'||T.state==='done'))stageScramble();else Stage.show(apply(solved(),'z2 '+T.scr));},700);});tResult();tHint(y0);}
+  T.solves.push(sv);T.state='done';$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();T._quiet=true;try{newScramble();}finally{T._quiet=false;}const scr0=T.scr,tk=T._stk;const live=()=>view==='timer'&&T._stk===tk&&T.scr===scr0;Stage.solving(false).then(()=>{if(!live())return;Stage.show(apply(solved(),'z2'));Stage.view(...Stage.VIEWS.RU,400);setTimeout(()=>{if(live()&&(T.state==='idle'||T.state==='done'))stageScramble();else if(live())Stage.show(apply(solved(),'z2 '+T.scr));},700);});tResult();tHint(y0);}
 
 /* ---------- 단계 연습: 다 맞춘 큐브에 준비 동작을 돌려 그 단계의 상황을 바로 만든다 ---------- */
 /* 공식 안의 큐브 전체 회전(x, y, z)을 없애고, 같은 효과의 면 동작으로 바꾼다 */

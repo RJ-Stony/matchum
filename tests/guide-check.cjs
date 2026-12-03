@@ -77,6 +77,17 @@ async function check(name, fn) {
     showView('timer'); const a = document.querySelector('#t-stats').getBoundingClientRect(), n = document.querySelector('.bnav').getBoundingClientRect();
     const t = document.querySelector('#t-time').getBoundingClientRect(); return (a.bottom <= n.top && t.bottom <= n.top) || { stats: a.bottom, nav: n.top, time: t.bottom }; }));
 
+  await check('무대: 멈춘 직후 탭을 바꿔도 타이머가 공유 무대를 덮어쓰지 않음(모션 켬)', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try {
+      await page.evaluate(() => { showView('timer'); T.prac = null; T.state = 'run'; T.t0 = performance.now() - 5000; stopRun(); });
+      await new Promise(r => setTimeout(r, 300));
+      const before = await page.evaluate(() => { showView('learn'); return JSON.stringify(Stage.state()); });
+      await new Promise(r => setTimeout(r, 1600));
+      const after = await page.evaluate(() => JSON.stringify(Stage.state()));
+      return before === after || 'stage overwritten'; }
+    finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
