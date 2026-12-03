@@ -101,6 +101,28 @@ async function check(name, fn) {
       learnSeek(0); for (let k = 0; k < LP.toks.length; k++) await learnStepOnce(); if (!done(Stage.state())) bad.push([s, c, 'not solved']); }
     return bad.length === 0 || bad; }, SYM.source));
 
+  await check('원리 장면: 장면마다 형광펜 문장, 기호와 가운뎃점 없음', () => page.evaluate(async SYMs => {
+    const SYM = new RegExp(SYMs, 'm'); showView('learn'); const bad = [];
+    for (let s = 1; s <= 7; s++) for (let k = 0; k < learnSceneCount(s); k++) { learnStep = s; learnScene = k; renderLearn();
+      const v = document.getElementById('learnview'), t = v.innerText;
+      if (SYM.test(t) || t.includes('·')) bad.push([s, k, 'symbol']);
+      if (!v.querySelector('.lscene .hl') && !v.querySelector('.lkey') && !v.querySelector('.lwarn')) bad.push([s, k, 'no mark']); }
+    return bad.length === 0 || bad; }, SYM.source));
+  await check('원리 장면: 시작 상태에서 장면 동작과 나머지를 하면 완성', () => page.evaluate(() => {
+    const done = st => st.every(q => { const f = Object.keys(FACES).find(F => FACES[F].join() === q.n.join()); return q.c === center(st, f); });
+    const bad = []; for (const s in SC) SC[s].forEach((x, k) => { if (!done(apply(apply(scStart(x), x.m), restOf(x)))) bad.push([s, k]); }); return bad.length === 0 || bad; }));
+  await check('가이드 문구: CONTEXT.md 피할 말이 없음', () => page.evaluate(() => {
+    const AVOID = ['가운데 칸', '향해 있어요', '보는 쪽', '옆을 보면', '뒤집', '비틀', '다시 잡기', '1번째', '2번째', '3번째', '눕히기', '세우기', '가운데 한 칸뿐', '돌려 잡'];
+    const all = JSON.stringify(LEARN) + JSON.stringify(SC) + JSON.stringify(KO_MOVE) + moveKo('y2'); const hit = AVOID.filter(w => all.includes(w)); return hit.length === 0 || hit; }));
+  await check('5, 7단계 자리 바꾸기 장면에 화살표 그림', () => page.evaluate(async () => {
+    showView('learn'); const r = []; for (const [s, k] of [[5, 2], [7, 2]]) { learnStep = s; learnScene = k; renderLearn(); await new Promise(z => setTimeout(z, 900)); r.push(!!document.querySelector('#larrow svg path')); } return r.every(Boolean) || r; }));
+  await check('3, 7단계 첫 장면에 앞 단계 다시 보기 카드', () => page.evaluate(() => {
+    showView('learn'); const r = []; for (const s of [3, 7]) { learnStep = s; learnScene = 0; renderLearn(); r.push(!!document.querySelector('.lprev svg')); } return r.every(Boolean) || r; }));
+  await check('4단계 마지막 장면 뒤 핵심 문장', () => page.evaluate(() => {
+    showView('learn'); learnStep = 4; learnScene = SC[4].length; renderLearn(); return (document.querySelector('.lkey') || {}).textContent?.includes('바꾼 곳만 달라져요') || 'no key'; }));
+  await check('장면을 다 보면 상황 카드 목록', () => page.evaluate(() => {
+    showView('learn'); learnStep = 2; learnScene = learnSceneCount(2); renderLearn(); return document.querySelectorAll('.lcase').length === LEARN[1].cases.length || 'no cases'; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
