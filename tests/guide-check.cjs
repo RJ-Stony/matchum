@@ -26,6 +26,21 @@ async function check(name, fn) {
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     return (p.includes('transform') && p.includes('opacity')) || p; });
 
+  await check('무대: 회전 방향이 앱 엔진과 같음(모든 기본 동작과 돌려 잡기)', () => page.evaluate(() => {
+    const bad = [];
+    for (const b of 'RLUDFBxyz') for (const s of ['', "'", '2']) { const tok = b + s; const Q = Stage._Q(tok); const { test } = moveInfo(tok);
+      const [[f, n]] = parse(tok); const [ax, , dir] = MOVES[f];
+      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) { const p = [x, y, z]; if (!test(p)) continue;
+        const a = Q.map(r => Math.round(r[0] * x + r[1] * y + r[2] * z)).join(), e = rot(p, ax, dir * n).join(); if (a !== e) { bad.push(tok); break; } } }
+    return bad.length === 0 || [...new Set(bad)]; }));
+  await check('무대: turn 뒤 상태가 apply와 같음', () => page.evaluate(async () => {
+    Stage.show(solved()); for (const t of ['R', "U'", 'F2', 'x']) await Stage.turn(t, 0);
+    const a = lookup(Stage.state()), e = lookup(apply(solved(), "R U' F2 x")); const bad = [];
+    for (const q of solved()) if (a(q.p, q.n) !== e(q.p, q.n)) bad.push(q.p.join()); return bad.length === 0 || bad.slice(0, 5); }));
+  await check('무대: 세 탭 모두 무대가 그 탭 안에 있음', () => page.evaluate(() => {
+    const r = {}; for (const [v, id] of [['timer', 'timerview'], ['learn', 'learnview'], ['finder', 'finder']]) { showView(v); r[v] = !!document.querySelector('#' + id + ' .stage .st-cb'); }
+    showView('timer'); return Object.values(r).every(Boolean) || r; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);

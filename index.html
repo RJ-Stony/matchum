@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--mark:#ff2d87;--hl-c:#EC7FB0;--hl-e:#58B2E8; /* 강조: 코너 = 파스텔 분홍, 엣지 = 파스텔 하늘 */
-  --bg:#ECEEF1;--surface:#FFFFFF;--ink:#16191E;--muted:#5D6570;--line:#D7DBE1;--soft:#F4F5F7;
+  --bg:#ECEEF1;--surface:#FFFFFF;--ink:#16191E;--muted:#5D6570;--line:#D7DBE1;--soft:#F4F5F7;--stage-bg:radial-gradient(120% 80% at 50% 30%,#FFFFFF 0,#E9EBEF 72%);--stage-floor:rgba(20,25,30,.24);--stage-plastic:#15181C;
   --accent:#FFD500;--accent-ink:#16191E;--slot:#8B5CF6;--off:#59606B;--f2l-u:#C9CED5;--f2l-lo:#8E949E;--plastic:#1D2127;
   --sY:#FFD500;--sW:#FFFFFF;--sG:#009B48;--sB:#0046AD;--sO:#FF5800;--sR:#C41E3A;
   color-scheme:light;
@@ -37,12 +37,12 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;
+    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;
     --off:#4A515C;--f2l-u:#5A616C;--f2l-lo:#383E47;--plastic:#000000;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;
+  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;
   --off:#4A515C;--f2l-u:#5A616C;--f2l-lo:#383E47;--plastic:#000000;color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -685,6 +685,16 @@ body.lock{position:fixed;left:0;right:0;overflow:hidden}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 html.touch :focus-visible{outline:none}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- 큐브 무대 ---------- */
+.stage{position:relative;height:var(--stage-h,280px);border-radius:28px;overflow:hidden;background:var(--stage-bg);user-select:none;-webkit-user-select:none;margin:0 0 14px}
+.stage.drag{cursor:grab;touch-action:pan-y}
+.st-sc{position:absolute;inset:0;perspective:900px}
+.st-cam{position:absolute;left:50%;top:47%;width:0;height:0;transform-style:preserve-3d}
+.st-cb{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.st-fc{position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:var(--stage-plastic);border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.st-fc i{position:absolute;inset:3px;border-radius:6px}
+.st-floor{position:absolute;left:50%;bottom:7%;width:200px;height:30px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,var(--stage-floor),transparent)}
+#timerview{--stage-h:300px}#finder{--stage-h:220px}#learnview{--stage-h:280px}
 </style>
 </head>
 <body>
@@ -692,6 +702,7 @@ html.touch :focus-visible{outline:none}
   <div class="thead"><h1>큐브 타이머</h1>
     <div class="right"><button class="hbtn tog" id="t-split" aria-pressed="false"><span>구간 기록</span></button><button class="hbtn tog" id="t-insp" aria-pressed="false"><span>관찰 15초</span></button><button class="hbtn qbtn" id="t-help" aria-label="타이머 사용법">?</button><button class="hbtn qbtn themebtn" id="theme-t" aria-label="화면 밝기 바꾸기"></button></div></div>
   <div class="pracbar" id="pracbar" hidden><div><b id="prac-name"></b><span id="prac-stat"></span></div><button id="prac-end">연습 종료</button></div>
+  <div class="stage-slot"></div>
   <div class="scr">
     <div class="scr-top"><span class="scr-lb" id="scr-lb">스크램블</span><button class="scr-new" id="t-new" aria-label="새 스크램블"><svg viewBox="0 0 20 20"><path d="M15.5 8A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.5 3.5V8.3H11.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>새로 섞기</button></div>
     <p class="scr-note" id="scr-note" hidden></p><div class="scr-body"><div class="scr-txt mono" id="t-scr" role="text"></div><div class="scr-fig" id="t-scrfig"></div></div>
@@ -718,10 +729,12 @@ html.touch :focus-visible{outline:none}
     <button role="tab" data-tab="PLL"><b>PLL</b><small>옆면</small></button>
   </div>
 </header>
+<div class="stage-slot"></div>
 <main id="main"></main>
 </div>
 <section id="learnview" class="view" hidden>
 <header><div class="top"><h1>가이드</h1></div></header>
+<div class="stage-slot"></div>
 <main id="learn"></main>
 </section>
 <nav class="bnav" aria-label="화면 전환"><span class="ind" aria-hidden="true"></span><button data-view="timer" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>타이머</span></button><button data-view="learn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c2.6-1.4 5.3-1.4 8 0v12c-2.7-1.4-5.4-1.4-8 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 6.5c-2.6-1.4-5.3-1.4-8 0v12c2.7-1.4 5.4-1.4 8 0z" fill="currentColor" opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>가이드</span></button><button data-view="finder" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg><span>공식 찾기</span></button></nav>
@@ -1517,11 +1530,76 @@ dragToClose($('help-sheet'),$('help-scrim'),()=>closeHelp());
 
 render(true);
 
+/* ---------- 큐브 무대 ----------
+   진짜 3D 큐브 하나를 탭마다 옮겨 쓴다. 상태는 앱 엔진 형식을 그대로 받고, 층 회전은 moveInfo의 축·방향으로 애니메이션한 뒤 새 상태로 다시 칠한다.
+   좌표는 엔진과 같다(x 오른쪽, y 위, z 앞). CSS는 y가 아래라서 행렬을 diag(1,-1,1)로 감싸 넣는다 */
+const Stage=(()=>{
+  const S=44,I3=[[1,0,0],[0,1,0],[0,0,1]],TAU=Math.PI*2;
+  const R3=(ax,a)=>{const c=Math.cos(a),s=Math.sin(a);return ax===0?[[1,0,0],[0,c,-s],[0,s,c]]:ax===1?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]];};
+  const RA=(u,a)=>{const c=Math.cos(a),s=Math.sin(a),C=1-c,[x,y,z]=u;return [[c+x*x*C,x*y*C-z*s,x*z*C+y*s],[y*x*C+z*s,c+y*y*C,y*z*C-x*s],[z*x*C-y*s,z*y*C+x*s,c+z*z*C]];};
+  const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+  const mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+  const unit=()=>{const u=[Math.random()-.5,Math.random()-.5,Math.random()-.5],l=Math.hypot(...u)||1;return u.map(v=>v/l);};
+  const el=document.createElement('div');el.className='stage';el.innerHTML='<div class="st-floor"></div><div class="st-sc"><div class="st-cam"></div></div>';
+  const cam=el.querySelector('.st-cam'),floor=el.querySelector('.st-floor');
+  const FD=[[[0,0,1],'rotateY(0deg)'],[[0,0,-1],'rotateY(180deg)'],[[1,0,0],'rotateY(90deg)'],[[-1,0,0],'rotateY(-90deg)'],[[0,1,0],'rotateX(90deg)'],[[0,-1,0],'rotateX(-90deg)']];
+  const cubies=[];
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;const p=[x,y,z],c=document.createElement('div');c.className='st-cb';const faces=[];
+    for(const [n,r] of FD){const d=document.createElement('div');d.className='st-fc';d.style.transform=r+' translateZ('+S/2+'px)';let i=null;
+      if(n[0]*x+n[1]*y+n[2]*z>0){i=document.createElement('i');d.appendChild(i);}c.appendChild(d);faces.push({d,n,i});}
+    cam.appendChild(c);cubies.push({c,p,faces,Q:null,ex:0,spin:I3,ax:[0,1,0],ang:0,dim:0,lift:0});}
+  let cx=-26,cy=-38,cs=1,st=solved(),tint=null,gen=0,dragOn=false,idleOn=false,sol=false;
+  const L=(v=>{const l=Math.hypot(...v);return v.map(x=>x/l);})([-.35,-.8,.5]); // 화면 기준 왼쪽 위 앞에서 오는 빛
+  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const back=k=>1+2.5*Math.pow(k-1,3)+1.5*Math.pow(k-1,2),io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  function render(){cam.style.transform=`scale(${cs.toFixed(3)}) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;
+    const V=mm(R3(0,cx*Math.PI/180),R3(1,cy*Math.PI/180));let mx=0;
+    for(const q of cubies){let R=q.Q||I3;const t=q.Q?mv(q.Q,q.p):q.p;R=mm(q.spin,R);const k=(1.03+q.ex+q.lift)*S;mx=Math.max(mx,q.ex);
+      const m=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)m.push((R[i][j]*(i===1?-1:1)*(j===1?-1:1)).toFixed(4));
+      q.c.style.transform=`matrix3d(${m[0]},${m[1]},${m[2]},0,${m[3]},${m[4]},${m[5]},0,${m[6]},${m[7]},${m[8]},0,${(t[0]*k).toFixed(2)},${(-t[1]*k).toFixed(2)},${(t[2]*k).toFixed(2)},1)`;
+      for(const f of q.faces){const w=mv(R,f.n),v=mv(V,[w[0],-w[1],w[2]]),d=Math.max(0,v[0]*L[0]+v[1]*L[1]+v[2]*L[2]);
+        f.d.style.filter=`brightness(${(.42+.78*d+.25*Math.pow(d,12)).toFixed(3)})`+(q.dim>.01?` grayscale(${q.dim.toFixed(2)})`:'');f.d.style.opacity=(1-.6*q.dim).toFixed(2);}}
+    floor.style.transform=`scale(${(1+mx*.8).toFixed(3)},${(1+mx*.3).toFixed(3)})`;floor.style.opacity=(1-mx*.5).toFixed(2);}
+  function paint(){const at=lookup(st);for(const q of cubies)for(const f of q.faces)if(f.i){const c=at(q.p,f.n);f.i.style.background=c?(tint?tint(q.p,f.n,c):COL[c]):'transparent';}}
+  const tween=(ms,fn,g)=>new Promise(res=>{if(reduce()||!ms){fn(1);render();res(true);return;}const t0=performance.now();
+    const f=now=>{if(g!==undefined&&g!==gen){res(false);return;}const k=Math.min(1,(now-t0)/ms);fn(k);render();if(k<1)requestAnimationFrame(f);else res(true);};requestAnimationFrame(f);});
+  const sc=el.querySelector('.st-sc');let dr=null;
+  sc.addEventListener('pointerdown',e=>{if(!dragOn)return;dr=[e.clientX,e.clientY,cx,cy];sc.setPointerCapture(e.pointerId);});
+  sc.addEventListener('pointermove',e=>{if(!dr)return;cy=dr[3]+(e.clientX-dr[0])*.5;cx=Math.max(-80,Math.min(80,dr[2]-(e.clientY-dr[1])*.5));render();});
+  const up=()=>{dr=null;};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
+  const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[34,-38]},
+    mount(slot){if(slot&&el.parentNode!==slot)slot.appendChild(el);render();},
+    show(s,t){gen++;st=clone(s);tint=t||null;cubies.forEach(q=>q.Q=null);paint();render();},
+    state:()=>clone(st),
+    async turn(tok,ms=520){const g=gen;const {axis,test,th}=moveInfo(tok);const layer=cubies.filter(q=>test(q.p));
+      const ok=await tween(ms,k=>{const a=k<1?th*back(k):th;layer.forEach(q=>q.Q=k<1?R3(axis,a):null);},g);
+      layer.forEach(q=>q.Q=null);if(!ok||g!==gen){render();return false;}apply(st,tok);paint();render();return true;},
+    async play(toks,ms){const g=gen;for(const t of toks){if(g!==gen)return false;if(!await API.turn(t,ms))return false;}return true;},
+    stop(){gen++;cubies.forEach(q=>q.Q=null);render();},
+    view(x,y,ms=500){const a=cx,b=cy;return tween(ms,k=>{const e=io(k);cx=a+(x-a)*e;cy=b+(y-b)*e;});},
+    async burst(dy=180,ms=900){cubies.forEach(q=>q.ax=unit());const y0=cy;
+      await tween(ms,k=>{const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=y0+dy*io(k);cs=1-.12*s;});
+      cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;render();},
+    focus(fn,ms=500){const from=cubies.map(q=>[q.dim,q.lift]);
+      return tween(ms,k=>{const e=io(k);cubies.forEach((q,i)=>{const on=fn?!!fn(q.p):false;q.dim=from[i][0]+((fn&&!on?.85:0)-from[i][0])*e;q.lift=from[i][1]+((on?.2:0)-from[i][1])*e;});});},
+    solving(on){if(on===sol)return Promise.resolve();sol=on;
+      if(on){if(reduce())return Promise.resolve();cubies.forEach(q=>q.ax=unit());const t0=performance.now(),y0=cy;
+        const f=now=>{if(!sol)return;const s=(now-t0)/1000,e=io(Math.min(1,s/.7));cubies.forEach(q=>{q.ex=1.2*e*(.7+.6*Math.abs(q.ax[1]));q.ang=s*1.2;q.spin=RA(q.ax,q.ang);});cy=y0+s*40;cs=1-.25*e;render();requestAnimationFrame(f);};
+        requestAnimationFrame(f);return Promise.resolve();}
+      const from=cubies.map(q=>[q.ex,q.ang%TAU]),c0=cs;
+      return tween(650,k=>{const e=back(k);cubies.forEach((q,i)=>{const [x0,a0]=from[i],to=a0>Math.PI?TAU:0;q.ex=x0*(1-e);q.spin=k<1?RA(q.ax,a0+(to-a0)*Math.min(1,e)):I3;});cs=c0+(1-c0)*e;});},
+    idle(on){if(on===idleOn)return;idleOn=on;if(!on||reduce())return;let t=performance.now();const f=now=>{if(!idleOn)return;cy+=(now-t)*.012;t=now;render();requestAnimationFrame(f);};requestAnimationFrame(f);},
+    drag(on){dragOn=on;el.classList.toggle('drag',on);},
+    _Q(tok){const {axis,th}=moveInfo(tok);return R3(axis,th);}};
+  API.show(solved());return API;})();
+
 /* ---------- 화면 전환 (타이머 / 공식 찾기) ---------- */
 let view='timer';try{const v=localStorage.getItem('cube-view');if(v==='finder'||v==='timer'||v==='learn')view=v;}catch(e){}
 function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden=v!=='finder';$('learnview').hidden=v!=='learn';if(v!=='learn')learnStop();
   document.querySelectorAll('.bnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
   document.querySelector('.bnav').style.setProperty('--i',['timer','learn','finder'].indexOf(v));
+  const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer');Stage.mount(slot);
+  if(showView._init)Stage.burst();showView._init=true;
   try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='finder')render(true);if(v==='learn')renderLearn();}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});
 
