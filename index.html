@@ -34,18 +34,19 @@
   --ease-out:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.3,1.4,.5,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-io:cubic-bezier(.65,0,.35,1);
   --press:scale var(--dur-2) var(--ease-spring); /* 눌렀다 뗄 때 스프링으로 돌아옴 */
   --dur-1:.16s;--dur-2:.26s;--dur-3:.4s;--dur-4:.6s; /* 모션 토큰: 들어오기와 위치 이동 / 눌러서 켜짐(스프링) / 나가기 / 화면 전환 */
+  --scrim:rgba(17,20,25,.3); /* 시트 가림막: 모든 시트가 같은 색 하나를 쓴다. 머리와 하단 메뉴 위로 옅게 덮는다 */
   --sY:#FFD500;--sW:#FFFFFF;--sG:#009B48;--sB:#0046AD;--sO:#FF5800;--sR:#C41E3A;
   color-scheme:light;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;
+    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
     --off:#4A515C;--f2l-u:#5A616C;--f2l-lo:#383E47;--plastic:#000000;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;
+  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
   --off:#4A515C;--f2l-u:#5A616C;--f2l-lo:#383E47;--plastic:#000000;color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -132,9 +133,10 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .mini svg{width:100%;height:auto;display:block}
 .mini b{font-size:12px}
 /* 시트 */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;opacity:0;visibility:hidden;transition:opacity var(--dur-2) var(--ease-in),visibility 0s linear var(--dur-2)}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;margin:0 auto;background:var(--sheet,#fff);border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;transform:translateY(calc(100% + 48px));visibility:hidden;box-shadow:0 120px 0 var(--sheet,#fff);transition:transform var(--dur-2) var(--ease-in),visibility 0s linear var(--dur-2)} /* 열릴 때 스프링이 살짝 넘쳐도 아래가 비지 않게 시트 색을 아래로 깔아 둔다 */
-.open .scrim{opacity:1;visibility:visible;transition:opacity var(--dur-3) var(--ease-out)}.open .sheet{transform:none;visibility:visible;transition:transform var(--dur-3) var(--ease-spring),visibility 0s}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20;opacity:0;visibility:hidden;transition:opacity var(--dur-2) var(--ease-in),visibility 0s linear var(--dur-2)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;margin:0 auto;background:var(--sheet,#fff);border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;transform:translateY(calc(100% + 48px - 96px));translate:0 96px;visibility:hidden;box-shadow:0 120px 0 var(--sheet,#fff);transition:transform var(--dur-2) var(--ease-in),translate var(--dur-2) var(--ease-in),visibility 0s linear var(--dur-2)} /* 열릴 때 살짝 넘쳐도 아래가 비지 않게 시트 색을 아래로 깔아 둔다 */
+/* 열기: 먼 거리(transform)는 넘침 없이 ease-out으로 빨리 오고, 마지막 96px(translate)만 스프링으로 받아 5px쯤만 살짝 튕긴다 */
+.open .scrim{opacity:1;visibility:visible;transition:opacity var(--dur-3) var(--ease-out)}.open .sheet{transform:none;translate:none;visibility:visible;transition:transform var(--dur-2) var(--ease-out),translate var(--dur-3) var(--ease-spring),visibility 0s}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
 .sheet-head{display:flex;justify-content:space-between;align-items:center}
 .sheet-head h3{margin:0;font-size:21px}
@@ -571,9 +573,8 @@ html{background:var(--bg)}
 .lwarn .wi{flex:none;width:22px;height:22px;border-radius:50%;background:#F4A261;color:#3A1D05;font-size:14px;font-weight:800;display:grid;place-items:center;margin-top:2px}
 .larrow svg{width:120px;height:120px;display:block;margin:0 auto 12px}
 @media (prefers-reduced-motion: reduce){.hl{transition:none}}
-/* 공식 같은 시트가 열려 있는 동안 헤더와 아래 메뉴바를 밀어 넣고, 닫히면 다시 꺼낸다 */
-header{transition:background-color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
-body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open,#spwrap.open) header{transform:translateY(-100%);opacity:0;pointer-events:none}
+/* 시트가 열려 있는 동안 머리는 제자리에 두고 가림막만 덮는다. 하단 메뉴는 시트 아래로 부드럽게 내려간다 */
+header{transition:background-color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out)}
 body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open,#spwrap.open) .bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 보이지 않게, 준비된 뒤 한 번에 보여준다 */
 .thold{width:120px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px;opacity:0;transition:opacity var(--dur-1) var(--ease-out)}
@@ -733,7 +734,10 @@ body.prac .tstats,body.prac .thist{display:none}
 .altsim{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .altsim svg{width:12px;height:12px}
 #sheetwrap.fs .sheet{max-height:62%}
-#sheetwrap.fs .scrim{background:linear-gradient(to bottom,transparent 38%,rgba(0,0,0,.45) 38%)}
+/* 공식 찾기 시트: 가림막은 다른 시트와 같은 색으로 머리와 여백 띠까지 덮고, 위에 있는 큐브 판 자리만 구멍으로 비워 밝게 둔다 */
+#sheetwrap.fs .scrim{background:transparent}
+.hole{display:none;position:absolute;left:var(--hx,0);top:var(--hy,0);width:var(--hw,0);height:var(--hh,0);border-radius:28px;box-shadow:0 0 0 200vmax var(--scrim);pointer-events:none}
+#sheetwrap.fs .hole{display:block}
 .stageplay{width:100%;height:46px;margin:10px 0 0;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;cursor:pointer}
 .altuse{border:0;background:var(--ink);color:var(--bg)}
 .core.compact{grid-template-columns:1fr 1fr}
@@ -873,7 +877,7 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
 <div id="finder" class="view">
 <header>
   <div class="top"><h1>큐브 공식 찾기</h1>
-    <div class="right"><button class="hbtn" id="allbtn" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="9.5" y="1.5" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="1.5" y="9.5" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" fill="currentColor"/></svg><span>전체 보기</span></button><button class="hbtn" id="openhelp" aria-label="공식 기호 설명"><span class="mono rs">R'</span><span>기호</span></button><button class="hbtn qbtn themebtn" id="theme-f" aria-label="화면 밝기 바꾸기"></button></div></div>
+    <div class="right"><button class="hbtn" id="allbtn" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="9.5" y="1.5" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="1.5" y="9.5" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" fill="currentColor"/></svg><span>전체 보기</span></button><button class="hbtn" id="openhelp">기호 설명</button><button class="hbtn qbtn themebtn" id="theme-f" aria-label="화면 밝기 바꾸기"></button></div></div>
   <div class="tabs" role="tablist"><span class="ind" aria-hidden="true"></span>
     <button role="tab" data-tab="Cross"><b>Cross</b><small>십자가</small></button>
     <button role="tab" data-tab="F2L"><b>F2L</b><small>두 층</small></button>
@@ -891,7 +895,7 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
 </section>
 <nav class="bnav" aria-label="화면 전환"><span class="ind" aria-hidden="true"></span><button data-view="timer" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>타이머</span></button><button data-view="learn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c2.6-1.4 5.3-1.4 8 0v12c-2.7-1.4-5.4-1.4-8 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 6.5c-2.6-1.4-5.3-1.4-8 0v12c2.7-1.4 5.4-1.4 8 0z" fill="currentColor" opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>가이드</span></button><button data-view="finder" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg><span>공식 찾기</span></button></nav>
 <div id="sheetwrap">
-  <div class="scrim" id="scrim"></div>
+  <div class="scrim" id="scrim"><i class="hole"></i></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
     <div class="grab"></div>
     <div class="sheet-head"><h3 id="sh-title"></h3><button class="close" id="close">닫기</button></div>
@@ -1465,7 +1469,7 @@ function renderSheet(){
   const old=$('stageplay');if(old)old.remove();if(view==='finder')$('sh-alg').insertAdjacentHTML('afterend','<button class="stageplay" id="stageplay">위에 있는 큐브로 돌려 보기</button>');
 }
 /* 공식 찾기에서 시트를 열면 무대를 시트 위 보이는 영역 안으로 옮기고 줄인다. 보이는 영역은 화면 위쪽 38% */
-function sheetFit(){const R=Stage.el.getBoundingClientRect(),avail=window.innerHeight*.38-R.top;
+function sheetFit(){const R=Stage.el.getBoundingClientRect(),avail=window.innerHeight*.38-R.top;const sc=$('scrim');[['--hx',R.left],['--hy',R.top],['--hw',R.width],['--hh',R.height]].forEach(([k,v])=>sc.style.setProperty(k,v+'px'));
   if(avail>60)Stage.fit((R.top+avail/2)-(R.top+R.height/2),Math.min(1,(avail-6)/(R.height*.95)));else Stage.fit(0,1);}
 function openSheet(c,btn){if($('sheetwrap').classList.contains('open'))return;if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}
   const fin=view==='finder';if(fin)Stage.stop();cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();

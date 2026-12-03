@@ -4,6 +4,7 @@ const URL = 'file:///C:/Users/노준석/Desktop/match/index.html?v=' + Date.now(
 const SYM = /(^|[\s(])[RLUDFBxyz][2']?(?=[\s).,]|$)/m;
 const results = []; let page;
 async function check(name, fn) {
+  if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; // 개발 중 일부만 돌릴 때
   try { const r = await fn(); results.push([r === true, name, r === true ? '' : JSON.stringify(r).slice(0, 400)]); }
   catch (e) { results.push([false, name, e.message]); }
 }
@@ -253,14 +254,7 @@ async function check(name, fn) {
     let motionV; try { motionV = [await activeScale('#allbtn'), await activeScale(sel)]; } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); }
     await page.evaluate(() => showView('timer'));
     return (reduceV.every(v => v === 'none') && motionV.every(v => v === '0.97')) || { reduceV, motionV }; });
-  await check('모션: 시트는 열 때 스프링(--dur-3), 닫을 때 빠르게 ease-in(--dur-2), 아래가 비지 않게 시트 색을 깔아 둠', async () => {
-    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
-    try {
-      return await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), sh = document.getElementById('sheetwrap').querySelector('.sheet'); const g = () => { const c = getComputedStyle(sh); return [c.transitionTimingFunction.match(/^(cubic-bezier\([^)]*\)|[\w-]+)/)[0], c.transitionDuration.split(',')[0].trim()]; };
-        showView('finder'); await wait(100); openSheet(DATA.Cross[0], null); await wait(60); const open = g(); const shadow = getComputedStyle(sh).boxShadow !== 'none';
-        await wait(500); closeSheet(); await wait(30); const close = g(); await wait(400); showView('timer');
-        return (open[0] === 'cubic-bezier(0.3, 1.4, 0.5, 1)' && open[1] === '0.4s' && close[0] === 'cubic-bezier(0.4, 0, 1, 1)' && close[1] === '0.26s' && shadow) || { open, close, shadow }; });
-    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+  await check('모션: 시트 아래가 비지 않게 시트 색을 깔아 둠(열림, 닫힘 곡선은 Task 14b 시트 공통 확인에서)', () => page.evaluate(() => getComputedStyle(document.querySelector('#sheetwrap .sheet')).boxShadow !== 'none' || 'no shadow'));
   await check('모션: 탭을 바꾸면 타이머 판이 rise로 올라옴(모션 줄이기에서는 없음)', async () => {
     const run = async () => page.evaluate(async () => { showView('learn'); await new Promise(r => setTimeout(r, 40)); showView('timer'); await new Promise(r => setTimeout(r, 20)); return getComputedStyle(document.querySelector('#timerview .tpad')).animationName; });
     const off = await run();
@@ -498,6 +492,34 @@ async function check(name, fn) {
     const js = SRC.slice(SRC.indexOf('/* ---------- 타이머 ----------'));
     const bad = ['화면을 누르면', '화면을 눌러', '아무 곳이나 누르면', "'길게 눌러야", "'준비되면 길게"].filter(w => js.includes(w));
     return bad.length === 0 || bad; });
+
+  /* ---------- Task 14b: 시트, 공식 찾기, 가이드 첫 화면 ---------- */
+  const SHEETS = [['공식 시트', 'finder', () => openSheet(DATA.OLL[0], null), () => closeSheet(), 'sheetwrap'], ['기호 설명', 'finder', () => openHelp(), () => closeHelp(), 'helpwrap'],
+    ['타이머 사용법', 'timer', () => openTHelp(), () => closeTHelp(), 'thelpwrap'], ['기록 보기', 'timer', () => openHist(), () => closeHist(), 'histwrap'], ['구간 고르기', 'timer', () => openSplitPick(), () => closeSplitPick(), 'spwrap']];
+  await check('시트 공통: 열어도 머리는 제자리(transform none, 보임), 가림막은 같은 색 하나, 하단 메뉴는 내려감, 공식 찾기 시트는 머리까지 옅게 덮고 무대만 밝게', () => page.evaluate(async src => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), r = {}, scr = new Set(); const SH = eval(src);
+    for (const [name, v, open, close, id] of SH) { showView(v); await wait(30); open(); await wait(60);
+      const hd = document.querySelector('#' + ({ finder: 'finder', learn: 'learnview' })[v] + ' header'), cs = hd && getComputedStyle(hd);
+      if (hd && (cs.transform !== 'none' || cs.opacity !== '1' || cs.visibility !== 'visible')) r[name + ' 머리'] = cs.transform + ' ' + cs.opacity;
+      const sc = document.querySelector('#' + id + ' .scrim'), b = getComputedStyle(sc).backgroundColor; if (id !== 'sheetwrap') scr.add(b);
+      if (getComputedStyle(document.querySelector('.bnav')).opacity !== '0') r[name + ' 메뉴'] = 'visible';
+      if (id === 'sheetwrap') { const hb = hd.getBoundingClientRect(), at = document.elementFromPoint(hb.left + 40, hb.top + hb.height / 2); if (!at || !at.closest('.scrim')) r.headCovered = at && at.className;
+        const hole = document.querySelector('#sheetwrap .hole'), st = Stage.el.getBoundingClientRect(), hr = hole && hole.getBoundingClientRect();
+        if (!hr || Math.abs(hr.left - st.left) > 1 || Math.abs(hr.top - st.top) > 1 || Math.abs(hr.width - st.width) > 1 || getComputedStyle(hole).boxShadow === 'none') r.hole = hr ? [hr.left, hr.top, st.left, st.top] : 'none'; }
+      close(); await wait(30); }
+    if (scr.size !== 1) r.scrims = [...scr]; showView('timer'); return Object.keys(r).length === 0 || r; }, '[' + SHEETS.map(s => `['${s[0]}','${s[1]}',${s[2]},${s[3]},'${s[4]}']`).join(',') + ']'));
+  await check('시트 공통: 열 때 살짝만 튕김(넘침 0.5~6px, --dur-3 스프링), 닫을 때 ease-in --dur-2', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try { return await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+      for (const [name, v, open, close, sel] of [['공식', 'finder', () => openSheet(DATA.OLL[0], null), () => closeSheet(), '#sheetwrap .sheet'], ['기록', 'timer', () => { T.solves = []; openHist(); }, () => closeHist(), '#hist-sheet']]) {
+        showView(v); await wait(700); const sh = document.querySelector(sel); open(); const tr = getComputedStyle(sh); const tt = tr.transitionProperty.split(', '), tf = tr.transitionTimingFunction.split(/, (?=[a-z])/), td = tr.transitionDuration.split(', ');
+        const si = tt.indexOf('translate'); let min = 1e9; const t0 = performance.now(); while (performance.now() - t0 < 700) { await new Promise(r => requestAnimationFrame(r)); min = Math.min(min, sh.getBoundingClientRect().top); }
+        const rest = sh.getBoundingClientRect().top; close(); await wait(20); const c = getComputedStyle(sh); const ct = c.transitionTimingFunction.split(/, (?=[a-z])/)[0], cd = c.transitionDuration.split(', ')[0]; await wait(400);
+        out[name] = { over: +(rest - min).toFixed(2), spring: si >= 0 && tf[si] === 'cubic-bezier(0.3, 1.4, 0.5, 1)' && td[si] === '0.4s', close: ct === 'cubic-bezier(0.4, 0, 1, 1)' && cd === '0.26s' }; }
+      showView('timer'); return Object.values(out).every(o => o.over >= .5 && o.over <= 6 && o.spring && o.close) || out; });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+  await check('공식 찾기 머리: "기호 설명" 글자 단추, 기호 글리프 없음, 접근성 이름 같음', () => page.evaluate(() => {
+    const b = document.getElementById('openhelp'), al = b.getAttribute('aria-label'); return (b.textContent.trim() === '기호 설명' && !b.querySelector('.mono') && (al === null || al === '기호 설명')) || { t: b.textContent, al }; }));
 
   /* CHECKS */
 
