@@ -1252,15 +1252,15 @@ function easyHTML(st,m){const p=easyPath(st,m);if(!p.steps.length)return '';cons
     <button class="btn easybtn" id="easysim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg><span>주요 공식 시뮬레이션 실행</span></button></div>`;
   return h;}
 /* ---------- 공식 시뮬레이션: 공식의 동작을 하나씩 실제로 돌려 보여 준다 ---------- */
-function stateFig(st,tok,ang,paint){ // 임의 상태의 3D 그림. paint가 있으면 시작 색으로 그리고 칠할 색을 함께 적어 둔다
+function stateFig(st,tok,ang,paint,view=tab){ // 임의 상태의 3D 그림. paint가 있으면 시작 색으로 그리고 칠할 색을 함께 적어 둔다. view: 어느 단계의 그림 방식을 쓸지(기본은 지금 탭)
   let axis=0,test=()=>false;if(tok){const mi=moveInfo(tok);axis=mi.axis;test=mi.test;}
-  if(tab==='Cross')return crossSimFig(st,axis,test,ang,paint);
+  if(view==='Cross')return crossSimFig(st,axis,test,ang,paint);
   const at=lookup(st);const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
   let keep=null;if(paint==='f2l'){keep=new Set();const byP={};for(const q of st)(byP[q.p.join()]=byP[q.p.join()]||[]).push(q.c);for(const k in byP){const cs=byP[k].slice().sort().join('');if(cs==='DFR'||cs==='FR')keep.add(k);}}
   const startCol=(p,n,c)=>{if(paint==='f2l'){const isC=p.filter(v=>v!==0).length===1;if(keep.has(p.join())||(isC&&(c==='F'||c==='R')))return COL[c];}return p[1]===1?'var(--f2l-u)':'var(--f2l-lo)';};
   const cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=[x,y,z],mv=test(p);const m=mv?rotA(p,axis,ang):p;cubies.push({p,mv,d:m[0]+m[1]+m[2]});}
   cubies.sort((a,b)=>a.d-b.d);const P=v=>[((v[0]-v[2])*0.866*16+50),((-v[1]+(v[0]+v[2])*0.5)*16+50)].map(t=>t.toFixed(2)).join(','); // 정지 그림(isoView)과 같은 크기
-  let o=`<svg class="big" viewBox="${tab==='F2L'?'2 0 96 100':'0 0 100 100'}" aria-hidden="true">`+ISO_OUTLINE;
+  let o=`<svg class="big" viewBox="${view==='F2L'?'2 0 96 100':'0 0 100 100'}" aria-hidden="true">`+ISO_OUTLINE;
   for(const cb of cubies){const R=v=>cb.mv?rotA(v,axis,ang):v;
     for(const n of N){const nr=R(n);if(nr[0]+nr[1]+nr[2]<=0.001)continue;
       const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
@@ -1485,7 +1485,7 @@ function genScramble(){const F='URFDLB',AX={U:0,D:0,R:1,L:1,F:2,B:2},SUF=['',"'"
 function newScramble(){T.scr=genScramble();const mv=T.scr.split(' ');
   $('t-scr').innerHTML=mv.map((m,i)=>`<span class="sm" style="--d:${i}">${m}</span>`).join('');$('t-scr').setAttribute('aria-label','스크램블: '+T.scr);
   const st=apply(solved(),'z2 '+T.scr); // 흰색 위, 초록 앞에서 섞는 대회 방식
-  $('t-scrfig').innerHTML=stateFig(st,null,0).replace(' class="big"','');}
+  $('t-scrfig').innerHTML=stateFig(st,null,0,undefined,'scramble').replace(' class="big"','');} // 공식 찾기에서 고른 탭과 상관없이 같은 그림
 const fmtT=ms=>{if(ms==null)return '-';const t=Math.floor(ms/10)/100;if(t<60)return t.toFixed(2);const m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(2).padStart(5,'0');};
 const solveMs=sv=>sv.pen==='DNF'?Infinity:sv.t+(sv.pen===2?2000:0);
 const showSolve=sv=>sv.pen==='DNF'?'DNF':fmtT(solveMs(sv))+(sv.pen===2?'+':'');
