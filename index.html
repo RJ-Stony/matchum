@@ -274,12 +274,13 @@ main[data-dir="none"] .enter,main[data-dir="none"] .tile,main[data-dir="none"] .
 
 /* 화면 전환과 아래 탭 */
 .view[hidden]{display:none!important}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));transition:transform .25s ease,opacity .25s ease}
-.bnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0;cursor:pointer;min-height:48px;justify-content:center}
-.bnav svg{width:22px;height:22px}
-.bnav button[aria-pressed="true"]{color:var(--ink)}
+.bnav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;display:grid;grid-template-columns:repeat(3,1fr);width:min(340px,calc(100% - 32px));background:#16191E;border-radius:999px;padding:5px;transition:transform .32s cubic-bezier(.2,.85,.25,1),opacity .25s ease}
+.bnav button{position:relative;z-index:1;border:0;background:transparent;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:#9AA3AE;min-height:44px;border-radius:999px;cursor:pointer;transition:color .3s}
+.bnav svg{width:18px;height:18px}
+.bnav button[aria-pressed="true"]{color:#16191E}
+.bnav .ind{position:absolute;top:5px;left:5px;width:calc((100% - 10px) / 3);height:calc(100% - 10px);border-radius:999px;background:#EEF1F4;transform:translateX(calc(var(--i,0) * 100%));transition:transform .45s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
 :root{padding-bottom:0}
-body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 /* 타이머 */
 #timerview{max-width:560px;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column;min-height:calc(100dvh - 68px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px))}
 .thead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
@@ -334,7 +335,7 @@ body.running .scr,body.running .tstats,body.running .thist,body.running .thead .
 .scr,.tstats,.thist,.thead .right,.thead h1,.pracbar{transition:opacity .3s ease}
 body.running .thead h1{opacity:0}
 .tcore{display:flex;flex-direction:column;align-items:center;transform:translateY(var(--lift,0px));transition:transform .5s cubic-bezier(.22,.8,.24,1);will-change:transform}
-body.running .bnav{transform:translateY(100%);opacity:0}
+body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .qbtn{width:36px;padding:0;justify-content:center;font-weight:700;font-size:15px}
 #thelp-sheet{z-index:31}#thelp-scrim{z-index:30}
 .tdefs{display:grid;border-top:1px solid var(--line)}
@@ -500,9 +501,8 @@ html{background:var(--bg)}
 .lnext{display:flex;gap:8px;margin:14px 0 0}.lnext button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
 /* 공식 같은 시트가 열려 있는 동안 헤더와 아래 메뉴바를 밀어 넣고, 닫히면 다시 꺼낸다 */
 header{transition:background-color .25s ease,border-color .25s ease,color .25s ease,transform .32s cubic-bezier(.2,.85,.25,1),opacity .25s ease}
-.bnav{transition:background-color .25s ease,border-color .25s ease,transform .32s cubic-bezier(.2,.85,.25,1),opacity .25s ease}
 body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open) header{transform:translateY(-100%);opacity:0;pointer-events:none}
-body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open) .bnav{transform:translateY(100%);opacity:0;pointer-events:none}
+body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open) .bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 보이지 않게, 준비된 뒤 한 번에 보여준다 */
 .thold{width:120px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px;opacity:0;transition:opacity .15s}
 .thold i{display:block;height:100%;width:0;background:var(--sR);border-radius:2px}
@@ -721,10 +721,10 @@ html.touch :focus-visible{outline:none}
 <main id="main"></main>
 </div>
 <section id="learnview" class="view" hidden>
-<header><div class="top"><h1>큐브 배우기</h1></div></header>
+<header><div class="top"><h1>가이드</h1></div></header>
 <main id="learn"></main>
 </section>
-<nav class="bnav" aria-label="화면 전환"><button data-view="timer" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>타이머</span></button><button data-view="finder" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg><span>공식 찾기</span></button><button data-view="learn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c2.6-1.4 5.3-1.4 8 0v12c-2.7-1.4-5.4-1.4-8 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 6.5c-2.6-1.4-5.3-1.4-8 0v12c2.7-1.4 5.4-1.4 8 0z" fill="currentColor" opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>배우기</span></button></nav>
+<nav class="bnav" aria-label="화면 전환"><span class="ind" aria-hidden="true"></span><button data-view="timer" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>타이머</span></button><button data-view="learn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c2.6-1.4 5.3-1.4 8 0v12c-2.7-1.4-5.4-1.4-8 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 6.5c-2.6-1.4-5.3-1.4-8 0v12c2.7-1.4 5.4-1.4 8 0z" fill="currentColor" opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>가이드</span></button><button data-view="finder" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg><span>공식 찾기</span></button></nav>
 <div id="sheetwrap">
   <div class="scrim" id="scrim"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
@@ -1521,6 +1521,7 @@ render(true);
 let view='timer';try{const v=localStorage.getItem('cube-view');if(v==='finder'||v==='timer'||v==='learn')view=v;}catch(e){}
 function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden=v!=='finder';$('learnview').hidden=v!=='learn';if(v!=='learn')learnStop();
   document.querySelectorAll('.bnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  document.querySelector('.bnav').style.setProperty('--i',['timer','learn','finder'].indexOf(v));
   try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='finder')render(true);if(v==='learn')renderLearn();}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});
 
