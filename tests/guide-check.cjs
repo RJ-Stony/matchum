@@ -593,6 +593,37 @@ async function check(name, fn) {
     ko.forEach(el => { const fam = f(el).fam; if (fam !== 'IBM Plex Sans KR') r['ko ' + (el.className || el.tagName)] = fam; });
     T.solves = []; tStats(); showView('timer'); return Object.keys(r).length === 0 || r; }));
 
+  await check('가이드 첫 화면 등장(모션 켬): 제목은 글자마다 rise 30ms 간격 ease-out, 원리 어절마다 큐브가 R\' / F / R F\' 를 돌고 형광펜, 끝나면 큐브가 처음 상태', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    try { return await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}; const seen = []; const ot = Stage.turn;
+      Stage.turn = (t, ms) => { seen.push(t); return ot(t, ms); };
+      try { showView('timer'); await wait(300); lIntroDone = false; learnStep = null; showView('learn'); await wait(30);
+        const lt = [...document.querySelectorAll('#learn .lintro .lt')]; const cs = lt.map(x => getComputedStyle(x));
+        r.chars = lt.length === 10 && cs.every(c => c.animationName === 'rise' && c.animationTimingFunction === 'cubic-bezier(0.2, 0.8, 0.2, 1)') && lt.map(x => x.style.getPropertyValue('--d')).join() === '0,1,2,3,4,5,6,7,8,9';
+        r.hidden0 = [...document.querySelectorAll('.lprin .lw')].every(w => !w.classList.contains('in'));
+        await wait(1500); r.mid = document.querySelector('.lprin .lw').classList.contains('in') && document.querySelectorAll('.lprin .hl.on').length < 3;
+        for (let i = 0; i < 40 && seen.length < 8; i++) await wait(150); await wait(1200);
+        r.moves = seen.slice(0, 4).join(' ') === "R' F R F'"; r.hl = document.querySelectorAll('.lprin .hl.on').length === 3 && document.querySelectorAll('.lprin .lw.in').length === 3;
+        r.home = JSON.stringify(Stage.state()) === JSON.stringify(solved());
+        seen.length = 0; showView('timer'); await wait(200); showView('learn'); await wait(1800); r.once = seen.length === 0 && document.querySelectorAll('.lprin .hl.on').length === 3 && document.querySelector('#learn .lintro').classList.contains('seen');
+      } finally { Stage.turn = ot; } showView('timer'); return Object.values(r).every(Boolean) || r; });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
+  await check('가이드 첫 화면 등장(모션 줄이기): 바로 최종 모습, 큐브는 처음 상태', () => page.evaluate(async () => {
+    lIntroDone = false; learnStep = null; showView('learn'); await new Promise(z => setTimeout(z, 50));
+    const r = { hl: document.querySelectorAll('.lprin .hl.on').length === 3, words: [...document.querySelectorAll('.lprin .lw')].every(w => getComputedStyle(w).opacity === '1'), home: JSON.stringify(Stage.state()) === JSON.stringify(solved()) };
+    showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('주의 문장: 2단계 문구, 글자 16px(일반 17px), 아이콘 20px 간격 8px 첫 줄 높이, 390과 430에서 2단계 주의 문장 한 줄', async () => {
+    const out = {};
+    for (const [w, h] of [[390, 844], [430, 932]]) { await page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true });
+      out[w] = await page.evaluate(() => { showView('learn'); learnStep = 2; learnScene = 1; renderLearn(); const p = document.querySelector('.lwarn'), wi = p.querySelector('.wi'), cs = getComputedStyle(p);
+        const tn = [...p.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()), rg = document.createRange(); rg.selectNodeContents(tn); const rs = [...rg.getClientRects()].filter(q => q.width > .5);
+        const lh = parseFloat(cs.lineHeight), tops = new Set(rs.map(q => Math.round(q.top))); const wr = wi.getBoundingClientRect(), first = rs[0];
+        const r = { txt: tn.textContent.trim() === '그런데 그 면의 흰색 엣지가 밀려나요.', fs: cs.fontSize === '16px', icon: Math.round(wr.width) === 20 && cs.columnGap === '8px', one: tops.size === 1 && rs[0].height <= lh * 1.2,
+          align: Math.abs((wr.top + wr.bottom) / 2 - (first.top + first.bottom) / 2) <= 2.5 };
+        learnStep = 2; learnScene = 0; renderLearn(); r.normal = getComputedStyle(document.querySelector('.lstx')).fontSize === '17px'; learnStep = null; renderLearn(); showView('timer'); return r; }); }
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    return Object.values(out).every(o => Object.values(o).every(Boolean)) || out; });
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
