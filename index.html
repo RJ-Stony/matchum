@@ -280,15 +280,13 @@ body.running .tpad{touch-action:none}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .thist{margin-top:10px;transition:opacity var(--dur-2) var(--ease-out)}
 .thist-btn{width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:40px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
-/* 기록 줄: "최고 11.40 · 기록 보기 (14)". 최고 기록 숫자만 굴러간다. 0~9 띠는 글자가 아닌 그림(::before)이라 선택, 복사, 스크린리더에 잡히지 않는다 */
-.thist-btn{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);color:var(--muted)}
+/* 기록 줄: "최고 기록 11.40 · 기록 확인 (14)". 라벨, 숫자, 가운뎃점, 버튼 글자가 한 기준선에 놓인다. 숫자는 평범한 글자이고, 값이 바뀔 때만 아래에서 6px 올라오며 바뀐다 */
+.thist-btn{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;gap:0 6px;background:var(--surface);color:var(--muted)}
 .thist-btn .tbl{color:var(--muted)}
-.thist-btn .tbest{display:inline-flex;height:1.3em;line-height:1.3em;overflow:hidden;color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.thist-btn .tbest{color:var(--ink);font-variant-numeric:tabular-nums}
+.thist-btn .tbv{display:inline-block;transition:translate var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
+.thist-btn .tbv.up{translate:0 6px;opacity:0;transition:none}
 .thist-btn .tsep{opacity:.6}
-.odo{display:inline-flex;user-select:none;-webkit-user-select:none}
-.odc::before{content:attr(data-c)}
-.od i::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre}
-.od{user-select:none;-webkit-user-select:none}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 .hempty{text-align:center;color:var(--muted);font-size:13px;padding:14px 0}
 body.running .scr-ov,body.running .thist,body.running .thead .right{opacity:0;pointer-events:none}
@@ -377,6 +375,8 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .sw i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform var(--dur-2) var(--ease-spring),background-color var(--dur-2) var(--ease-out)}
 .sw[aria-checked="true"]{background:var(--ink)}
 .sw[aria-checked="true"] i{transform:translateX(20px);background:var(--bg)}
+.sw:disabled{opacity:.4;cursor:default}
+.spnote{margin:0 4px;font-size:12px;color:var(--muted);line-height:1.5}
 #t-split{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .hsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px}
 .hsum div{background:var(--surface);border-radius:18px;padding:12px 14px}.hsum span{display:block;font-size:11px;font-weight:600;color:var(--muted)}.hsum b{display:block;margin-top:2px;font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -396,12 +396,23 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 @keyframes hclose{from{max-height:140px;opacity:1;padding-bottom:12px}to{max-height:0;opacity:0;padding-bottom:0}}
 .hrecs{display:grid}
 .hrw{border-bottom:1px solid var(--line)}.hrw:last-child{border-bottom:0}
-.hrm{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;width:100%;min-height:52px;padding:6px 2px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.hrl{position:relative;display:flex;align-items:center}
+.hrm{flex:1;min-width:0;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;min-height:52px;padding:6px 2px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .hrm .no{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .hrm .tm{display:flex;align-items:center;gap:8px;min-width:0}
 .hrm .tm b{font-family:"IBM Plex Mono",monospace;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
 .hrm .rt{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
-.hrm .mo{font-style:normal;font-size:16px;line-height:1;letter-spacing:1px;color:var(--muted)}
+.hrm .rt,.hrm .bpill{transition:opacity var(--dur-2) var(--ease-out)}
+.hrw.menu .hrm .rt,.hrw.menu .hrm .bpill{opacity:0}
+/* 줄 메뉴 알약: 줄 높이를 바꾸지 않게 줄 위에 겹쳐 오른쪽에서 8px 미끄러져 들어온다 */
+.hpm{position:absolute;right:38px;top:50%;gap:4px;translate:8px -50%;opacity:0;visibility:hidden;transition:translate var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out),visibility 0s linear var(--dur-2)}
+.hrw.menu .hpm{translate:0 -50%;opacity:1;visibility:visible;transition:translate var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out),visibility 0s}
+.ha.hpm button{min-width:0;padding:0 11px}
+.hmo{position:relative;flex:none;width:40px;height:44px;margin-right:-8px;padding:0;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.hmo .mo,.hmo .mx{position:absolute;left:50%;top:50%;translate:-50% -50%;transition:opacity var(--dur-2) var(--ease-out),rotate var(--dur-2) var(--ease-out)}
+.hmo .mo{font-style:normal;font-size:16px;line-height:1;letter-spacing:1px}
+.hmo .mx{width:18px;height:18px;opacity:0;rotate:-45deg}
+.hrw.menu .hmo .mo{opacity:0;rotate:45deg}.hrw.menu .hmo .mx{opacity:1;rotate:0deg}
 .bpill{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap;color:var(--pinkink);background:color-mix(in srgb,var(--hl-c) 22%,var(--surface));border-radius:999px;padding:2px 9px}
 .hx{overflow:hidden;padding:5px 2px 12px 36px;margin-top:-5px} /* 위쪽 5px는 알약의 누르는 영역이 잘리지 않게 한 여유(자리는 그대로) */
 .hx{pointer-events:none}.hx>*{pointer-events:auto} /* 위로 당겨 올린 5px가 윗줄 누르기를 가로막지 않게 */
@@ -411,7 +422,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .ha{display:flex;gap:8px}.ha button{position:relative;border:0;background:var(--surface);border-radius:999px;min-width:56px;height:34px;padding:0 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
 .ha button::before{content:"";position:absolute;inset:-5px -3px} /* 보이는 크기는 그대로, 누르는 영역만 44px */
 .ha button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.ha button.dl{color:var(--sR)}
+.ha button.dl{color:var(--pinkink)}
 .hsp{display:flex;align-items:center;gap:6px;margin-top:4px}
 .hbar{display:flex;gap:2px;width:96px;height:6px;flex:none}.hbar i{display:block;height:100%;border-radius:3px;background:var(--line)}.hbar i.o{background:var(--hl-c)}
 .hsl{font-size:11px;color:var(--muted);white-space:nowrap}
@@ -548,10 +559,6 @@ html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 �
 .newbest{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--pinkink);background:color-mix(in srgb,var(--hl-c) 22%,var(--surface));border-radius:999px;padding:3px 12px;animation:pop var(--dur-3) var(--ease-spring)}
 .tresult>*{animation:rise var(--dur-2) var(--ease-out) backwards}
 .tresult>*:nth-child(2){animation-delay:60ms}.tresult>*:nth-child(3){animation-delay:120ms}
-.od{display:inline-block;height:1.3em;overflow:hidden;vertical-align:top}
-.od i{display:block;height:1.3em;line-height:1.3em;font-style:normal} /* 자리 상자는 한 줄 높이. 0~9 띠(::before)만 위아래로 굴러간다 */
-.od i::before{display:block;transform:translateY(calc(var(--n) * -1.3em));transition:transform var(--dur-4) var(--ease-out)}
-@media (prefers-reduced-motion: reduce){.od i::before{transition:none}}
 body.running .tpad{transition:none}
 #sh-fig{position:relative}
 .pracbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 14px;margin:0 0 10px;animation:rise var(--dur-2) var(--ease-out)}
@@ -808,7 +815,7 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
 <body>
 <section id="timerview" class="view">
   <div class="thead"><h1>큐브 타이머</h1>
-    <div class="right"><button class="hbtn tog" id="t-split" aria-pressed="false" aria-describedby="t-split-d"><span>구간 기록</span></button><span class="sr" id="t-split-d">길게 누르면 남길 구간을 고를 수 있어요</span><button class="hbtn tog" id="t-insp" aria-pressed="false"><span>관찰 15초</span></button><button class="hbtn qbtn" id="t-help" aria-label="타이머 사용법">?</button><button class="hbtn qbtn themebtn" id="theme-t" aria-label="화면 밝기 바꾸기"></button></div></div>
+    <div class="right"><button class="hbtn tog" id="t-split" aria-pressed="false" aria-describedby="t-split-d"><span>구간 기록</span></button><span class="sr" id="t-split-d">길게 누르면 기록할 구간을 선택할 수 있어요</span><button class="hbtn tog" id="t-insp" aria-pressed="false"><span>관찰 15초</span></button><button class="hbtn qbtn" id="t-help" aria-label="타이머 사용법">?</button><button class="hbtn qbtn themebtn" id="theme-t" aria-label="화면 밝기 바꾸기"></button></div></div>
   <div class="pracbar" id="pracbar" hidden><div><b id="prac-name"></b><span id="prac-stat"></span></div><button id="prac-end">연습 종료</button></div>
   <div class="stage-slot tslot"><div class="scr-ov">
     <div class="scr-top"><span class="scr-lb" id="scr-lb">스크램블</span><button class="scr-new" id="t-new" aria-label="새 스크램블"><svg viewBox="0 0 20 20"><path d="M15.5 8A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.5 3.5V8.3H11.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>새로 섞기</span></button></div>
@@ -822,7 +829,7 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
     <p class="thint" id="t-hint"></p></div>
     <div class="tresult" id="t-result"></div>
   </div>
-  <div class="thist"><button class="thist-btn" id="t-histbtn">기록 보기</button></div>
+  <div class="thist"><button class="thist-btn" id="t-histbtn">기록 확인</button></div>
 </section>
 <div id="finder" class="view">
 <header>
@@ -880,10 +887,10 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
       <ol class="demo-steps" id="demo-steps"><li style="--d:0">스크램블대로 큐브를 섞어요</li><li style="--d:1">숫자가 초록색이 될 때까지 화면을 길게 눌러요</li><li style="--d:2">화면에서 손가락을 떼면 시간이 흘러요</li><li style="--d:3">큐브를 맞춰요</li><li style="--d:4">다 맞추면 화면을 터치해 시간을 멈춰요</li></ol></div>
     <div class="hsec"><h4>용어 설명</h4><div class="tvis">
       <div><span class="vx mono small">R U F' D2 …</span><span class="tx"><b>스크램블</b><span>큐브를 섞는 순서예요</span></span></div>
-      <div><span class="vx mono orange">15</span><span class="tx"><b>관찰 15초</b><span>시작하기 전에 큐브를 살펴보는 15초예요. 모드를 설정하면 화면을 터치했다 떼는 순간부터 15초를 세요. 살펴본 뒤 화면을 길게 눌렀다 떼면 시작해요.</span></span></div>
-      <div><span class="vx bars"><i style="width:30%"></i><i style="width:80%" class="o"></i><i style="width:45%"></i><i style="width:52%"></i></span><span class="tx"><b>구간 기록</b><span>단계를 하나씩 끝낼 때마다 화면을 터치해 단계별로 시간을 기록해요.</span></span></div>
-      <div><span class="vx mono">14.34<strong class="o">+</strong></span><span class="tx"><b>+2</b><span>한 면이 덜 돌아갔거나 관찰이 15초를 넘으면 2초를 더해요</span></span></div>
-      <div><span class="vx mono"><strong>DNF</strong></span><span class="tx"><b>DNF</b><span>다 못 맞췄거나 관찰이 17초를 넘으면 기록으로 인정하지 않아요</span></span></div>
+      <div><span class="vx mono orange">15</span><span class="tx"><b>관찰 15초 모드</b><span>대회에서는 보통 시작하기 전에 큐브를 살펴볼 수 있는 15초를 제공해요. 모드를 설정하면 화면을 터치하는 순간부터 15초를 제공해요. 확인 뒤, 화면을 길게 눌렀다 떼면 시작해요.</span></span></div>
+      <div><span class="vx bars"><i style="width:30%"></i><i style="width:80%" class="o"></i><i style="width:45%"></i><i style="width:52%"></i></span><span class="tx"><b>구간 기록 모드</b><span>단계를 하나씩 끝낼 때마다 화면을 터치해 단계별로 시간을 기록해요.</span></span></div>
+      <div><span class="vx mono">14.34<strong class="o">+</strong></span><span class="tx"><b>+2</b><span>한 면만 덜 돌아갔거나 관찰 모드의 15초를 경과하면 2초를 추가해요.</span></span></div>
+      <div><span class="vx mono"><strong>DNF</strong></span><span class="tx"><b>DNF</b><span>다 맞추지 못했거나 관찰 모드에서 17초를 경과하면 기록으로 인정하지 않아요.</span></span></div>
       <div><span class="vx mono">5개</span><span class="tx"><b>5회 평균</b><span>최근 5번 중 가장 빠른 기록과 가장 느린 기록을 제외하고 측정한 평균 시간이에요.</span></span></div>
       <div><span class="vx mono">12개</span><span class="tx"><b>12회 평균</b><span>최근 12번 중 가장 빠른 기록과 가장 느린 기록을 제외하고 측정한 평균 시간이에요.</span></span></div>
     </div></div>
@@ -893,7 +900,7 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
   <div class="scrim" id="hist-scrim"></div>
   <div class="sheet" id="hist-sheet" role="dialog" aria-modal="true" aria-labelledby="hist-title">
     <div class="grab"></div>
-    <div class="sheet-head"><h3 id="hist-title">기록</h3><button class="close" id="hist-close">닫기</button></div>
+    <div class="sheet-head"><h3 id="hist-title">기록 확인</h3><button class="close" id="hist-close">닫기</button></div>
     <div id="hist-body"></div>
   </div>
 </div>
@@ -901,14 +908,15 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
   <div class="scrim" id="sp-scrim"></div>
   <div class="sheet" id="sp-sheet" role="dialog" aria-modal="true" aria-labelledby="sp-title">
     <div class="grab"></div>
-    <div class="sheet-head"><h3 id="sp-title">구간 고르기</h3><button class="close" id="sp-close">닫기</button></div>
-    <p class="sp-intro">구간 기록 모드에서 어떤 구간을 남길지 골라요</p>
+    <div class="sheet-head"><h3 id="sp-title">구간 선택</h3><button class="close" id="sp-close">닫기</button></div>
+    <p class="sp-intro">구간 기록 모드에서 어떤 구간을 측정할지 선택해요.</p>
     <div class="splist" role="radiogroup" aria-labelledby="sp-title">
-      <button class="sprow" role="radio" data-ss="full" aria-checked="true"><span class="spseg" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="spt"><b>4구간</b><span class="mono">Cross / F2L / OLL / PLL</span></span><i class="spck" aria-hidden="true"></i></button>
-      <button class="sprow" role="radio" data-ss="f2l" aria-checked="false"><span class="spseg" aria-hidden="true"><i></i><i></i></span><span class="spt"><b>F2L까지만</b><span class="mono">Cross+F2L / 나머지</span></span><i class="spck" aria-hidden="true"></i></button>
-      <button class="sprow" role="radio" data-ss="ll" aria-checked="false"><span class="spseg" aria-hidden="true"><i></i><i></i><i></i></span><span class="spt"><b>OLL과 PLL을 한 번에</b><span class="mono">Cross / F2L / OLL+PLL</span></span><i class="spck" aria-hidden="true"></i></button>
+      <button class="sprow" role="radio" data-ss="full" aria-checked="true"><span class="spseg" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="spt"><b>모두</b><span class="mono">Cross / F2L / OLL / PLL</span></span><i class="spck" aria-hidden="true"></i></button>
+      <button class="sprow" role="radio" data-ss="f2l" aria-checked="false"><span class="spseg" aria-hidden="true"><i></i><i></i></span><span class="spt"><b>F2L까지</b><span class="mono">Cross+F2L / 나머지</span></span><i class="spck" aria-hidden="true"></i></button>
+      <button class="sprow" role="radio" data-ss="ll" aria-checked="false"><span class="spseg" aria-hidden="true"><i></i><i></i><i></i></span><span class="spt"><b>OLL과 PLL을 한 번에 측정</b><span class="mono">Cross / F2L / OLL+PLL</span></span><i class="spck" aria-hidden="true"></i></button>
     </div>
-    <div class="spsw"><span class="tx"><b id="sp-sound-l">소리로 표시</b><span>책상을 두드리거나 손가락을 튕기면 구간을 남겨요. 켜면 마이크를 써요.</span></span><button class="sw" id="sp-sound" role="switch" aria-checked="false" aria-labelledby="sp-sound-l"><i></i></button></div>
+    <div class="spsw"><span class="tx"><b id="sp-sound-l">소리로 감지</b><span>책상을 두드리거나 손가락을 튕기면 구간을 기록해요.</span></span><button class="sw" id="sp-sound" role="switch" aria-checked="false" aria-labelledby="sp-sound-l" aria-describedby="sp-sound-n"><i></i></button></div>
+    <p class="spnote" id="sp-sound-n">처음 설정할 때 브라우저에서 마이크 사용을 확인해요.</p>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1896,8 +1904,8 @@ $('lhd').addEventListener('click',e=>{if(e.target.closest('#lback')){learnStep=n
 /* ---------- 타이머 ---------- */
 const T={state:'idle',t0:0,inspT0:0,holdTimer:null,raf:0,splits:[],solves:[],split:false,insp:false,scr:'',inspPen:0};
 try{const d=JSON.parse(localStorage.getItem('cube-timer-v1')||'{}');T.solves=d.solves||[];T.split=!!d.split;T.insp=!!d.insp;}catch(e){}
-/* 구간 고르기: 구간 기록 모드에서 남길 구간. 기본은 4구간, 고른 값은 localStorage에 둔다 */
-const SPLITS={full:{names:['Cross','F2L','OLL','PLL'],lb:'4구간'},f2l:{names:['Cross+F2L','나머지'],lb:'F2L까지만'},ll:{names:['Cross','F2L','OLL+PLL'],lb:'OLL과 PLL을 한 번에'}};
+/* 구간 선택: 구간 기록 모드에서 기록할 구간. 기본은 모두(4구간), 고른 값은 localStorage에 둔다 */
+const SPLITS={full:{names:['Cross','F2L','OLL','PLL'],lb:'모두'},f2l:{names:['Cross+F2L','나머지'],lb:'F2L까지'},ll:{names:['Cross','F2L','OLL+PLL'],lb:'OLL과 PLL을 한 번에 측정'}};
 T.splitSet='full';try{const v=localStorage.getItem('cube-split-set');if(SPLITS[v])T.splitSet=v;}catch(e){}
 const runNames=()=>SPLITS[T.state==='run'&&T._ss?T._ss:T.splitSet].names;
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?b:a;return /[lLmMnN]$/.test(w)?b:a;}; // 받침이 있으면 b(을, 이), 없으면 a(를, 가). Cross는 "크로스", F2L은 "에프투엘"
@@ -1920,14 +1928,11 @@ const solveMs=sv=>sv.pen==='DNF'?Infinity:sv.t+(sv.pen===2?2000:0);
 const showSolve=sv=>sv.pen==='DNF'?'DNF':fmtT(solveMs(sv))+(sv.pen===2?'+':'');
 function aoN(n){if(T.solves.length<n)return null;const xs=T.solves.slice(-n).map(solveMs).sort((a,b)=>a-b);const cut=Math.ceil(n*0.05)||1;const mid=xs.slice(cut,n-cut);
   if(mid.some(x=>x===Infinity))return Infinity;return mid.reduce((a,b)=>a+b,0)/mid.length;}
-/* 기록 숫자 굴러가기: 자리마다 0~9 띠를 두고 --n만 바꾼다. 처음엔 이전 값 위치로 그렸다가 다음 프레임에 새 값으로 */
-function odoHTML(s,p){return [...s].map((ch,k)=>/\d/.test(ch)?`<span class="od"><i style="--n:${p&&p.length===s.length&&/\d/.test(p[k])?p[k]:ch}" data-n="${ch}"></i></span>`:`<span class="odc" data-c="${ch}"></span>`).join('');}
 function tStats(){const valid=T.solves.map(solveMs).filter(x=>x!==Infinity);const best=valid.length?Math.min(...valid):null;
   const b=$('t-histbtn'),n=T.solves.length,v=best==null?null:fmtT(best),pv=(b.querySelector('.tbest')||{dataset:{}}).dataset.v;
-  b.innerHTML=(v?`<span class="tbl">최고</span><b class="tbest" data-v="${v}"><span class="sr">${v}</span><span class="odo" aria-hidden="true">${odoHTML(v,pv)}</span></b><span class="tsep">·</span>`:'')+`<span>기록 보기${n?` (${n})`:''}</span>`;
-  const set=()=>b.querySelectorAll('.od i').forEach(i=>i.style.setProperty('--n',i.dataset.n));
-  matchMedia('(prefers-reduced-motion: reduce)').matches?set():requestAnimationFrame(()=>requestAnimationFrame(set));}
-let histN=30,histClear=false,histOpen=-1,histAnim=false;
+  b.innerHTML=(v?`<span class="tbl">최고 기록</span><b class="tbest" data-v="${v}"><span class="tbv${pv&&pv!==v?' up':''}">${v}</span></b><span class="tsep" aria-hidden="true">·</span>`:'')+`<span>기록 확인${n?` (${n})`:''}</span>`;
+  const u=b.querySelector('.tbv.up');if(u)requestAnimationFrame(()=>requestAnimationFrame(()=>u.classList.remove('up')));} // 값이 바뀔 때만: 아래 6px에서 시작해 다음 프레임에 제자리로
+let histN=30,histClear=false,histOpen=-1,histAnim=false,histMenu=-1,histMenuY=0; // histMenu: 벌점 알약을 펼친 줄(한 번에 한 줄)
 const relT=at=>{if(!at)return '';const d=Date.now()-at;if(d<6e4)return '방금';if(d<36e5)return Math.floor(d/6e4)+'분 전';if(d<864e5)return Math.floor(d/36e5)+'시간 전';const D=new Date(at);return (D.getMonth()+1)+'월 '+D.getDate()+'일';};
 /* 흐름 그래프: 최근 최대 30회. 빠를수록 위. DNF는 선을 끊고, 5회 평균은 가로 점선, 최고 기록은 분홍 점 */
 function histChart(best,box){const sl=T.solves.slice(-30);if(sl.length<2)return '';
@@ -1944,7 +1949,7 @@ function histChart(best,box){const sl=T.solves.slice(-30);if(sl.length<2)return 
   const bi=best==null?-1:ms.indexOf(best);if(bi>=0)g+=`<circle class="hcb" cx="${f(X(bi))}" cy="${f(Y(best))}" r="4.5"/>`;
   return `<div class="hchart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="최근 ${sl.length}회 기록 흐름">${g}</svg><div class="hleg"><span><i class="l1"></i>기록</span>${a5ok?'<span><i class="l2"></i>5회 평균</span>':''}${bi>=0?'<span><i class="l3"></i>최고 기록</span>':''}</div></div>`;}
 let histPlay=-1,hxBusy=false,hxTok=0; // histPlay: 방금 눌러서 연 줄만 펼침 모션을 한 번 준다. 다시 그릴 때마다 되풀이하지 않는다
-function focusKey(a){if(!a)return null;if(a.id)return '#'+a.id;const d=a.dataset;if(d.row!==undefined)return `[data-row="${d.row}"]`;if(d.pen!==undefined)return `[data-pen="${d.pen}"][data-i="${d.i}"]`;return null;} // 다시 그리면 눌러 둔 버튼이 사라지므로, 같은 단추를 찾아 포커스를 돌려준다
+function focusKey(a){if(!a)return null;if(a.id)return '#'+a.id;const d=a.dataset;if(d.row!==undefined)return `[data-row="${d.row}"]`;if(d.menu!==undefined)return `[data-menu="${d.menu}"]`;if(d.pen!==undefined)return `[data-pen="${d.pen}"][data-i="${d.i}"]`;return null;} // 다시 그리면 눌러 둔 버튼이 사라지므로, 같은 단추를 찾아 포커스를 돌려준다
 function tHist(){const box=$('hist-body');if(!box||!$('histwrap').classList.contains('open'))return;
   const sh=$('hist-sheet'),sy=sh.scrollTop,a=document.activeElement,fk=a&&box.contains(a)?focusKey(a):null;try{tHist2(box);}finally{sh.scrollTop=sy;}
   if(fk){const t=box.querySelector(fk);if(t)t.focus({preventScroll:true});}}
@@ -1956,27 +1961,34 @@ function tHist2(box){
   const noAnim=!histAnim;h+=histChart(best,box);histAnim=false;
   const bestI=best==null?-1:T.solves.findIndex(sv=>solveMs(sv)===best);
   const stag=!noAnim;const rows=T.solves.map((sv,i)=>({sv,i})).reverse().slice(0,histN);const play=histPlay;histPlay=-1;
-  h+='<div class="hrecs">'+rows.map(({sv,i},k)=>{const isBest=i===bestI,open=i===histOpen;
-    const sg=open?segsOf(sv):null;const seg=sg?sg.map(x=>x.v):null;const slow=seg?seg.indexOf(Math.max(...seg)):-1;
+  h+='<div class="hrecs">'+rows.map(({sv,i},k)=>{const isBest=i===bestI,sg=segsOf(sv),open=sg&&i===histOpen,menu=i===histMenu;
+    const seg=open?sg.map(x=>x.v):null;const slow=seg?seg.indexOf(Math.max(...seg)):-1;
     const sp=seg?`<span class="hsp"><span class="hbar">${seg.map((v,k)=>`<i style="flex:${v}" class="${k===slow?'o':''}"></i>`).join('')}</span><span class="hsl">${sg[slow].n}${jo(sg[slow].n,'가','이')} 가장 느려요</span></span>`:'';
     const bt=(p,l)=>`<button data-hp="${p}" data-pen="${p}" data-i="${i}" aria-pressed="${p===2?sv.pen===2:sv.pen==='DNF'}">${l}</button>`;
-    return `<div class="hrw${open?' open':''}${stag?' hst':''}"${stag?` style="--d:${Math.min(k,12)}"`:''}><button class="hrm" data-row="${i}" aria-expanded="${open}"><span class="no">${i+1}</span><span class="tm"><b>${showSolve(sv)}</b>${isBest?'<em class="bpill">최고 기록</em>':''}</span><span class="rt">${relT(sv.at)}<i class="mo" aria-hidden="true">⋯</i></span></button>`+
-      (open?`<div class="hx${i===play?' hin':''}">${sp}<div class="ha">${bt(2,'+2')}${bt('DNF','DNF')}<button class="dl" data-hp="del" data-pen="del" data-i="${i}">지우기</button></div></div>`:'')+'</div>';}).join('')+'</div>';
+    return `<div class="hrw${open?' open':''}${menu?' menu':''}${stag?' hst':''}" data-i="${i}"${stag?` style="--d:${Math.min(k,12)}"`:''}><div class="hrl"><button class="hrm" data-row="${i}"${sg?` aria-expanded="${!!open}"`:''}><span class="no">${i+1}</span><span class="tm"><b>${showSolve(sv)}</b>${isBest?'<em class="bpill">최고 기록</em>':''}</span><span class="rt">${relT(sv.at)}</span></button>`+
+      `<div class="ha hpm"${menu?'':' inert'}>${bt(2,'+2')}${bt('DNF','DNF')}<button class="dl" data-hp="del" data-pen="del" data-i="${i}">삭제</button></div>`+
+      `<button class="hmo" data-menu="${i}" aria-expanded="${menu}" aria-label="${menu?'메뉴 닫기':'벌점과 삭제'}"><i class="mo" aria-hidden="true">⋯</i><svg class="mx" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`+
+      (open?`<div class="hx${i===play?' hin':''}">${sp}</div>`:'')+'</div>';}).join('')+'</div>';
   if(n>histN)h+=`<button class="hmore" id="hist-more">이전 기록 ${Math.min(30,n-histN)}개 더 보기</button>`;
-  h+=`<button class="hclear" id="hist-clear">${histClear?'한 번 더 누르면 모든 기록을 지워요':'모든 기록 지우기'}</button>`;
+  h+=`<button class="hclear" id="hist-clear">${histClear?'한 번 더 누르면 모든 기록을 삭제해요':'모든 기록 삭제'}</button>`;
   box.innerHTML=h;if(noAnim)box.querySelectorAll('.hchart svg *').forEach(e=>{e.style.animation='none';});}
-let hsY=0;function openHist(){keepOpener('hist');histN=30;histClear=false;histOpen=-1;histAnim=true;$('hist-sheet').scrollTop=0;hsY=window.scrollY;document.body.style.top=(-hsY)+'px';document.body.classList.add('lock');$('histwrap').classList.add('open');tHist();$('hist-close').focus({preventScroll:true,focusVisible:false});}
+let hsY=0;function openHist(){keepOpener('hist');histN=30;histClear=false;histOpen=-1;histMenu=-1;histAnim=true;$('hist-sheet').scrollTop=0;hsY=window.scrollY;document.body.style.top=(-hsY)+'px';document.body.classList.add('lock');$('histwrap').classList.add('open');tHist();$('hist-close').focus({preventScroll:true,focusVisible:false});}
 function closeHist(){if(!$('histwrap').classList.contains('open'))return;$('histwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,hsY);giveBack('hist',$('t-histbtn'));}
 $('t-histbtn').onclick=openHist;$('hist-close').onclick=closeHist;$('hist-scrim').onclick=closeHist;
-$('hist-body').addEventListener('click',e=>{const rw=e.target.closest('[data-row]');if(rw){if(hxBusy)return;const i=+rw.dataset.row;
+/* 줄 메뉴: …를 누르면 같은 줄 안에서 날짜가 옅어지고 +2, DNF, 삭제 알약이 들어온다. 줄 높이는 그대로, 다시 그리지 않고 클래스만 바꾼다 */
+function histMenuSet(i){histMenu=i;histMenuY=$('hist-sheet').scrollTop;$('hist-body').querySelectorAll('.hrw').forEach(w=>{const on=+w.dataset.i===i,m=w.querySelector('.hmo');w.classList.toggle('menu',on);w.querySelector('.hpm').inert=!on;m.setAttribute('aria-expanded',on);m.setAttribute('aria-label',on?'메뉴 닫기':'벌점과 삭제');});}
+$('hist-sheet').addEventListener('scroll',()=>{if(histMenu>=0&&Math.abs($('hist-sheet').scrollTop-histMenuY)>4)histMenuSet(-1);},{passive:true}); // 시트를 스크롤하면 닫는다
+$('hist-body').addEventListener('click',e=>{const mb=e.target.closest('[data-menu]');if(mb){const i=+mb.dataset.menu;histMenuSet(histMenu===i?-1:i);return;}
+  const rw=e.target.closest('[data-row]');if(rw&&!segsOf(T.solves[+rw.dataset.row]||{})){const i=+rw.dataset.row;histMenuSet(histMenu===i?-1:i);return;} // 구간 기록이 없는 줄은 줄을 눌러도 메뉴
+  if(rw){if(hxBusy)return;const i=+rw.dataset.row;
     const flip=()=>{histOpen=histOpen===i?-1:i;histPlay=histOpen===i?i:-1;tHist();};
-    const hx=histOpen===i&&!matchMedia('(prefers-reduced-motion: reduce)').matches?rw.parentNode.querySelector('.hx'):null;
+    const hx=histOpen===i&&!matchMedia('(prefers-reduced-motion: reduce)').matches?rw.closest('.hrw').querySelector('.hx'):null;
     if(hx){hxBusy=true;const tk=++hxTok;hx.classList.add('hout');const end=()=>{if(!hxBusy||tk!==hxTok)return;hxBusy=false;flip();};hx.addEventListener('animationend',end,{once:true});setTimeout(end,320);return;} // 닫을 때는 접히는 모션이 끝난 뒤에 다시 그린다
     flip();return;}const b=e.target.closest('button');if(!b)return;
   if(b.id==='hist-more'){histN+=30;tHist();return;}
-  if(b.id==='hist-clear'){if(!histClear){histClear=true;tHist();setTimeout(()=>{histClear=false;tHist();},3000);return;}T.solves=[];histClear=false;T.state='idle';$('t-time').textContent='0.00';tSave();tStats();tHist();tResult();tHint();toast('모든 기록을 지웠어요.');return;}
+  if(b.id==='hist-clear'){if(!histClear){histClear=true;tHist();setTimeout(()=>{histClear=false;tHist();},3000);return;}T.solves=[];histClear=false;T.state='idle';$('t-time').textContent='0.00';tSave();tStats();tHist();tResult();tHint();toast('모든 기록을 삭제했어요.');return;}
   const i=+b.dataset.i,sv=T.solves[i];if(!sv)return;const p=b.dataset.hp;
-  if(p==='del'){T.solves.splice(i,1);histOpen=-1;toast('기록을 지웠어요.');}else{const v=p==='DNF'?'DNF':2;sv.pen=sv.pen===v?0:v;}
+  if(p==='del'){T.solves.splice(i,1);histOpen=-1;histMenu=-1;toast('기록을 삭제했어요.');}else{const v=p==='DNF'?'DNF':2;sv.pen=sv.pen===v?0:v;}
   tSave();tStats();tHist();if(p==='del'){const nx=$('hist-body').querySelector(`[data-row="${Math.min(i,T.solves.length-1)}"]`);(nx||$('hist-close')).focus({preventScroll:true});}if(i===T.solves.length-1||p==='del')tResult();});
 const STAGE=['Cross','F2L','OLL','PLL'];
 function segsOf(sv){if(!sv.sp)return null;const pts=[0,...sv.sp,sv.t];const names=sv.ss&&SPLITS[sv.ss]?SPLITS[sv.ss].names:sv.sp.length===3?STAGE:STAGE.slice(1);return names.map((n,i)=>({n,v:pts[i+1]-pts[i]}));}
@@ -2014,7 +2026,7 @@ function tResult(){const box=$('t-result');
     h+=`<div class="segs"><div class="segbar">${sg.map((x,i)=>`<i class="${i===slow?'o':''}" style="flex:${Math.max(x.v,tot*0.04)};animation-delay:${i*70}ms"></i>`).join('')}</div>
       <div class="seglb">${sg.map((x,i)=>`<span class="${i===slow?'o':''}" style="flex:${Math.max(x.v,tot*0.04)}"><b>${x.n}</b><em class="mono">${fmtT(x.v)}</em></span>`).join('')}</div></div>
       `+(STAGE.includes(sg[slow].n)?`<button class="praccta" data-prac="${sg[slow].n}"><span><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</span><span class="go">연습하기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`:`<p class="slownote"><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</p>`);}
-  h+=`<div class="ha"><button data-pen="2" aria-pressed="${sv.pen===2}">+2</button><button data-pen="DNF" aria-pressed="${sv.pen==='DNF'}">DNF</button><button class="dl" data-pen="del">지우기</button></div>`;
+  h+=`<div class="ha"><button data-pen="2" aria-pressed="${sv.pen===2}">+2</button><button data-pen="DNF" aria-pressed="${sv.pen==='DNF'}">DNF</button><button class="dl" data-pen="del">삭제</button></div>`;
   box.innerHTML=h;}
 $('t-result').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.stopPropagation();});
 $('t-result').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const sv=T.solves[T.solves.length-1];
@@ -2118,24 +2130,26 @@ const syncTog=()=>{$('t-split').setAttribute('aria-pressed',T.split);$('t-insp')
   for(const t of ['pointerup','pointerleave','pointercancel'])b.addEventListener(t,()=>clearTimeout(lp));
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.onclick=()=>{if(lpFired){lpFired=false;return;}T.split=!T.split;tSave();syncTog();
-    toast(T.split?'구간 기록 모드를 설정했어요':'구간 기록 모드를 해제했어요',{icon:'flag',on:T.split,l2:T.split?'단계를 끝낼 때마다 화면을 터치해요':'',act:T.split?{lb:'구간 고르기',fn:openSplitPick}:null});};}
+    toast(T.split?'구간 기록 모드를 설정했어요':'구간 기록 모드를 해제했어요',{icon:'flag',on:T.split,l2:T.split?'단계를 끝낼 때마다 화면을 터치해요':'',act:T.split?{lb:'구간 선택',fn:openSplitPick}:null});};}
 $('t-insp').onclick=()=>{T.insp=!T.insp;tSave();syncTog();
-  toast(T.insp?'관찰 15초 모드를 설정했어요':'관찰 15초 모드를 해제했어요',{icon:'eye',on:T.insp,l2:T.insp?'화면을 터치했다 떼면 15초를 세요':''});};
-/* 구간 고르기 시트 */
-function syncSplitPick(){document.querySelectorAll('#spwrap [data-ss]').forEach(b=>b.setAttribute('aria-checked',b.dataset.ss===T.splitSet));$('sp-sound').setAttribute('aria-checked',Snd.on);}
+  toast(T.insp?'관찰 15초 모드를 설정했어요':'관찰 15초 모드를 해제했어요',{icon:'eye',on:T.insp,l2:T.insp?'화면을 터치하면 15초를 세요':''});};
+/* 구간 선택 시트 */
+const micOK=()=>!!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); // 보안 연결이 아니거나 mediaDevices가 없으면 마이크를 쓸 수 없다
+function syncSplitPick(){document.querySelectorAll('#spwrap [data-ss]').forEach(b=>b.setAttribute('aria-checked',b.dataset.ss===T.splitSet));const ok=micOK(),sw=$('sp-sound');sw.disabled=!ok;sw.setAttribute('aria-checked',ok&&Snd.on);
+  $('sp-sound-n').textContent=ok?'처음 설정할 때 브라우저에서 마이크 사용을 확인해요.':'이 브라우저에서는 마이크를 쓸 수 없어요.';}
 let spY=0;function openSplitPick(){if(tBusy())return;keepOpener('sp');$('toast').classList.remove('on');syncSplitPick();spY=window.scrollY;document.body.style.top=(-spY)+'px';document.body.classList.add('lock');$('spwrap').classList.add('open');$('sp-close').focus({preventScroll:true,focusVisible:false});}
 function closeSplitPick(){if(!$('spwrap').classList.contains('open'))return;$('spwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,spY);giveBack('sp',$('t-split'));}
 $('sp-close').onclick=closeSplitPick;$('sp-scrim').onclick=closeSplitPick;
 $('spwrap').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b)return;T.splitSet=b.dataset.ss;try{localStorage.setItem('cube-split-set',T.splitSet);}catch(err){}syncSplitPick();tHint();});
 $('sp-sound').onclick=()=>Snd.toggle();
-/* 소리로 표시: 구간 기록 모드에서 짧고 큰 소리(책상 두드림, 손가락 튕기기)를 구간으로 남긴다.
+/* 소리로 감지: 구간 기록 모드에서 짧고 큰 소리(책상 두드림, 손가락 튕기기)를 구간으로 남긴다.
    마이크는 스위치를 켤 때 허용을 묻고 바로 닫는다. 실제로 듣는 건 푸는 동안(run)뿐이고, 멈추면 트랙을 정지한다.
    한 번 크게 난 소리는 작아질 때까지 다시 세지 않고(무장 해제), 0.6초 안의 소리는 하나로 친다 */
 const Snd={on:false,stream:null,ac:null,raf:0,armed:true,floor:.02,last:-1e9,lastAt:-1e9,tok:0,
   save(){try{localStorage.setItem('cube-split-sound',Snd.on?'1':'0');}catch(e){}},
   async toggle(){if(Snd.on){Snd.on=false;Snd.stop();Snd.save();syncSplitPick();return;}
     try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no mic');const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());Snd.on=true;}
-    catch(e){Snd.on=false;toast('마이크를 쓸 수 없어서 소리로 표시를 껐어요',{icon:'mic',on:false,l2:'브라우저 설정에서 마이크를 허용하면 다시 켤 수 있어요'});}
+    catch(e){Snd.on=false;toast('마이크를 쓸 수 없어서 소리로 감지를 껐어요',{icon:'mic',on:false,l2:'브라우저 설정에서 마이크를 허용하면 다시 켤 수 있어요'});}
     Snd.save();syncSplitPick();},
   async start(){if(!Snd.on||Snd.stream)return;const my=++Snd.tok;Snd.armed=true;Snd.last=-1e9;
     try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
@@ -2143,7 +2157,7 @@ const Snd={on:false,stream:null,ac:null,raf:0,armed:true,floor:.02,last:-1e9,las
       const AC=window.AudioContext||window.webkitAudioContext;const ac=Snd.ac=new AC();if(ac.state==='suspended'&&ac.resume)ac.resume().catch(()=>{}); // 사용자 동작 밖에서 만들어져 멈춘 채로 시작하면 다시 켠다
       const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);
       const loop=()=>{if(Snd.stream!==st)return;an.getFloatTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>pk)pk=a;}Snd.feed(pk,performance.now());Snd.raf=requestAnimationFrame(loop);};loop();}
-    catch(e){if(my!==Snd.tok)return;Snd.on=false;Snd.save();toast('마이크를 쓸 수 없어서 소리로 표시를 껐어요',{icon:'mic',on:false});}},
+    catch(e){if(my!==Snd.tok)return;Snd.on=false;Snd.save();toast('마이크를 쓸 수 없어서 소리로 감지를 껐어요',{icon:'mic',on:false});}},
   stop(){Snd.tok++;cancelAnimationFrame(Snd.raf);if(Snd.stream)Snd.stream.getTracks().forEach(t=>t.stop());Snd.stream=null;if(Snd.ac){try{Snd.ac.close();}catch(e){}Snd.ac=null;}},
   feed(v,t){const th=Math.max(.3,Snd.floor*5); // 문턱값: 0.3 또는 주변 소리의 5배 중 큰 쪽
     if(v<th*.5){Snd.armed=true;Snd.floor+=(Math.min(v,.2)-Snd.floor)*.02;}
@@ -2185,8 +2199,8 @@ let toastTimer=0;function toast(msg,o={}){const t=$('toast');let l1=msg,l2=o.l2|
   t.classList.toggle('ic',!!ic);t.classList.toggle('act',!!o.act);if(o.act)t.querySelector('.tact').onclick=e=>{e.stopPropagation();t.classList.remove('on');o.act.fn();};
   t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),o.act?4200:2800);}
 const TIPS={
-  p2:['2초를 더했어요. 한 면이 덜 돌아간 채 멈췄을 때 붙여요.','+2를 지웠어요.'],
-  dnf:['DNF로 표시했어요. 다 맞추지 못했을 때 붙여요.','DNF를 지웠어요.']};
+  p2:['2초를 더했어요. 한 면이 덜 돌아간 채 멈췄을 때 붙여요.','+2를 취소했어요.'],
+  dnf:['DNF로 표시했어요. 다 맞추지 못했을 때 붙여요.','DNF를 취소했어요.']};
 $('t-result').addEventListener('click',e=>{const b=e.target.closest('[data-pen]');if(!b||b.dataset.pen==='del')return;const sv=T.solves[T.solves.length-1];if(!sv)return;
   if(b.dataset.pen==='2')toast(TIPS.p2[sv.pen===2?0:1]);else toast(TIPS.dnf[sv.pen==='DNF'?0:1]);});
 /* 타이머 사용법 시트 */
