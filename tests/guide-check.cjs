@@ -185,6 +185,11 @@ async function check(name, fn) {
     await page.evaluate(() => { document.body.style.minHeight = ''; window.scrollTo(0, 0); });
     return (a.ok && a.open && !b.open && a.ans === b.ans && b.y === 400) || { a, b }; });
 
+  await check('23가지 경우: 끝까지 하면 완성', () => page.evaluate(() => {
+    const done = st => st.every(q => { const f = Object.keys(FACES).find(F => FACES[F].join() === q.n.join()); return q.c === center(st, f); });
+    const bad = []; let n = 0; LEARN.forEach((S, si) => S.cases.forEach((c, ci) => { n++; if (!done(apply(learnStart(c), learnToks(c).toks.join(' ')))) bad.push([si + 1, ci]); }));
+    return (n >= 23 && bad.length === 0) || { n, bad }; })); // 계획은 23가지로 적었지만 지금 경우 수는 25
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
