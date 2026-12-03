@@ -446,18 +446,19 @@ html{background:var(--bg)}
 
 /* ---------- 배우기 ---------- */
 #learn{padding:14px 16px 24px;max-width:560px;margin:0 auto}
-.lintro{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px}
-.lintro b{display:block;font-size:15px;margin:0 0 6px}
-.lintro .lprin{display:inline-flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
-.lintro .lprin span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:10px;background:var(--soft)}
-.lintro p{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
-.lsteps{display:grid;gap:10px}
-.lstep{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 12px;cursor:pointer;color:var(--ink)}
-.lstep svg{width:76px;height:76px;display:block}
-.lstep .no{font-size:12px;font-weight:700;color:var(--muted)}
-.lstep b{display:block;font-size:16px;margin:1px 0 2px}
-.lstep span.g{font-size:13px;color:var(--muted);line-height:1.45}
-.lstep .chev{color:var(--muted);font-size:18px}
+.lintro{text-align:center}.lintro b{font-size:18px}
+.lprin{margin:6px 0 0;font-size:17px;font-weight:700}
+.lprin span{display:inline-block;animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+.lprin span:nth-child(2){animation-delay:.35s}.lprin span:nth-child(3){animation-delay:.7s}
+.lpath{list-style:none;margin:0 0 14px;padding:4px 0 4px 26px;position:relative}
+.lpath::before,.lpath::after{content:"";position:absolute;left:9px;top:22px;width:2px;background:var(--line);bottom:22px}
+.lpath::after{background:var(--ink);bottom:auto;height:calc(var(--fill) * (100% - 44px) / 6);transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.lstep{position:relative;display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1.4;padding:10px 0;min-height:44px;cursor:pointer;animation:rise .32s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0) * 30ms)}
+.lstep b{color:var(--ink);font-weight:700}
+.lstep::before{content:"";position:absolute;left:-22px;top:50%;width:10px;height:10px;margin-top:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.lstep.dn::before{background:var(--ink);border-color:var(--ink)}.lstep.now::before{border-color:var(--ink)}.lstep.now{color:var(--ink)}
+.lcont{width:100%;height:50px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;cursor:pointer}
+.lhint{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .lback{border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;padding:4px 0;cursor:pointer;min-height:36px}
 .lhead{margin:4px 0 10px}.lhead .no{font-size:13px;font-weight:700;color:var(--muted)}.lhead h2{margin:2px 0 0;font-size:22px}
 .lfirst{font-size:14px;line-height:1.6;margin:0 0 14px;color:var(--ink)}
@@ -1673,7 +1674,8 @@ const KO_MOVE={R:['오른쪽 면을 위로 올려요','오른쪽 면을 아래�
   y:['큐브를 통째로 왼쪽으로 돌려서 잡아요. 오른쪽 면이 앞으로 와요','큐브를 통째로 오른쪽으로 돌려서 잡아요. 왼쪽 면이 앞으로 와요'],
   x:['큐브를 다시 세워서 잡아요','큐브를 나 쪽으로 눕혀서 잡아요. 윗면이 나를 봐요']};
 function moveKo(t){const b=t[0];if(t.endsWith('2'))return b==='y'?'큐브를 통째로 반 바퀴 돌려서 잡아요. 뒷면이 앞으로 와요':b==='x'?'큐브를 앞뒤로 반 바퀴 돌려서 잡아요':KO_FACE[b]+'을 두 번 돌려요';return KO_MOVE[b][t.endsWith("'")?1:0];}
-let learnStep=null,learnCase=0;try{const v=localStorage.getItem('cube-learn');if(v!==null&&v!=='')learnStep=+v;}catch(e){}
+let learnStep=null,learnCase=0,learnLast=0,learnMax=0;
+try{learnLast=+localStorage.getItem('cube-learn')||0;learnMax=+localStorage.getItem('cube-learn-max')||0;}catch(e){}
 const LP={toks:[],grp:[],i:0,st:null,start:null,timer:0,playing:false,anim:0};
 function learnToks(c){const toks=[],grp=[];c.g.forEach(([t,m],gi)=>m.split(' ').filter(Boolean).forEach(x=>{toks.push(x);grp.push(gi);}));return {toks,grp};}
 function learnStart(c){const {toks}=learnToks(c);return apply(solved(),invert(toks.join(' ')));} // 돌려 잡기가 섞인 경우가 있어 방향을 바꾸지 않는다
@@ -1765,10 +1767,12 @@ async function scPlay(){const s=SC[learnStep]?.[learnScene];if(!s)return;const m
     if(s.focus==='center')Stage.focus(p=>p.filter(v=>v).length===1);}}
 function learnStop(){scTok++;clearTimeout(LP.timer);LP.playing=false;Stage.stop();Stage.focus(null,0);if(miniStop){miniStop();miniStop=null;}}
 function renderLearn(){learnStop();const m=$('learn');let h='';
-  if(learnStep===null){
-    h+=`<div class="lintro enter"><b>공식을 외우지 않고 원리로 맞춰요</b><div class="lprin"><span>치워 두고</span><span>넣고</span><span>되돌리기</span></div><p>움직인 건 꼭 되돌려요. 되돌리기 전에 하나만 바꿔 두면, 바꾼 곳만 달라져요. 일곱 단계 모두 이 원리 하나로 이어져요.</p></div><div class="lsteps">`;
-    LEARN.forEach((S,i)=>{h+=`<button class="lstep enter" data-lstep="${i+1}">${learnFig(solved(),null,0,i+1,S.goalSide)}<span><span class="no">${i+1}단계</span><b>${S.name}</b></span><span class="chev" aria-hidden="true">›</span></button>`;});
-    m.innerHTML=h+'</div>';return;}
+  if(learnStep===null){const fill=Math.max(0,learnMax-1);Stage.show(solved());Stage.view(...Stage.VIEWS.RU,0);Stage.idle(true);
+    h+=`<div class="lintro"><b>공식 없이, 원리 하나로</b><p class="lprin"><span>치워 두고,</span> <span>넣고,</span> <span>되돌리기</span></p><p class="lhint">위에 있는 큐브는 손가락으로 밀어서 돌려 볼 수 있어요</p></div>`;
+    h+=`<ol class="lpath" style="--fill:${fill}">${LEARN.map((S,i)=>`<li><button class="lstep${i<fill?' dn':''}${i+1===learnLast?' now':''}" style="--d:${i}" data-lstep="${i+1}"><b>${i+1}단계</b> - ${S.name}</button></li>`).join('')}</ol>`;
+    h+=`<button class="lcont" id="lcont" data-lstep="${learnLast||1}">${learnLast?learnLast+'단계부터 이어서 하기':'1단계부터 시작하기'}</button>`;
+    m.innerHTML=h;return;}
+  Stage.idle(false);
   const S=LEARN[learnStep-1],n=learnSceneCount(learnStep);
   h+=`<button class="lback" id="lback">‹ 단계 목록</button><div class="lhead"><h2>${learnStep}단계 - ${S.name}</h2></div>`;
   if(learnScene<n){const key=learnStep===KEY_AFTER&&learnScene===SC[learnStep].length,s=SC[learnStep][learnScene],pv=SC_PREV[learnStep];
@@ -1798,8 +1802,8 @@ async function learnStepOnce(){if(LP.i>=LP.toks.length){LP.playing=false;learnDr
 async function learnPlay(){if(LP.playing){learnStop();learnDraw();return;}if(LP.i>=LP.toks.length)learnSeek(0);LP.playing=true;learnDraw();
   while(LP.playing&&LP.i<LP.toks.length){if(!await learnStepOnce())break;await new Promise(r=>LP.timer=setTimeout(r,380));}LP.playing=false;learnDraw();}
 $('learn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.lstep!==undefined){learnStep=+b.dataset.lstep||null;learnCase=0;learnScene=0;try{localStorage.setItem('cube-learn',learnStep===null?'':learnStep);}catch(err){}renderLearn();window.scrollTo(0,0);return;}
-  if(b.id==='lback'){learnStep=null;try{localStorage.setItem('cube-learn','');}catch(err){}renderLearn();window.scrollTo(0,0);return;}
+  if(b.dataset.lstep!==undefined){learnStep=+b.dataset.lstep||null;learnCase=0;learnScene=0;if(learnStep){learnLast=learnStep;learnMax=Math.max(learnMax,learnStep);try{localStorage.setItem('cube-learn',learnStep);localStorage.setItem('cube-learn-max',learnMax);}catch(err){}}renderLearn();window.scrollTo(0,0);return;}
+  if(b.id==='lback'){learnStep=null;renderLearn();window.scrollTo(0,0);return;}
   const n=learnStep?learnSceneCount(learnStep):0;
   if(b.id==='lsnext'||b.id==='lskip'){learnScene=b.id==='lskip'?n:learnScene+1;renderLearn();window.scrollTo(0,0);return;}
   if(b.id==='lsprev'){learnScene=Math.max(0,learnScene-1);renderLearn();return;}

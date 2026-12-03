@@ -141,6 +141,12 @@ async function check(name, fn) {
       return page.evaluate(() => JSON.stringify(Stage.state()) === JSON.stringify(apply(solved(), 'z2 ' + T.scr)) || 'timer stage changed'); });
   } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); }
 
+  await check('첫 화면: "N단계 - 이름" 7줄, 원리 이름 쉼표, 이어서 하기', () => page.evaluate(() => {
+    showView('learn'); learnStep = null; renderLearn();
+    document.querySelector('.lpath [data-lstep="3"]').click(); document.getElementById('lback').click();
+    const rows = [...document.querySelectorAll('.lpath .lstep')].map(b => b.innerText.replace(/\s+/g, ' ').trim()), t = document.getElementById('learnview').innerText;
+    return (rows.length === 7 && rows[1] === '2단계 - 1층 코너 넣기' && t.includes('치워 두고, 넣고, 되돌리기') && !t.includes('·') && document.querySelector('#lcont')?.textContent.includes('3단계부터 이어서 하기')) || { rows, t }; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
