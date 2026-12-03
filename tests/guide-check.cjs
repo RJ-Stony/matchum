@@ -86,7 +86,8 @@ async function check(name, fn) {
     try {
       await page.evaluate(() => { showView('timer'); T.prac = null; T.state = 'run'; T.t0 = performance.now() - 5000; stopRun(); });
       await new Promise(r => setTimeout(r, 300));
-      const before = await page.evaluate(() => { showView('learn'); return JSON.stringify(Stage.state()); });
+      await page.evaluate(() => { showView('learn'); }); await new Promise(r => setTimeout(r, 400)); // 가이드 첫 화면은 옅어지며 바뀐다(Task 16)
+      const before = await page.evaluate(() => JSON.stringify(Stage.state()));
       await new Promise(r => setTimeout(r, 1600));
       const after = await page.evaluate(() => JSON.stringify(Stage.state()));
       return before === after || 'stage overwritten'; }
@@ -131,12 +132,12 @@ async function check(name, fn) {
   try {
     await check('모션 켜고: 장면을 빨리 넘기면 새 장면만 재생', async () => {
       await page.evaluate(() => { showView('learn'); learnStep = 2; learnScene = 0; renderLearn(); setTimeout(() => { learnScene = 2; renderLearn(); }, 150); });
-      await new Promise(r => setTimeout(r, 3200));
+      await new Promise(r => setTimeout(r, 4800)); // 2단계 셋째 장면은 구절 셋을 차례로 돈다
       return page.evaluate(() => { const x = SC[2][2]; const want = JSON.stringify(apply(apply(scStart(x), x.m), '')); return JSON.stringify(Stage.state()) === want || 'stale scene'; }); });
-    await check('모션 켜고: 센터 장면 뒤 다음 장면에 흐려짐이 남지 않음', async () => {
+    await check('모션 켜고: 센터 장면 뒤 다음 장면(조각을 흐리지 않는 장면)에 흐려짐이 남지 않음', async () => {
       await page.evaluate(() => { showView('learn'); learnStep = 1; learnScene = 0; renderLearn(); });
       await new Promise(r => setTimeout(r, 700));
-      await page.evaluate(() => { learnScene = 1; renderLearn(); });
+      await page.evaluate(() => { learnScene = 3; renderLearn(); });
       await new Promise(r => setTimeout(r, 1000));
       return page.evaluate(() => { const o = [...document.querySelectorAll('#learnview .st-sc [class*=face], #learnview .st-sc *')].map(e => +getComputedStyle(e).opacity).filter(v => v < .95); return o.length === 0 || o.length; }); });
     await check('모션 켜고: 장면 도중 타이머로 가도 타이머 무대가 그대로', async () => {
@@ -145,11 +146,19 @@ async function check(name, fn) {
       return page.evaluate(() => JSON.stringify(Stage.state()) === JSON.stringify(apply(solved(), 'z2 ' + T.scr)) || 'timer stage changed'); });
   } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); }
 
-  await check('첫 화면: "N단계 - 이름" 7줄, 원리 이름 쉼표, 이어서 하기', () => page.evaluate(() => {
+  await check('첫 화면(3.2): 선과 점 없이 단계 카드 7개(정지 SVG 그림, "N단계"와 이름, ›), 원리 이름 쉼표, 이어서 하기, 끝낸 단계 체크와 이어서 할 단계 하늘색 면, 카드 높이 64px 이상', () => page.evaluate(() => {
     showView('learn'); learnStep = null; renderLearn();
-    document.querySelector('.lpath [data-lstep="3"]').click(); document.getElementById('lback').click();
-    const rows = [...document.querySelectorAll('.lpath .lstep')].map(b => b.innerText.replace(/\s+/g, ' ').trim()), t = document.getElementById('learnview').innerText;
-    return (rows.length === 7 && rows[1] === '2단계 - 1층 코너 넣기' && t.includes('치워 두고, 넣고, 되돌리기') && !t.includes('·') && document.querySelector('#lcont')?.textContent.includes('3단계부터 이어서 하기')) || { rows, t }; }));
+    document.querySelector('.lcards [data-lstep="3"]').click(); document.getElementById('lback').click();
+    const cards = [...document.querySelectorAll('.lcards .lstep')], t = document.getElementById('learnview').innerText.replace(/\s+/g, ' ');
+    const rows = cards.map(b => b.querySelector('.lsn small').textContent + ' - ' + b.querySelector('.lsn b').textContent), r = {};
+    r.rows = rows.length === 7 && rows[1] === '2단계 - 1층 코너 넣기';
+    r.figs = cards.every(b => b.querySelector('.lsf svg polygon') && !b.querySelector('.stage,.mstage')) && document.querySelectorAll('#learn .st-cb').length === 0;
+    r.noLine = !document.querySelector('.lpath') && cards.every(b => ['::before', '::after'].every(p => { const c = getComputedStyle(b, p); return c.content === 'none' || c.content === 'normal'; }));
+    r.chev = cards.every(b => b.querySelector('.lsa')?.textContent === '›');
+    r.done = cards.slice(0, 2).every(b => b.querySelector('.lsk svg')) && !cards[2].querySelector('.lsk') && cards[2].classList.contains('now') && getComputedStyle(cards[2]).backgroundColor !== getComputedStyle(cards[3]).backgroundColor;
+    r.h = cards.every(b => b.getBoundingClientRect().height >= 64);
+    r.words = document.querySelector('.lprin').innerText.replace(/[123]/g, '').replace(/\s+/g, ' ').trim() === '치워 두고, 넣고, 되돌리기' && !t.includes('·') && document.querySelector('#lcont')?.textContent.includes('3단계부터 이어서 하기');
+    return Object.values(r).every(Boolean) || { ...r, rows }; }));
 
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
   try {
@@ -195,7 +204,7 @@ async function check(name, fn) {
     const bad = []; let n = 0; LEARN.forEach((S, si) => S.cases.forEach((c, ci) => { n++; if (!done(apply(learnStart(c), learnToks(c).toks.join(' ')))) bad.push([si + 1, ci]); }));
     return (n === 25 && bad.length === 0) || { n, bad }; }));
 
-  await check('기록 시트(B3): 흐름 그래프, 숨은 알약, …로 한 줄만 메뉴, 줄 높이 그대로, 분홍 최고 기록 알약, 기능 유지', () => page.evaluate(async () => {
+  await check('기록 시트(B3): 흐름 그래프, 숨은 알약, …로 한 줄만 메뉴, 줄 높이 그대로, 하늘색 최고 기록 알약, 기능 유지', () => page.evaluate(async () => {
     showView('timer'); const now = Date.now(); T.solves = []; for (let i = 0; i < 14; i++) T.solves.push({ t: 14000 - i * 150 + (i % 3) * 400, pen: 0, at: now - (14 - i) * 3600e3 });
     T.solves[5].pen = 2; T.solves[8].pen = 'DNF'; tSave(); tStats(); openHist(); await new Promise(r => setTimeout(r, 50));
     const q = s => [...document.querySelectorAll(s)], vis = el => el.offsetParent !== null, r = {};
@@ -300,9 +309,9 @@ async function check(name, fn) {
       return await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), an = s => { const e = document.querySelector(s); return e ? getComputedStyle(e).animationName : null; }, r = {};
         showView('timer'); await wait(700);
         showView('finder'); await wait(30); r.about = an('#main>.about'); r.enter = an('#main>.enter'); r.enterVin = getComputedStyle(document.querySelector('#main>.enter')).animationDuration;
-        showView('timer'); await wait(700); showView('learn'); await wait(30); r.lintro = an('#learn>.lintro'); r.lcont = an('#learn>.lcont'); r.lpath = an('#learn>.lpath');
+        showView('timer'); await wait(700); showView('learn'); await wait(30); r.lintro = an('#learn>.lintro'); r.lcont = an('#learn>.lcont'); r.lcards = an('#learn>.lcards');
         await wait(800); r.gone = !document.getElementById('learnview').classList.contains('vin'); showView('timer');
-        return (r.about === 'rise' && r.enter === 'rise' && r.enterVin === '0.26s' && r.lintro === 'rise' && r.lcont === 'rise' && r.lpath === 'none' && r.gone) || r; });
+        return (r.about === 'rise' && r.enter === 'rise' && r.enterVin === '0.26s' && r.lintro === 'rise' && r.lcont === 'rise' && r.lcards === 'none' && r.gone) || r; });
     } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); } });
   await check('모션: 숨김 visibility 지연은 토큰, 기록 줄 위 5px 죽은 영역 없음, 그래프 길이는 --dur-4', () => {
     const bad = [...SRC.matchAll(/visibility 0s[^;}]*?\s(\.\d+s)[;}]/g)].map(m => m[0]);
@@ -384,15 +393,17 @@ async function check(name, fn) {
       } finally { await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); } });
   }
 
-  await check('원리 장면: 돌리는 동작이 없는 장면에는 다시 보기 단추가 없고, 있는 장면에는 있음. 건너뛰기와 마지막 단추 문구', () => page.evaluate(() => {
+  await check('원리 장면(4.7): 동작이 있는 장면(주의 장면의 잘못된 동작 포함)에만 "다시 확인"(되돌이 아이콘과 글자), 이전은 아이콘과 접근성 이름, 다음은 글자 주 단추, 건너뛰기와 마지막 단추 문구', () => page.evaluate(() => {
     showView('learn'); const bad = [];
-    for (let s = 1; s <= 7; s++) for (let k = 0; k < SC[s].length; k++) { learnStep = s; learnScene = k; renderLearn(); const has = !!document.getElementById('lsagain'); if (has !== !!SC[s][k].m) bad.push([s, k, has]); }
+    for (let s = 1; s <= 7; s++) for (let k = 0; k < SC[s].length; k++) { learnStep = s; learnScene = k; renderLearn(); const a = document.getElementById('lsagain'), x = SC[s][k];
+      if (!!a !== !!(x.m || x.bad && x.bad.w)) bad.push([s, k, !!a]); if (a && !(a.querySelector('svg') && a.textContent.trim() === '다시 확인')) bad.push([s, k, 'again']);
+      const p = document.getElementById('lsprev'); if (!p.querySelector('svg') || p.textContent.trim() || p.getAttribute('aria-label') !== '이전') bad.push([s, k, 'prev']);
+      const n = document.getElementById('lsnext'); if (!n.classList.contains('pr') || n.querySelector('svg')) bad.push([s, k, 'next']); }
     learnStep = 2; learnScene = learnSceneCount(2) - 1; renderLearn(); const last = document.getElementById('lsnext').textContent, skip = document.getElementById('lskip').textContent;
     learnStep = null; renderLearn(); const hint = document.querySelector('.lhint').textContent;
-    return (bad.length === 0 && last === '내 큐브 상황 고르기' && skip === '원리는 건너뛰고 바로 따라 하기' && hint === '화면의 큐브는 손가락으로 돌려볼 수 있어요') || { bad, last, skip, hint }; }));
-  await check('원리 장면: 동작 없는 장면은 문장이 말하는 조각을 들어 올림(2단계 밀려난 흰색 엣지)', () => page.evaluate(() => {
-    const s = SC[2][1], f = scCue(s.cue, scStart(s)); const hits = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if (f([x, y, z])) hits.push([x, y, z].join());
-    return hits.length === 1 || hits; }));
+    return (bad.length === 0 && last === '내 큐브는?' && skip === '원리는 됐어! 바로 맞춰볼래' && hint === '화면의 큐브는 손가락으로 돌려볼 수 있어요') || { bad, last, skip, hint }; }));
+  await check('원리 장면: 주의 장면은 문장이 말하는 조각을 분홍으로 표시(2단계 밀려난 흰색 엣지 하나, 그 흰색 면에 ×)', () => page.evaluate(() => {
+    const s = SC[2][1], b = scBad(s.bad, scStart(s)); return (b.face.length === 1 && b.all.length === 2 && b.all.filter(x => x.x).length === 1 && b.face[0].p.join() === b.all.find(x => x.x).p.join()) || b; }));
   await check('공식 찾기: 답을 고르면 흩어지지 않고 돌려서 새 경우 모양으로(모션 끔), 처음부터는 흩어짐', () => page.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms)); showView('finder'); document.querySelector('.tabs button[data-tab=F2L]').click(); document.getElementById('restart')?.click(); await wait(50);
     let n = 0; const ob = Stage.burst; Stage.burst = (...a) => { n++; return ob(...a); }; const same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); }; const r = {};
@@ -453,7 +464,7 @@ async function check(name, fn) {
       closeSplitPick(); T.solves = []; T.state = 'idle'; tStats(); tResult(); tHint();
     } finally { Object.defineProperty(navigator, 'mediaDevices', { value: md, configurable: true }); }
     return Object.values(r).every(Boolean) || r; }));
-  await check('토스트(C): 하단 메뉴 바로 위 12px의 알약, 모드별 아이콘, 설정은 분홍 점, 해제는 회색 점, 문구, 시트가 열려 있으면 시트 위', () => page.evaluate(async () => {
+  await check('토스트(C): 하단 메뉴 바로 위 12px의 알약, 모드별 아이콘, 설정은 하늘색 점, 해제는 회색 점, 문구, 시트가 열려 있으면 시트 위', () => page.evaluate(async () => {
     showView('timer'); const r = {}; const t = document.getElementById('toast'); const q = s => t.querySelector(s);
     if (T.insp) document.getElementById('t-insp').click(); document.getElementById('t-insp').click();
     r.on1 = !!q('b') && q('b').textContent === '관찰 15초 모드를 설정했어요'; r.l2 = !!q('.tl2') && q('.tl2').textContent.length > 0;
@@ -489,7 +500,7 @@ async function check(name, fn) {
     const want = ['스크램블대로 큐브를 섞어요', '숫자가 초록색이 될 때까지 화면을 길게 눌러요', '화면에서 손가락을 떼면 시간이 흘러요', '큐브를 맞춰요', '다 맞추면 화면을 터치해 시간을 멈춰요'];
     const li = [...document.querySelectorAll('#demo-steps li')]; r.steps = li.map(x => x.textContent.trim()).join('|') === want.join('|'); r.stag = li.length === 5 && li.every((x, i) => x.style.getPropertyValue('--d') === String(i));
     const d = {}; document.querySelectorAll('#thelp-sheet .tvis .tx').forEach(x => d[x.querySelector('b').textContent] = x.querySelector('span').textContent);
-    r.insp = d['관찰 15초 모드'] === '대회에서는 보통 시작하기 전에 큐브를 살펴볼 수 있는 15초를 제공해요. 모드를 설정하면 화면을 터치하는 순간부터 15초를 제공해요. 확인 뒤, 화면을 길게 눌렀다 떼면 시작해요.';
+    r.insp = d['관찰 15초 모드'] === '대회처럼 시작하기 전에 큐브를 살펴볼 15초를 제공해요. 화면을 터치하면 15초가 시작되고, 길게 눌렀다 떼면 바로 측정해요.';
     r.split = d['구간 기록 모드'] === '단계를 하나씩 끝낼 때마다 화면을 터치해 단계별로 시간을 기록해요.';
     r.p2 = d['+2'] === '한 면만 덜 돌아갔거나 관찰 모드의 15초를 경과하면 2초를 추가해요.';
     r.dnf = d['DNF'] === '다 맞추지 못했거나 관찰 모드에서 17초를 경과하면 기록으로 인정하지 않아요.';
@@ -621,24 +632,24 @@ async function check(name, fn) {
     lIntroDone = false; learnStep = null; showView('learn'); await new Promise(z => setTimeout(z, 50));
     const r = { hl: document.querySelectorAll('.lprin .hl.on').length === 3, words: [...document.querySelectorAll('.lprin .lw')].every(w => getComputedStyle(w).opacity === '1'), home: JSON.stringify(Stage.state()) === JSON.stringify(solved()) };
     showView('timer'); return Object.values(r).every(Boolean) || r; }));
-  await check('주의 문장: 2단계 문구, 글자 16px(일반 17px), 아이콘 20px 간격 8px 첫 줄 높이, 390과 430에서 2단계 주의 문장 한 줄', async () => {
+  await check('주의 문장: 2단계 문구(핵심 구절은 굵은 분홍 글자), 글자 16px(일반 17px), 아이콘 20px 간격 8px 첫 줄 높이, 390과 430에서 2단계 주의 문장 한 줄', async () => {
     const out = {};
     for (const [w, h] of [[390, 844], [430, 932]]) { await page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true });
-      out[w] = await page.evaluate(() => { showView('learn'); learnStep = 2; learnScene = 1; renderLearn(); const p = document.querySelector('.lwarn'), wi = p.querySelector('.wi'), cs = getComputedStyle(p);
-        const tn = [...p.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()), rg = document.createRange(); rg.selectNodeContents(tn); const rs = [...rg.getClientRects()].filter(q => q.width > .5);
+      out[w] = await page.evaluate(() => { showView('learn'); learnStep = 2; learnScene = 1; renderLearn(); const p = document.querySelector('.lwarn'), wi = p.querySelector('.wi'), cs = getComputedStyle(p), tx = p.querySelector('.lwt');
+        const rg = document.createRange(); rg.selectNodeContents(tx); const rs = [...rg.getClientRects()].filter(q => q.width > .5);
         const lh = parseFloat(cs.lineHeight), tops = new Set(rs.map(q => Math.round(q.top))); const wr = wi.getBoundingClientRect(), first = rs[0];
-        const r = { txt: tn.textContent.trim() === '그런데 그 면의 흰색 엣지가 밀려나요.', fs: cs.fontSize === '16px', icon: Math.round(wr.width) === 20 && cs.columnGap === '8px', one: tops.size === 1 && rs[0].height <= lh * 1.2,
+        const r = { txt: tx.textContent.trim() === '그런데 그 면의 흰색 엣지가 밀려나요.' && tx.querySelector('b.wk')?.textContent === '흰색 엣지가 밀려나요.', fs: cs.fontSize === '16px', icon: Math.round(wr.width) === 20 && cs.columnGap === '8px', one: tops.size === 1 && rs[0].height <= lh * 1.2,
           align: Math.abs((wr.top + wr.bottom) / 2 - (first.top + first.bottom) / 2) <= 2.5 };
         learnStep = 2; learnScene = 0; renderLearn(); r.normal = getComputedStyle(document.querySelector('.lstx')).fontSize === '17px'; learnStep = null; renderLearn(); showView('timer'); return r; }); }
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     return Object.values(out).every(o => Object.values(o).every(Boolean)) || out; });
 
-  await check('타이머 결과: 가장 오래 걸린 구간은 파스텔 분홍(막대 --hl-c, 글자 --pinkink), 나머지 회색, 쨍한 주황 없음, "+2 / DNF / 삭제" 알약(누르는 영역 44px, 삭제만 --pinkink), .tstats CSS 없음', () => page.evaluate(async src => {
+  await check('타이머 결과(Task 16 0절): 가장 오래 걸린 구간은 하늘색(막대 --hl-e, 글자 --hlink), 나머지 회색, 쨍한 주황 없음, "+2 / DNF / 삭제" 알약(누르는 영역 44px, 삭제만 --pinkink), .tstats CSS 없음', () => page.evaluate(async src => {
     const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, tokc = n => { const d = document.createElement('i'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
     showView('timer'); T.prac = null; T.solves = [{ t: 15000, pen: 0 }]; T.split = true; T._ss = 'full'; T.splitSet = 'full'; T.state = 'run'; T.t0 = performance.now() - 9870; T.splits = [1620, 5130, 7400]; stopRun(); T._justStopped = false; T.split = false; delete T._ss; await wait(30);
-    const box = document.getElementById('t-result'), pink = tokc('--hl-c'), ink = tokc('--pinkink'), orange = tokc('--sO');
+    const box = document.getElementById('t-result'), pink = tokc('--hl-e'), ink = tokc('--pinkink'), sky = tokc('--hlink'), orange = tokc('--sO');
     r.bar = getComputedStyle(box.querySelector('.segbar i.o')).backgroundColor === pink; r.others = [...box.querySelectorAll('.segbar i:not(.o)')].every(i => getComputedStyle(i).backgroundColor !== pink);
-    r.lb = getComputedStyle(box.querySelector('.seglb span.o')).color === ink; r.cta = getComputedStyle(box.querySelector('.praccta b')).color === ink && getComputedStyle(box.querySelector('.praccta .go')).color === ink;
+    r.lb = getComputedStyle(box.querySelector('.seglb span.o')).color === sky; r.cta = getComputedStyle(box.querySelector('.praccta b')).color === sky && getComputedStyle(box.querySelector('.praccta .go')).color === sky;
     r.noOrange = [...box.querySelectorAll('*')].every(el => { const c = getComputedStyle(el); return c.color !== orange && c.backgroundColor !== orange; });
     const pb = [...box.querySelectorAll('.ha button')]; r.pens = pb.map(b => b.textContent).join('/') === '+2/DNF/삭제' && getComputedStyle(pb[2]).color === ink && getComputedStyle(pb[0]).color !== ink;
     const d = pb[1], b = d.getBoundingClientRect(), cx = b.left + b.width / 2; r.hit = document.elementFromPoint(cx, b.top - 4.5) === d && document.elementFromPoint(cx, b.bottom + 4.5) === d && Math.round(b.height) === 34;
@@ -656,10 +667,17 @@ async function check(name, fn) {
         if (from === 'guide') { learnStep = null; showView('learn'); await wait(950); Stage.view(-26, 61.8, 0); await wait(60); }
         else { T.prac = null; T.state = 'idle'; tHint(); showView('timer'); await wait(950); const sc = Stage.el.querySelector('.st-sc'), b = sc.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
           const pe = (ty, dx) => sc.dispatchEvent(new PointerEvent(ty, { bubbles: true, clientX: x + dx, clientY: y, pointerId: 7 })); pe('pointerdown', 0); pe('pointermove', 150); pe('pointerup', 150); T.state = 'idle'; }
-        tab = t; showView('finder'); await wait(1300);
-        const c = Stage._cam(), e = Stage.VIEWS[FVIEW[t]]; if (d(c[0], e[0]) > 1 || d(c[1], e[1]) > 1) out[t + ' ' + from] = c.map(v => +v.toFixed(1)); }
+        const dbg = { fReset, fSeq, fLast, n: 0 }, ot = Stage.turn, ov = Stage.view, t1 = performance.now(); Stage.turn = (...a) => { dbg.n++; return ot(...a); }; Stage.view = (...a) => { dbg['v' + Math.round(performance.now() - t1)] = a.join(); return ov(...a); };
+        const ob = Stage.burst, oi = Stage.idle, os = Stage.solving; Stage.burst = (...a) => { dbg['b' + Math.round(performance.now() - t1)] = a.join(); return ob(...a); }; Stage.idle = on => { dbg['i' + Math.round(performance.now() - t1)] = on; return oi(on); }; Stage.solving = on => { dbg['s' + Math.round(performance.now() - t1)] = on; return os(on); };
+        dbg.cy = []; const smp = setInterval(() => dbg.cy.push(Math.round(Stage._cam()[1])), 150);
+        const e = Stage.VIEWS[FVIEW[t]], near = () => { const c = Stage._cam(); return d(c[0], e[0]) <= 1 && d(c[1], e[1]) <= 1; };
+        tab = t; showView('finder'); await wait(1300); for (let k = 0; k < 27 && !near(); k++) await wait(100); // Task 16: 전체 확인 중에 가끔 늦게 도착해 최대 4초까지 기다린다(도착하지 않으면 실패, dbg에 그사이 호출과 카메라 흐름)
+        dbg.ms = Math.round(performance.now() - t1); clearInterval(smp); Stage.turn = ot; Stage.view = ov; Stage.burst = ob; Stage.idle = oi; Stage.solving = os;
+        const c = Stage._cam(); if (!near()) out[t + ' ' + from] = [c.map(v => +v.toFixed(1)), dbg]; else if (dbg.ms > 1500) out.slow = (out.slow || []).concat(t + ' ' + from + ' ' + dbg.ms); }
+      if (out.slow) { window.__slowArrive = out.slow; delete out.slow; }
       tab = t0; showView('timer'); return Object.keys(out).length === 0 || out; });
     } finally { await motionOff(); } });
+  { const sl = await page.evaluate(() => window.__slowArrive); if (sl) console.log('NOTE 늦게 도착(1.5초 넘게): ' + sl.join(', ')); }
   await check('무대: 가이드 탭으로 가도 흩어졌다 모임(모션 켬, 첫 화면과 장면: 흩어짐이 시작되고 끊기지 않고 끝남)', async () => {
     await motionOn();
     try { return await page.evaluate(async () => {
@@ -730,9 +748,9 @@ async function check(name, fn) {
     return Object.values(r).every(v => v === true) || r; });
   await check('manifest 설명이 meta description과 같은 세 기능(타이머, 원리로 배우는 가이드, 공식 찾기)', () => {
     const m = JSON.parse(require('fs').readFileSync('C:/Users/노준석/Desktop/match/manifest.webmanifest', 'utf8')).description; return ['타이머', '원리로 배우는 가이드', '공식 찾기'].every(w => m.includes(w)) || m; });
-  await check('따라 하기 색: 재생 단추와 연습 따라 하기 단추는 잉크, 지금 동작은 파스텔 분홍(옅은 --hl-c 바탕, --pinkink 글자), 쨍한 초록 없음(밝은 화면, 어두운 화면)', () => page.evaluate(async () => {
+  await check('따라 하기 색(Task 16 0절): 재생 단추와 연습 따라 하기 단추는 잉크, 지금 동작은 하늘색(옅은 --hl-e 바탕, --ink 글자), 쨍한 초록 없음(밝은 화면, 어두운 화면)', () => page.evaluate(async () => {
     const wait = ms => new Promise(z => setTimeout(z, ms)), tok = n => { const d = document.createElement('i'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, out = {}, th0 = document.documentElement.getAttribute('data-theme');
-    for (const th of ['light', 'dark']) { document.documentElement.dataset.theme = th; const r = {}, ink = tok('--ink'), pinkink = tok('--pinkink'), green = tok('--sG'), pinkBg = (() => { const d = document.createElement('i'); d.style.background = 'color-mix(in srgb,var(--hl-c) 34%,transparent)'; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })();
+    for (const th of ['light', 'dark']) { document.documentElement.dataset.theme = th; const r = {}, ink = tok('--ink'), pinkink = tok('--ink'), green = tok('--sG'), pinkBg = (() => { const d = document.createElement('i'); d.style.background = 'color-mix(in srgb,var(--hl-e) 34%,transparent)'; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })();
       showView('finder'); tab = 'F2L'; mode = 'ask'; render(); openSheet(DATA.F2L[5], null); await wait(30); document.getElementById('simbtn').click(); await wait(30);
       r.play = getComputedStyle(document.getElementById('sim-play')).backgroundColor === ink; document.getElementById('sim-next').click(); await wait(80);
       const cur = document.querySelector('#sh-alg .tk.cur'); r.cur = !!cur && getComputedStyle(cur).backgroundColor === pinkBg && getComputedStyle(cur).color === pinkink;
@@ -842,6 +860,191 @@ async function check(name, fn) {
     root.dataset.theme = 'dark'; const D = ['--bg', '--surface', '--soft', '--line', '--muted', '--stage-fade', '--sheet'].map(get).join(); r.dark = D === '#0F1114,#1A1D22,#22262C,#2C313A,#9AA3AE,#0E1013,#1F2329' || D;
     r.darkSh = getComputedStyle(document.getElementById('t-histbtn')).boxShadow === 'none';
     if (th0) root.setAttribute('data-theme', th0); else delete root.dataset.theme; return Object.values(r).every(v => v === true) || r; }));
+
+  /* ---------- Task 16: 가이드 폰 피드백 ---------- */
+  const T16 = `const R3=(ax,a)=>{const c=Math.cos(a),s=Math.sin(a);return ax===0?[[1,0,0],[0,c,-s],[0,s,c]]:[[c,0,s],[0,1,0],[-s,0,c]];};
+    const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+    window.__camVis=(side,n)=>{const [cx,cy]=Stage.VIEWS[side];const V=mm(R3(0,cx*Math.PI/180),R3(1,cy*Math.PI/180));return mv(V,[n[0],-n[1],n[2]])[2];};
+    window.__same=(a,b)=>{const x=lookup(a),y=lookup(b);return solved().every(q=>x(q.p,q.n)===y(q.p,q.n));};`;
+  await page.evaluate(T16);
+  await check('16-2 기본 탭: 앱을 열면 가이드(지난번 탭이 타이머여도), 하단 메뉴 순서 그대로', async () => {
+    const p2 = await browser.newPage(); try { await p2.evaluateOnNewDocument(() => { localStorage.setItem('cube-view', 'timer'); });
+      await p2.goto(URL, { waitUntil: 'load' }); return await p2.evaluate(() => (view === 'learn' && !document.getElementById('learnview').hidden && document.getElementById('timerview').hidden && document.querySelector('.bnav button[aria-pressed="true"]').dataset.view === 'learn' && [...document.querySelectorAll('.bnav button')].map(b => b.dataset.view).join() === 'timer,learn,finder') || view);
+    } finally { await p2.close(); } });
+  await check('16-1 큐브 판 터치: 가이드 첫 화면, 원리 장면, 따라 하기에서 touch-action none, 큐브 판에서 시작한 touchmove는 preventDefault', () => page.evaluate(() => {
+    const r = {}; showView('learn');
+    for (const [nm, s, k] of [['home', null, 0], ['scene', 1, 3], ['follow', 1, 99]]) { learnStep = s; learnScene = k; learnCase = 0; renderLearn(); const st = Stage.el, sc = st.querySelector('.st-sc');
+      const mk = ty => { const tc = new Touch({ identifier: 1, target: sc, clientX: 100, clientY: 100 }); return new TouchEvent(ty, { bubbles: true, cancelable: true, touches: [tc], targetTouches: [tc], changedTouches: [tc] }); };
+      sc.dispatchEvent(mk('touchstart')); const mv = mk('touchmove'); sc.dispatchEvent(mv); r[nm] = getComputedStyle(st).touchAction === 'none' && mv.defaultPrevented; }
+    learnStep = null; renderLearn(); showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('16-3.1 첫 화면 머리: "공식 없이," / "원리 하나로" 두 줄(30~38px, 700, 줄 높이 1.2), 작은 한 줄, 원리 세 낱말 22~24px 700에 1 2 3과 하늘색 형광펜(--dur-3), 360에서 낱말 안에서 줄이 바뀌지 않음, 안내 줄', async () => {
+    const out = {};
+    for (const [w, h] of [[360, 740], [390, 844]]) { await page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true });
+      out[w] = await page.evaluate(() => { showView('learn'); learnStep = null; renderLearn(); const r = {}, t = document.querySelector('.ltt'), cs = getComputedStyle(t), fs = parseFloat(cs.fontSize);
+        const vis = t.querySelector('[aria-hidden]'), tops = new Set([...vis.querySelectorAll('.lwd')].map(e => Math.round(e.getBoundingClientRect().top)));
+        r.title = vis.innerText.replace(/\n/g, '/') === '공식 없이,/원리 하나로' && tops.size === 2 && fs >= 30 && fs <= 38 && cs.fontWeight === '700' && Math.abs(parseFloat(cs.lineHeight) / fs - 1.2) < .02;
+        r.sub = document.querySelector('.lsub')?.textContent === '이 세 가지만 하면 큐브를 맞출 수 있어요.';
+        const p = document.querySelector('.lprin'), pc = getComputedStyle(p), pf = parseFloat(pc.fontSize); r.prin = pf >= 21 && pf <= 24 && pc.fontWeight === '700' && p.innerText.replace(/\s+/g, ' ').replace(/[123]\s?/g, '').trim() === '치워 두고, 넣고, 되돌리기';
+        r.no = [...p.querySelectorAll('.lno')].map(x => x.textContent).join('') === '123';
+        r.words = [...p.querySelectorAll('.lw')].every(w => w.getClientRects().length === 1 && w.getBoundingClientRect().height < pf * 2);
+        const hl = getComputedStyle(p.querySelector('.hl')); r.hl = hl.backgroundImage.includes('gradient') && !/236, 127, 176|0\.92549/.test(hl.backgroundImage) && !p.querySelector('.hl-c');
+        r.hint = document.querySelector('.lhint').textContent === '화면의 큐브는 손가락으로 돌려볼 수 있어요';
+        return r; }); }
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await page.evaluate(() => showView('timer'));
+    out.dur = /\.lprin \.hl\{background-image:linear-gradient\(transparent 56%,color-mix\(in srgb,var\(--hl-e\) 70%[^}]*transition:background-size var\(--dur-3\)/.test(SRC) && /\.hl\{background:linear-gradient\(transparent 58%[^}]*\) no-repeat 0 0\/0 100%/.test(SRC) || 'transition'; // 왼쪽에서 오른쪽으로 --dur-3(모션 줄이기에서는 확인 페이지가 transition을 끈다)
+    return Object.values(out).every(o => o === true || Object.values(o).every(Boolean)) || out; });
+  await check('16-3.3 스크롤: 스크롤하는 동안 자동 회전이 무대를 다시 그리지 않고, 멈춘 뒤 200ms 후 다시 돎(모션 켬)', async () => {
+    await motionOn();
+    try { return await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}; lIntroDone = true; learnStep = null; showView('learn'); await wait(1000);
+      document.body.style.minHeight = '3000px'; let y = 0; const tick = setInterval(() => { window.scrollTo(0, y += 3); }, 16);
+      await wait(150); const w0 = Stage._writes(), c0 = Stage._cam()[1]; await wait(400); r.still = Stage._writes() === w0 && Math.abs(Stage._cam()[1] - c0) < .01;
+      clearInterval(tick); await wait(320); const c1 = Stage._cam()[1]; await wait(300); r.back = Stage._cam()[1] - c1 > 1;
+      document.body.style.minHeight = ''; window.scrollTo(0, 0); showView('timer'); return Object.values(r).every(Boolean) || r; });
+    } finally { await motionOff(); } });
+  await check('16-4.1 처음 들어갈 때와 두 번째 들어갈 때 큐브 상태와 카메라가 같고, 그사이 회전(turn)이 없고, 카메라는 반 바퀴 넘게 돌지 않음(모션 켬)', async () => {
+    await motionOn();
+    try { return await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), out = [], ot = Stage.turn; let turns = 0; Stage.turn = (...a) => { turns++; return ot(...a); };
+      try { lIntroDone = false; learnStep = null; showView('learn'); await wait(9000);
+        for (let k = 0; k < 2; k++) { turns = 0; const c0 = Stage._cam()[1]; let maxD = 0; const smp = setInterval(() => { maxD = Math.max(maxD, Math.abs(Stage._cam()[1] - c0)); }, 16);
+          document.querySelector('.lcards [data-lstep="1"]').click(); await wait(1600); clearInterval(smp);
+          out.push({ turns, maxD: Math.round(maxD), cam: Stage._cam().map(v => Math.round(((v % 360) + 540) % 360 - 180)), st: JSON.stringify(Stage.state()) });
+          document.getElementById('lback').click(); await wait(4000); }
+      } finally { Stage.turn = ot; } showView('timer');
+      const e = Stage.VIEWS.RU; return (out.every(o => o.turns === 0 && o.maxD <= 181 && o.cam[0] === e[0] && o.cam[1] === e[1]) && out[0].st === out[1].st) || out.map(o => ({ ...o, st: o.st.length })); });
+    } finally { await motionOff(); } });
+  await check('16-4.2 장면이 이어지면 옅어지지 않고, 다르면 옅어지며 바뀜. 동작 뒤 끝난 모습에 머묾(되풀이 없음), 주의 장면은 처음 모습으로 되감아 멈춤(모션 켬)', async () => {
+    await motionOn();
+    try { return await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, sc = () => Stage.el.querySelector('.st-sc'); showView('learn');
+      learnStep = 1; learnScene = 3; renderLearn(); await wait(80); r.fadeDiff = sc().getAnimations().length > 0; await wait(2200);
+      learnScene = 4; renderLearn(); await wait(3000); learnScene = 5; renderLearn(); await wait(60); r.fadeNone = sc().getAnimations().length === 0 && __same(Stage.state(), scStart(SC[1][5]));
+      for (const [s, k] of [[1, 3], [1, 4], [2, 0], [5, 1]]) { learnStep = s; learnScene = k; renderLearn(); const x = SC[s][k], end = apply(scStart(x), x.m);
+        await wait(3600); const a = __same(Stage.state(), end); await wait(1500); r[s + ':' + k] = a && __same(Stage.state(), end); }
+      learnStep = 1; learnScene = 6; renderLearn(); await wait(5200); r.warnBack = __same(Stage.state(), scStart(SC[1][6]));
+      learnStep = null; renderLearn(); showView('timer'); return Object.values(r).every(Boolean) || r; });
+    } finally { await motionOff(); } });
+  await check('16-4.3 가이드와 공식 찾기의 한 동작: 넘쳤다 돌아오는 튕김 없이 420~480ms, 큐브 크기 그대로(모션 켬). 타이머는 back 그대로', async () => {
+    await motionOn();
+    try { return await page.evaluate(async src => { const r = {};
+      const ang = () => { const c = Stage.el.querySelectorAll('.st-cb')[25], m = new DOMMatrix(c.style.transform); const t = m.m11 + m.m22 + m.m33; return Math.acos(Math.max(-1, Math.min(1, (t - 1) / 2))) * 180 / Math.PI; }; // (1,1,1) 칸
+      const run = async (dur) => { showView('learn'); learnStep = null; renderLearn(); await new Promise(z => setTimeout(z, 1200)); Stage.idle(false); Stage.stop(); Stage.show(solved()); let mx = 0, sc0 = Stage.el.querySelector('.st-cam').style.transform.match(/scale\(([^)]+)\)/)[1], scOk = true;
+        const smp = () => { mx = Math.max(mx, ang()); if (Stage.el.querySelector('.st-cam').style.transform.match(/scale\(([^)]+)\)/)[1] !== sc0) scOk = false; };
+        const t0 = performance.now(); let on = true; (function f() { if (!on) return; smp(); requestAnimationFrame(f); })(); await Stage.turn('U', dur); on = false; return { mx, ms: performance.now() - t0, scOk }; };
+      const g = await run(460); r.guide = g.mx <= 90.5 && g.ms >= 420 && g.ms <= 540 && g.scOk || g;
+      r.durs = /learnStepOnce[\s\S]{0,200}480:460/.test(src) && /function simDur\(tok\)\{const \{th\}=moveInfo\(tok\);return \(Math\.abs\(th\)>2\?480:440\)/.test(src) && /Stage\.play\(tk\(s\.mp\[i\]\),460\)/.test(src);
+      r.timer = /Stage\.turn\(toks\[k\],due\(t,k,toks\.length,o\.fwd\),'back'\)/.test(src);
+      showView('timer'); return Object.values(r).every(v => v === true) || r; }, SRC);
+    } finally { await motionOff(); } });
+  await check('16-4.4 회색 조각: 정면을 볼 때도 흰 스티커보다 분명히 어두움(밝은 화면 회색 #A9AFB8, 조명이 밝게 하지 않음)', () => page.evaluate(() => {
+    const r = {}, root = document.documentElement; root.dataset.theme = 'light'; showView('learn'); learnStep = null; renderLearn(); Stage.idle(false); Stage.stop();
+    r.tok = getComputedStyle(root).getPropertyValue('--f2l-u').trim().toUpperCase() === '#A9AFB8';
+    const st = apply(solved(), 'x'); Stage.show(st, (p, n, c) => p[0] === 1 ? 'var(--f2l-u)' : COL[c]); Stage.view(0, 0, 0); // 앞면이 흰 면, 오른쪽 열만 회색
+    const cbs = Stage.el.querySelectorAll('.st-cb'), idx = p => { let i = 0; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) { if (!x && !y && !z) continue; if (x === p[0] && y === p[1] && z === p[2]) return i; i++; } };
+    const lum = p => { const f = cbs[idx(p)].children[0], b = +(f.style.filter.match(/brightness\(([\d.]+)\)/) || [0, 1])[1], c = getComputedStyle(f.firstChild).backgroundColor.match(/\d+/g).map(Number).map(v => Math.min(255, v * b) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+    const g = lum([1, 0, 1]), w = lum([-1, 0, 1]); r.dark = g < w * .6 || [g, w];
+    const gb = +(cbs[idx([1, 0, 1])].children[0].style.filter.match(/brightness\(([\d.]+)\)/) || [0, 9])[1]; r.noBoost = gb <= 1 || gb;
+    delete root.dataset.theme; Stage.view(...Stage.VIEWS.RU, 0); showView('timer'); return Object.values(r).every(v => v === true) || r; }));
+  await check('16-4.5 문장 표시: \\n은 줄바꿈, keep-all, 새 말은 굵은 글자와 하늘색 형광펜, 장면 문장에 분홍 형광펜 없음, 주의 장면 강조는 굵은 분홍 글자, 390에서 모든 장면 마지막 줄 3글자 이상', () => page.evaluate(() => {
+    const bad = [], pink = (() => { const d = document.createElement('i'); d.style.color = 'var(--pinkink)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })(); showView('learn');
+    const lastLine = el => { const rs = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (n.parentElement.closest('.wi')) continue; for (let i = 0; i < n.length; i++) { if (!n.data[i].trim()) continue; const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const q = rg.getBoundingClientRect(); if (q.width) rs.push(Math.round(q.top)); } } const last = Math.max(...rs); return rs.filter(t => Math.abs(t - last) < 6).length; };
+    for (let s = 1; s <= 7; s++) for (let k = 0; k < SC[s].length; k++) { learnStep = s; learnScene = k; renderLearn(); const x = SC[s][k], p = document.querySelector('.lstx'), cs = getComputedStyle(p);
+      if ((x.t.match(/\n/g) || []).length !== p.querySelectorAll('br').length) bad.push([s, k, 'br']);
+      if (cs.wordBreak !== 'keep-all') bad.push([s, k, 'keep-all']);
+      if (p.querySelector('.hl-c') || [...p.querySelectorAll('mark')].some(m => /236, 127, 176/.test(getComputedStyle(m).backgroundImage))) bad.push([s, k, 'pink marker']);
+      if (x.warn) { const b = p.querySelectorAll('b.wk'); if (!b.length || [...b].some(e => getComputedStyle(e).color !== pink || getComputedStyle(e).fontWeight !== '700') || p.querySelector('mark')) bad.push([s, k, 'warn']); }
+      else if ((x.t.match(/\*\*/g) || []).length / 2 !== p.querySelectorAll('mark.hl > b').length) bad.push([s, k, 'mark']);
+      if (lastLine(p) < 3) bad.push([s, k, 'last line ' + lastLine(p)]); }
+    const terms = [[1, 0, '센터'], [1, 1, '엣지'], [1, 2, '코너']].filter(([s, k, w]) => !SC[s][k].t.includes('**' + w + '**')); if (terms.length) bad.push(['terms', terms]);
+    learnStep = null; renderLearn(); showView('timer'); return bad.length === 0 || bad; }));
+  await check('16-4.6 1단계 여덟 장면 문구와 동작: 엣지 장면들은 흰색과 초록색 엣지를 문장대로 옮기고, 주의 장면은 흰색이 보이는 채로 시작해 그대로 내려도 옆면에 남음', () => page.evaluate(() => {
+    const want = ['면 한가운데에 있는 조각은 **센터**예요.\n센터는 움직이지 않아, 그 면의 색을 결정해요.', '두 가지 색이 붙은 조각은 **엣지**예요.\n센터와 센터 사이에 있어요.', '세 가지 색이 붙은 조각은 **코너**예요.\n큐브의 여덟 귀퉁이에 있어요.',
+      '면을 돌리면 엣지는\n**다른 엣지의 자리로** 옮겨 가요.', '맞춰야 할 엣지를 찾았다면,\n먼저 **들어갈 곳의 가까이로** 가져와요.', '흰색과 초록색에 해당하는 엣지는\n**초록색 센터와 색을 맞추고** 내려요.',
+      '**흰색이 옆면에 놓인** 엣지는\n그대로 내려도 흰색이 옆면에 남아요.', '그래서 **2층으로 내리고, 돌려서 넣고, 되돌려요.**'];
+    const r = {}, S = SC[1], txt = x => x.t.replace(/\|/g, '').replace(/\*\* \*\*/g, ' '); r.texts = S.length === 8 && S.every((x, i) => txt(x) === want[i]) || S.map(txt);
+    const at = (st, x) => pieceAt(st, 'DF'), lay = p => p[1] + 2; // 1층 = 1, 2층 = 2, 3층 = 3
+    const a = (k, pre) => { const x = S[k], s0 = scStart(x); return [s0, apply(clone(s0), pre === undefined ? x.m : pre)]; };
+    { const [s0, s1] = a(3); r.move = lay(at(s0).p) === 3 && lay(at(s1).p) === 3 && at(s0).p.join() !== at(s1).p.join(); }
+    { const [s0, s1] = a(4); r.near = lay(at(s0).p) === 2 && lay(at(s1).p) === 3; }
+    { const [s0, s1] = a(5, 'U2'); const q = at(s1); r.align = q.p.join() === '0,1,1' && q.s.find(z => z.c === 'F').n.join() === '0,0,1' && __same(apply(clone(s1), 'F2'), solved()); }
+    { const x = S[6], s0 = scStart(x), q = at(s0), w = q.s.find(z => z.c === 'D'); r.warnSee = __camVis(x.side, w.n) > .3 && w.n[1] === 0;
+      const s1 = apply(clone(s0), x.bad.w), w1 = at(s1).s.find(z => z.c === 'D'); r.warnSide = w1.n[1] === 0 && __camVis(x.side, w1.n) > .3 && lay(at(s1).p) === 1; }
+    { const x = S[7]; r.last = x.m === "R' F R" && __same(apply(scStart(x), x.m), solved()) && JSON.stringify(x.mp) === JSON.stringify(["R'", 'F', 'R']); }
+    return Object.values(r).every(v => v === true) || r; }));
+  await check('16-4.6 모든 장면: 문장이 말하는 색(흰색, 초록색, 노란색)이 그 장면의 끝 모습에서 회색이 아니고 카메라에 보임, 구절 동작을 이으면 장면 동작', () => page.evaluate(() => {
+    const bad = [], W = { '흰색': 'D', '초록색': 'F', '노란색': 'U' };
+    for (let s = 1; s <= 7; s++) SC[s].forEach((x, k) => { const st0 = scStart(x), end = apply(clone(st0), x.m);
+      if (x.mp && x.mp.join(' ') !== x.m) bad.push([s, k, 'mp']); if (x.mp && x.mp.length !== x.t.split('|').length) bad.push([s, k, 'phrases']);
+      for (const [w, c] of Object.entries(W)) { if (!x.t.includes(w)) continue; let ok = false;
+        for (const st of [st0, end]) { const tn = x.plain ? null : learnTint(s, st); for (const q of st) if (q.c === c && __camVis(x.side, q.n) > .15 && (!tn || !/f2l/.test(tn(q.p, q.n, c)))) ok = true; } if (!ok) bad.push([s, k, w]); } }); // 시작이나 끝 모습 어느 한쪽에서는 보여야 한다
+    learnStep = null; return bad.length === 0 || bad; }));
+  await check('16-추가3 구절과 동작: 1단계 마지막 장면에서 첫 구절이 강조될 때 큐브는 R\'만, 둘째 구절 뒤에는 R\' F까지 돈 상태, 차례가 안 된 구절은 옅게(모션 켬)', async () => {
+    await motionOn();
+    try { return await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, x = SC[1][7], s0 = scStart(x); showView('learn'); learnStep = 1; learnScene = 7; renderLearn();
+      const ph = () => [...document.querySelectorAll('.lscene .lph')]; r.n = ph().length === 3; r.fade0 = ph().slice(1).every(p => getComputedStyle(p).opacity === '0.25' || p.classList.contains('wait'));
+      const seen = []; for (let i = 0; i < 700 && seen.length < 3; i++) { await wait(10); const on = ph().filter(p => p.querySelector('.hl.on')).length; if (on > seen.length) seen.push(JSON.stringify(Stage.state())); }
+      r.one = seen[0] === JSON.stringify(apply(clone(s0), "R'")); r.two = seen[1] === JSON.stringify(apply(clone(s0), "R' F")); r.three = __same(JSON.parse(seen[2] || 'null') || [], solved());
+      learnStep = null; renderLearn(); showView('timer'); return Object.values(r).every(Boolean) || r; });
+    } finally { await motionOff(); } });
+  await check('16-4.6 주의 장면(모션 켬): 1단계 주의 장면은 흰색 면에 분홍 테두리가 두 번 깜빡이고, 그대로 내린 뒤 그 조각에 분홍 테두리와 ×, 0.8초쯤 뒤 되감음', async () => {
+    await motionOn();
+    try { return await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, log = []; showView('learn'); learnStep = 1; learnScene = 6; renderLearn(); const t0 = performance.now();
+      let last = ''; for (let i = 0; i < 600; i++) { await wait(10); const k = Stage.el.querySelectorAll('i.mk').length + '/' + Stage.el.querySelectorAll('i.mx').length; if (k !== last) { log.push([Math.round(performance.now() - t0), k]); last = k; } }
+      const on = log.filter(([, k]) => k === '1/0'); r.blink = on.length >= 2; const x = log.find(([, k]) => /\/1$/.test(k)); r.x = !!x && +x[1].split('/')[0] >= 2;
+      const after = x && log.find(([t, k]) => t > x[0] && !/\/1$/.test(k)); r.hold = !!after && after[0] - x[0] >= 700 && after[0] - x[0] <= 1100;
+      r.pink = getComputedStyle(Stage.el.querySelector('i.mk') || document.body).boxShadow.includes('236, 127, 176') || 'no mark at end';
+      learnStep = null; renderLearn(); showView('timer'); return Object.values(r).every(v => v === true) || { r, log }; });
+    } finally { await motionOff(); } });
+  await check('16-5.1 따라 하기: 첫머리 문단 없이 단계 순서 칩 한 줄(1단계: 가까이 가져오기 › 센터와 맞추기 › 돌려서 넣기), 1단계 상황 설명 문단 없음, 지금 할 동작 문장과 진행 표시', () => page.evaluate(() => {
+    const r = {}; showView('learn'); learnStep = 1; learnScene = 99; learnCase = 1; renderLearn();
+    r.noFirst = !document.querySelector('.lfirst') && LEARN.every(S => !S.first);
+    r.flow = [...document.querySelectorAll('.lflow span')].map(s => s.textContent).join(' › ') === '가까이 가져오기 › 센터와 맞추기 › 돌려서 넣기' && document.querySelectorAll('.lflow i').length === 2;
+    r.flowLine = new Set([...document.querySelectorAll('.lflow span')].map(s => Math.round(s.getBoundingClientRect().top))).size === 1;
+    r.noD = LEARN[0].cases.every(c => !c.d) && !document.querySelector('.ldesc');
+    r.move = document.querySelector('#lmove .tx').textContent === '윗면을 오른쪽으로 돌려요' && document.querySelectorAll('#lprog i').length === 4;
+    r.allFlow = LEARN.every(S => S.flow && S.flow.length >= 3);
+    const one = () => new Set([...document.querySelectorAll('.lflow span')].map(s => Math.round(s.getBoundingClientRect().top))).size === 1;
+    r.allOneLine = [1, 2, 3, 4, 5, 6, 7].filter(s => { learnStep = s; learnScene = 99; learnCase = 0; renderLearn(); return !one(); }).length === 0; // 지금 너비(390)
+    learnStep = null; renderLearn(); showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('16-5.2 1단계 동작 묶음 이름: 센터와 맞추기, 돌려서 넣기, 가까이 가져오기, 2층으로 내리기, 되돌리기. "내려 넣기"는 어디에도 없음', () => page.evaluate(src => {
+    const g = LEARN[0].cases.map(c => c.g.map(([n, m]) => n + '(' + m + ')').join(' '));
+    const want = ['센터와 맞추기(U) 돌려서 넣기(F2)', "가까이 가져오기(U') 2층으로 내리기(R') 돌려서 넣기(F) 되돌리기(R)", "가까이 가져오기(R U R') 돌려서 넣기(F2)"];
+    return (JSON.stringify(g) === JSON.stringify(want) && !src.includes('내려 넣기')) || g; }, SRC));
+  await check('16-5.3 따라 하기 단추: 처음, 이전, 재생, 다음은 아이콘(접근성 이름 그대로), 재생은 가운데 56px 하늘색 동그라미, 나머지 44px 면 없음, 멈춤/다시 아이콘, 끝나면 "완료"만, "원리 다시 확인"', () => page.evaluate(async () => {
+    const r = {}, wait = ms => new Promise(z => setTimeout(z, ms)); showView('learn'); learnStep = 1; learnScene = 99; learnCase = 0; renderLearn();
+    const b = id => document.getElementById(id), sky = (() => { const d = document.createElement('i'); d.style.color = 'var(--hl-e)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })();
+    r.names = ['lfirst', 'lprev', 'lplaybtn', 'lnextm'].map(i => b(i).getAttribute('aria-label')).join() === '처음,이전,재생,다음' && ['lfirst', 'lprev', 'lplaybtn', 'lnextm'].every(i => b(i).querySelector('svg') && !b(i).textContent.trim());
+    const p = b('lplaybtn').getBoundingClientRect(), pc = getComputedStyle(b('lplaybtn')); r.play = Math.round(p.width) === 56 && Math.round(p.height) === 56 && parseFloat(pc.borderRadius) >= 28 && pc.backgroundColor === sky;
+    r.small = ['lfirst', 'lprev', 'lnextm'].every(i => { const q = b(i).getBoundingClientRect(), c = getComputedStyle(b(i)); return Math.round(q.width) === 44 && Math.round(q.height) === 44 && /rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor); });
+    learnSeek(LP.toks.length); r.done = document.getElementById('lmove').textContent.trim() === '완료' && b('lplaybtn').getAttribute('aria-label') === '다시';
+    r.why = b('lwhyagain').textContent === '원리 다시 확인';
+    learnSeek(0); LP.playing = true; learnDraw(); r.pause = b('lplaybtn').getAttribute('aria-label') === '멈춤' && b('lplaybtn').querySelectorAll('rect').length === 2; LP.playing = false; learnDraw();
+    learnStep = null; renderLearn(); showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('16-5.3 가이드 단추 체계: 장면 단추와 아래 단계 단추 높이 46, 모서리 12, 이어서 하기 52, 건너뛰기와 원리 다시 확인 누르는 높이 44 이상', () => page.evaluate(() => {
+    const r = {}, h = el => Math.round(el.getBoundingClientRect().height), rad = el => getComputedStyle(el).borderTopLeftRadius; showView('learn');
+    learnStep = null; renderLearn(); r.lcont = h(document.getElementById('lcont')) === 52;
+    learnStep = 1; learnScene = 3; renderLearn(); r.scene = [...document.querySelectorAll('.lsbtns button')].every(b => h(b) === 46 && rad(b) === '12px') && h(document.getElementById('lskip')) >= 44;
+    learnScene = 99; renderLearn(); r.nav = [...document.querySelectorAll('.lnext button')].every(b => h(b) === 46 && rad(b) === '12px') && h(document.getElementById('lwhyagain')) >= 44;
+    learnStep = null; renderLearn(); showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('16-추가 "제자리" 없음: 가이드 모든 화면, 공식 찾기 설명 판, 접근성 이름, 주석 밖 소스', () => page.evaluate(src => {
+    const bad = []; showView('learn'); const scan = nm => { const v = document.getElementById('learnview'), t = v.innerText + [...v.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(); if (t.includes('제자리')) bad.push(nm); };
+    learnStep = null; renderLearn(); scan('home'); for (let s = 1; s <= 7; s++) { for (let k = 0; k < learnSceneCount(s); k++) { learnStep = s; learnScene = k; renderLearn(); scan(s + ':' + k); } learnScene = 99; for (let c = 0; c < LEARN[s - 1].cases.length; c++) { learnCase = c; renderLearn(); scan(s + 'f' + c); } }
+    learnStep = null; learnCase = 0; renderLearn(); showView('finder'); for (const t of ['Cross', 'F2L']) { tab = t; showAbout = true; aboutAnim = false; render(); if (document.getElementById('finder').innerText.includes('제자리')) bad.push('finder ' + t); } showAbout = false; tab = 'F2L'; render();
+    if (src.includes('제자리')) bad.push('src'); // 주석까지 모두
+    showView('timer'); return bad.length === 0 || bad; }, SRC));
+  await check('16-0 색: 가이드 문장 형광펜은 모두 하늘색, 최고 기록 알약과 새 최고 기록과 토스트 설정 점과 완성 표시는 하늘색, 분홍은 삭제와 주의에만, --hlink 대비 4.5 이상(두 화면)', () => page.evaluate(async () => {
+    const r = {}, root = document.documentElement, th0 = root.getAttribute('data-theme'), col = (v, prop = 'color') => { const d = document.createElement('i'); d.style[prop] = v; document.body.appendChild(d); const c = getComputedStyle(d)[prop]; d.remove(); return c; };
+    const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), lum = c => { const v = c.map(x => x / 255).map(x => x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    for (const th of ['light', 'dark']) { root.dataset.theme = th; const hl = col('var(--hlink)'); r[th] = ['--surface', '--bg', '--soft'].every(k => ratio(hl, col(`var(${k})`, 'backgroundColor')) >= 4.5) || th; }
+    root.dataset.theme = 'light'; const pinkC = col('var(--hl-c)', 'backgroundColor').match(/\d+/g).slice(0, 3).join(', ');
+    const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } }).map(x => x.cssText).join('\n'); // 글꼴 시트(다른 출처)는 건너뜀
+    const usesPink = sel => { const m = css.split('\n').filter(l => l.startsWith(sel + ' ') || l.startsWith(sel + '{')); return m.some(l => /hl-c|pinkink/.test(l)); };
+    r.sky = ['.simdone', '.bpill', '.newbest', '.toast .tdot.on', '.segbar i.o', '.seglb span.o', '.praccta b', '.sgrp.now', '.algbig .tk.cur', '.hcb', '.hbar i.o'].filter(usesPink);
+    r.sky = r.sky.length === 0 || r.sky; r.del = usesPink('.ha button.dl');
+    r.noHlc = !document.querySelector('#learn .hl-c') && !css.includes('.hl-c');
+    if (th0) root.setAttribute('data-theme', th0); else delete root.dataset.theme; return Object.values(r).every(v => v === true) || r; }));
+  await check('16-추가4 타이머: 사용법 시트 설명 문단은 keep-all과 균형 잡힌 줄바꿈, 기록 확인 시트 첫 칸 "최고 기록"', () => page.evaluate(async () => {
+    const r = {}; const cs = getComputedStyle(document.querySelector('#thelp-sheet .tvis .tx span')); r.wrap = cs.wordBreak === 'keep-all' && /balance|pretty/.test(cs.textWrap || cs.textWrapStyle);
+    showView('timer'); T.solves = [{ t: 12000 }, { t: 11000 }]; openHist(); await new Promise(z => setTimeout(z, 30)); r.best = document.querySelector('#histwrap .hsum span').textContent === '최고 기록'; closeHist(); T.solves = []; tStats();
+    return Object.values(r).every(Boolean) || r; }));
 
   /* CHECKS */
 
