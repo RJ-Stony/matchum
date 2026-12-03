@@ -57,7 +57,7 @@ async function check(name, fn) {
     return (Math.abs(c[0] - e[0]) < .5 && Math.abs(c[1] - e[1]) < .5) || c; });
 
   await check('판: 주요 상자에 보이는 테두리가 없음(밝은 화면, 어두운 화면)', () => page.evaluate(() => {
-    const sel = '.hbtn,.scr,.tstats,.tstats div,.tile,.case,.mini,.chip,.tabs,.mode,.note,.explain,.lcase,.lplay,header';
+    const sel = '.hbtn,.scr,.tstats,.tstats div,.tile,.case,.mini,.chip,.tabs,.mode,.note,.explain,.lcase,.lplay,.lstep,.lgoal,.lwhy,.lintro,.layer,.corec,.demo,.seg,.guide,.mv,.easybtn,.praccase,.praccta,.lnext button,.lbtns button,.pen button,.sbtn,.thist-btn,.hmore,header';
     const bad = [];
     for (const theme of ['light', 'dark']) { document.documentElement.dataset.theme = theme;
       for (const v of ['timer', 'finder', 'learn']) { showView(v);
