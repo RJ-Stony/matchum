@@ -45,6 +45,17 @@ async function check(name, fn) {
     Stage.view(...Stage.VIEWS.RU, 0); showView('learn'); showView('timer'); showView('finder'); showView('timer');
     const c = Stage._cam(), e = Stage.VIEWS.RU; return (Math.abs(c[0] - e[0]) < .01 && Math.abs(c[1] - e[1]) < .01) || c; }));
 
+  await check('무대: 전환 도중 탭을 또 바꿔도 카메라가 RU로 돌아옴(모션 켬)', async () => {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    await page.evaluate(() => { showView('timer'); Stage.view(...Stage.VIEWS.RU, 0); showView('learn'); });
+    await new Promise(r => setTimeout(r, 200));
+    await page.evaluate(() => showView('timer'));
+    await new Promise(r => setTimeout(r, 1300));
+    const c = await page.evaluate(() => Stage._cam());
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    const e = await page.evaluate(() => Stage.VIEWS.RU);
+    return (Math.abs(c[0] - e[0]) < .5 && Math.abs(c[1] - e[1]) < .5) || c; });
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
