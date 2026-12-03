@@ -304,14 +304,8 @@ body.running .tpad{touch-action:none}
 .sp b{font-weight:700}
 .sp .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
 .sp .bar i{display:block;height:100%;border-radius:4px;background:var(--muted);transform-origin:left;animation:grow var(--dur-4) var(--ease-out) backwards}
-.sp.slow .bar i{background:var(--sO)}
 .sp .v{text-align:right;font-variant-numeric:tabular-nums}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.golook{border:0;background:var(--sO);color:#fff;border-radius:12px;padding:0 14px;min-height:40px;font-size:13px;font-weight:700;cursor:pointer}
-.tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;transition:opacity var(--dur-2) var(--ease-out)}
-.tstats div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
-.tstats div>span{display:block;font-size:11px;font-weight:600;color:var(--muted)}
-.tstats b{display:block;font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
 .thist{margin-top:10px;transition:opacity var(--dur-2) var(--ease-out)}
 .thist-btn{width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:40px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 /* 기록 줄: "최고 11.40 · 기록 보기 (14)". 최고 기록 숫자만 굴러간다. 0~9 띠는 글자가 아닌 그림(::before)이라 선택, 복사, 스크린리더에 잡히지 않는다 */
@@ -329,9 +323,9 @@ body.running .tpad{touch-action:none}
 .hrow2 b{font-family:"IBM Plex Mono",monospace;font-size:15px}
 .hrow2 .del{border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;min-height:32px}
 .hempty{text-align:center;color:var(--muted);font-size:13px;padding:14px 0}
-body.running .scr-ov,body.running .tstats,body.running .thist,body.running .thead .right{opacity:0;pointer-events:none}
+body.running .scr-ov,body.running .thist,body.running .thead .right{opacity:0;pointer-events:none}
 /* 재는 동안: 다른 요소는 자리를 지킨 채 흐려지고, 시간 묶음만 누른 순간부터 화면 가운데로 부드럽게 이동한다 */
-.scr-ov,.tstats,.thist,.thead .right,.thead h1,.pracbar{transition:opacity var(--dur-2) var(--ease-out)}
+.scr-ov,.thist,.thead .right,.thead h1,.pracbar{transition:opacity var(--dur-2) var(--ease-out)}
 body.running .thead h1{opacity:0}
 .tcore{display:flex;flex-direction:column;align-items:center;transform:translateY(var(--lift,0px));transition:transform var(--dur-4) var(--ease-out);will-change:transform}
 body.running .bnav{transform:translate(-50%,140%);opacity:0}
@@ -399,7 +393,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .vx em{font-style:normal;color:var(--muted)}
 .vx s{color:var(--muted)}
 .vx.bars{flex-direction:column;align-items:stretch;padding:6px 10px;gap:3px}
-.vx.bars i{display:block;height:6px;border-radius:3px;background:var(--muted)}.vx.bars i.o{background:var(--sO)}
+.vx.bars i{display:block;height:6px;border-radius:3px;background:var(--muted)}.vx.bars i.o{background:var(--hl-c)}
 .vx.chips5{gap:2px;font-size:9px;padding:0 3px}.vx.chips5 i,.vx.chips5 s{font-style:normal;padding:2px 2px;border-radius:4px;background:var(--surface);letter-spacing:-.02em}
 #hist-sheet{z-index:31}#hist-scrim{z-index:30}
 #sp-sheet{z-index:31}#sp-scrim{z-index:30}
@@ -457,12 +451,12 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .ha button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .ha button.dl{color:var(--sR)}
 .hsp{display:flex;align-items:center;gap:6px;margin-top:4px}
-.hbar{display:flex;gap:2px;width:96px;height:6px;flex:none}.hbar i{display:block;height:100%;border-radius:3px;background:var(--line)}.hbar i.o{background:var(--sO)}
+.hbar{display:flex;gap:2px;width:96px;height:6px;flex:none}.hbar i{display:block;height:100%;border-radius:3px;background:var(--line)}.hbar i.o{background:var(--hl-c)}
 .hsl{font-size:11px;color:var(--muted);white-space:nowrap}
 .hmore,.hclear{width:100%;margin-top:10px;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:42px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .hclear{border:0;color:var(--sR);margin-top:6px}
 .slownote{margin:2px 0 0;font-size:15px;font-weight:600;text-align:center;color:var(--ink)}
-.slownote b{color:var(--sO);font-weight:800}
+.slownote b{color:var(--pinkink);font-weight:800}
 .sp{grid-template-columns:48px 1fr 60px}
 #thelp-sheet .hsec{margin:20px 0 0}
 #thelp-sheet .hsec h4{font-size:14px;margin:0 0 10px;color:var(--ink)}
@@ -514,7 +508,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .chip:active{background:var(--soft)}
 .themebtn svg{width:17px;height:17px}
 html{transition:background-color var(--dur-2) var(--ease-out)}
-body,header,.tabs,.tstats div{transition:background-color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out)}
+body,header,.tabs{transition:background-color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out)}
 .tile,.case,.mini,.chip,.hbtn{transition:background-color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),var(--press)}
 body{transition:background-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
 html{background:var(--bg)}
@@ -594,8 +588,6 @@ html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 �
 .newbest{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--pinkink);background:color-mix(in srgb,var(--hl-c) 22%,var(--surface));border-radius:999px;padding:3px 12px;animation:pop var(--dur-3) var(--ease-spring)}
 .tresult>*{animation:rise var(--dur-2) var(--ease-out) backwards}
 .tresult>*:nth-child(2){animation-delay:60ms}.tresult>*:nth-child(3){animation-delay:120ms}
-.tstats div{transition:background-color var(--dur-3) var(--ease-out)}
-.tstats b{height:1.3em;line-height:1.3em;overflow:hidden}
 .od{display:inline-block;height:1.3em;overflow:hidden;vertical-align:top}
 .od i{display:block;height:1.3em;line-height:1.3em;font-style:normal} /* 자리 상자는 한 줄 높이. 0~9 띠(::before)만 위아래로 굴러간다 */
 .od i::before{display:block;transform:translateY(calc(var(--n) * -1.3em));transition:transform var(--dur-4) var(--ease-out)}
@@ -617,7 +609,7 @@ body.running .tpad{transition:none}
 .pen button.pmain{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 body.running .pracbar{opacity:0;pointer-events:none}
 .pracbar{transition:opacity var(--dur-2) var(--ease-out),max-height var(--dur-3) var(--ease-out),margin var(--dur-3) var(--ease-out),padding var(--dur-3) var(--ease-out);max-height:80px}
-body.prac .tstats,body.prac .thist{display:none}
+body.prac .thist{display:none}
 .tresult{transition:opacity var(--dur-2) var(--ease-out)}
 .tresult.faded{opacity:0;visibility:hidden;transition:opacity var(--dur-1) var(--ease-out),visibility 0s linear var(--dur-1)}
 .tresult.faded *{animation:none!important}
@@ -632,18 +624,15 @@ body.prac .tstats,body.prac .thist{display:none}
 .segs{width:100%;max-width:340px}
 .segbar{display:flex;gap:3px;height:10px}
 .segbar i{display:block;border-radius:5px;background:var(--line);transform-origin:left;animation:grow var(--dur-3) var(--ease-out) backwards}
-.segbar i.o{background:var(--sO)}
+.segbar i{background:color-mix(in srgb,var(--muted) 34%,transparent)}.segbar i.o{background:var(--hl-c)} /* 가장 오래 걸린 구간만 파스텔 분홍, 나머지는 옅은 회색 */
 .seglb{display:flex;gap:3px;margin-top:6px}
 .seglb span{display:flex;flex-direction:column;align-items:center;min-width:0;font-size:11px;color:var(--muted);line-height:1.3}
 .seglb b{font-weight:700}.seglb em{font-style:normal;font-size:11px}
-.seglb span.o{color:var(--sO)}
+.seglb span.o{color:var(--pinkink)}
 .praccta{width:100%;max-width:340px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);font-size:14px;font-weight:600;text-align:left}
-.praccta b{color:var(--sO);font-weight:800}
-.praccta .go{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--sO);white-space:nowrap}
+.praccta b{color:var(--pinkink);font-weight:800}
+.praccta .go{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--pinkink);white-space:nowrap}
 .praccta .go svg{width:14px;height:14px}
-.pen.pensm{gap:4px}
-.pen.pensm button{min-height:30px;padding:0 10px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;border-radius:10px}
-.pen.pensm button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 /* 타이머 화면 여백 정리 */
 #timerview{padding:14px 18px 28px}
 .thead{margin:0 0 18px}
@@ -652,10 +641,6 @@ body.prac .tstats,body.prac .thist{display:none}
 .segs{margin-top:2px}
 .seglb{margin-top:8px}
 .newbest{margin-bottom:2px}
-.pen.pensm{margin-top:-4px}
-.tstats{gap:8px}
-.tstats div{padding:12px 6px;border-radius:14px}
-.tstats b{margin-top:4px}
 .thist{margin-top:10px}
 .thist-btn{min-height:46px;border-radius:14px}
 .pracbar{margin:0 0 14px}
@@ -768,11 +753,10 @@ html.touch :focus-visible{outline:none}
 :is(button,.tile,.case,.lcase,.lstep,.chip,.mini,.mv,.praccase,.praccta):not(:disabled):not(.hrm):active{scale:.97;transition:scale var(--dur-1) var(--ease-out)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}*:active{scale:none!important}}
 /* ---------- 판: 상자 테두리 없이 면 색으로만 구분한다. 목록 행 사이 구분선(.hrow, .hrow2, .hr, .tdefs, .tvis>div, .altrow)은 남긴다 ---------- */
-.mode,.tabs,.explain,.chip,.help,.note,.tile,.case,.nm span,.mini,.hbtn,.mv,.guide,.rotbadge span,.restart,.simbtn.on,.sbtn,.pracpanel,.pen button,.tstats div,.thist-btn,.easybtn,.seg,.corec,.layer,.demo,.hmore,.hclear,.lintro,.lcase,.lplay,.lbtns button,.praccase,.praccta,.altsim,.again,.lstep,.lnext button,.ha button,.tvis{border-color:transparent}
+.mode,.tabs,.explain,.chip,.help,.note,.tile,.case,.nm span,.mini,.hbtn,.mv,.guide,.rotbadge span,.restart,.simbtn.on,.sbtn,.pracpanel,.pen button,.thist-btn,.easybtn,.seg,.corec,.layer,.demo,.hmore,.hclear,.lintro,.lcase,.lplay,.lbtns button,.praccase,.praccta,.altsim,.again,.lstep,.lnext button,.ha button,.tvis{border-color:transparent}
 header{border-bottom-color:transparent}
 .pracpanel,.tile,.case,.explain,.note,.lplay,.lintro,.demo{border-radius:18px}
 .hbtn{border-radius:999px;background:var(--surface)}
-.tstats{background:var(--surface);border-radius:18px;padding:4px;gap:0}.tstats div{background:transparent}
 .again{background:var(--surface)}
 /* ---------- 큐브 무대 ---------- */
 .stage{position:relative;height:var(--stage-h,280px);border-radius:28px;overflow:hidden;background:var(--stage-bg);user-select:none;-webkit-user-select:none;margin:0 0 14px}
@@ -855,7 +839,7 @@ main{padding:var(--gap-m) var(--gutter) 0}
 /* 글줄: 본문은 끝줄에 한 낱말만 남지 않게(pretty), 장면 문장과 제목은 줄 길이를 고르게(balance). 버튼, 칩, 알약은 한 줄로 */
 p,li,.lfirst,.tx span,.hsec p,.note,.explain p,.reshint,.rotnote,.mapintro p,.cx-note,.lmove .tx{text-wrap:pretty}
 h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance}
-.lsbtns button,.lbtns button,.lnext button,.lcont,.lskip,.btn,.pen button,.ha button,.thist-btn,.hmore,.hclear,.restart,.altbtns button,.pa-open,.pa-sim,.pa-hide,.close,.linkbtn,.seg button,.bnav button,.hbtn,.lprog i,.bpill,.newbest,.again,.easybtn,.simbtn,.lstep,.golook,.pracbar button,.sbtn{white-space:nowrap}
+.lsbtns button,.lbtns button,.lnext button,.lcont,.lskip,.btn,.pen button,.ha button,.thist-btn,.hmore,.hclear,.restart,.altbtns button,.pa-open,.pa-sim,.pa-hide,.close,.linkbtn,.seg button,.bnav button,.hbtn,.lprog i,.bpill,.newbest,.again,.easybtn,.simbtn,.lstep,.pracbar button,.sbtn{white-space:nowrap}
 .lsbtns button,.lbtns button,.lnext button{padding:0 6px;min-width:0}
 .lsbtns button{flex:1 0 auto;padding:0 12px}
 @media (max-width:374px){.lsbtns button,.lbtns button,.lnext button{font-size:13px}.lstep{font-size:14px}.larrow svg{width:96px;height:96px}}
@@ -2067,7 +2051,7 @@ function tResult(){const box=$('t-result');
     h+=`<div class="segs"><div class="segbar">${sg.map((x,i)=>`<i class="${i===slow?'o':''}" style="flex:${Math.max(x.v,tot*0.04)};animation-delay:${i*70}ms"></i>`).join('')}</div>
       <div class="seglb">${sg.map((x,i)=>`<span class="${i===slow?'o':''}" style="flex:${Math.max(x.v,tot*0.04)}"><b>${x.n}</b><em class="mono">${fmtT(x.v)}</em></span>`).join('')}</div></div>
       `+(STAGE.includes(sg[slow].n)?`<button class="praccta" data-prac="${sg[slow].n}"><span><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</span><span class="go">연습하기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`:`<p class="slownote"><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</p>`);}
-  h+=`<div class="pen pensm"><button data-pen="2" aria-pressed="${sv.pen===2}">+2</button><button data-pen="DNF" aria-pressed="${sv.pen==='DNF'}">DNF</button><button data-pen="del">삭제</button></div>`;
+  h+=`<div class="ha"><button data-pen="2" aria-pressed="${sv.pen===2}">+2</button><button data-pen="DNF" aria-pressed="${sv.pen==='DNF'}">DNF</button><button class="dl" data-pen="del">지우기</button></div>`;
   box.innerHTML=h;}
 $('t-result').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.stopPropagation();});
 $('t-result').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const sv=T.solves[T.solves.length-1];

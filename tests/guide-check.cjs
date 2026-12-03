@@ -57,7 +57,7 @@ async function check(name, fn) {
     return (Math.abs(c[0] - e[0]) < .5 && Math.abs(c[1] - e[1]) < .5) || c; });
 
   await check('판: 주요 상자에 보이는 테두리가 없음(밝은 화면, 어두운 화면)', () => page.evaluate(() => {
-    const sel = '.hbtn,.scr,.tstats,.tstats div,.tile,.case,.mini,.chip,.tabs,.mode,.note,.explain,.lcase,.lplay,.lstep,.lgoal,.lwhy,.lintro,.layer,.corec,.demo,.seg,.guide,.mv,.easybtn,.praccase,.praccta,.lnext button,.lbtns button,.pen button,.sbtn,.thist-btn,.hmore,header';
+    const sel = '.hbtn,.scr,.tile,.case,.mini,.chip,.tabs,.mode,.note,.explain,.lcase,.lplay,.lstep,.lgoal,.lwhy,.lintro,.layer,.corec,.demo,.seg,.guide,.mv,.easybtn,.praccase,.praccta,.lnext button,.lbtns button,.pen button,.sbtn,.thist-btn,.hmore,header';
     const bad = [];
     for (const theme of ['light', 'dark']) { document.documentElement.dataset.theme = theme;
       for (const v of ['timer', 'finder', 'learn']) { showView(v);
@@ -338,6 +338,8 @@ async function check(name, fn) {
     showView('timer'); const now = Date.now(); T.solves = []; for (let i = 0; i < 14; i++) T.solves.push({ t: 14000 - i * 150 + (i % 3) * 400, pen: 0, at: now - (14 - i) * 3600e3 }); tStats();
     await at('타이머', TV, TV);
     T.prac = null; T.state = 'run'; T.t0 = performance.now() - 12345; stopRun(); await at('타이머 결과', TV, TV);
+    T.split = true; T._ss = 'full'; T.splitSet = 'full'; T.state = 'run'; T.t0 = performance.now() - 9870; T.splits = [1620, 5130, 7400]; stopRun(); T._justStopped = false; T.split = false; delete T._ss; await wait(30);
+    if (!document.querySelector('#t-result .newbest') || !document.querySelector('#t-result .praccta')) out.push(['타이머 결과 전체', '준비', 'no newbest/praccta']); await at('타이머 결과 전체(최고 기록, 구간, 연습 카드, 벌점 줄)', TV, TV);
     openHist(); await wait(30); await at('기록 시트', document.getElementById('histwrap')); document.querySelector('#histwrap .hrm').click(); await at('기록 시트 펼침', document.getElementById('histwrap')); closeHist(); T.solves = []; tStats();
     // (d) 큐브 판 좌우 여백이 세 탭에서 같고 16px
     const m = {}; for (const v of ['timer', 'learn', 'finder']) { showView(v); const r = document.querySelector('.stage').getBoundingClientRect(); m[v] = [Math.round(r.left), Math.round(innerWidth - r.right)]; }
@@ -623,6 +625,18 @@ async function check(name, fn) {
         learnStep = 2; learnScene = 0; renderLearn(); r.normal = getComputedStyle(document.querySelector('.lstx')).fontSize === '17px'; learnStep = null; renderLearn(); showView('timer'); return r; }); }
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     return Object.values(out).every(o => Object.values(o).every(Boolean)) || out; });
+
+  await check('타이머 결과: 가장 오래 걸린 구간은 파스텔 분홍(막대 --hl-c, 글자 --pinkink), 나머지 회색, 쨍한 주황 없음, "+2 / DNF / 지우기" 알약(누르는 영역 44px), .tstats CSS 없음', () => page.evaluate(async src => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, tokc = n => { const d = document.createElement('i'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+    showView('timer'); T.prac = null; T.solves = [{ t: 15000, pen: 0 }]; T.split = true; T._ss = 'full'; T.splitSet = 'full'; T.state = 'run'; T.t0 = performance.now() - 9870; T.splits = [1620, 5130, 7400]; stopRun(); T._justStopped = false; T.split = false; delete T._ss; await wait(30);
+    const box = document.getElementById('t-result'), pink = tokc('--hl-c'), ink = tokc('--pinkink'), orange = tokc('--sO');
+    r.bar = getComputedStyle(box.querySelector('.segbar i.o')).backgroundColor === pink; r.others = [...box.querySelectorAll('.segbar i:not(.o)')].every(i => getComputedStyle(i).backgroundColor !== pink);
+    r.lb = getComputedStyle(box.querySelector('.seglb span.o')).color === ink; r.cta = getComputedStyle(box.querySelector('.praccta b')).color === ink && getComputedStyle(box.querySelector('.praccta .go')).color === ink;
+    r.noOrange = [...box.querySelectorAll('*')].every(el => { const c = getComputedStyle(el); return c.color !== orange && c.backgroundColor !== orange; });
+    const pb = [...box.querySelectorAll('.ha button')]; r.pens = pb.map(b => b.textContent).join('/') === '+2/DNF/지우기';
+    const d = pb[1], b = d.getBoundingClientRect(), cx = b.left + b.width / 2; r.hit = document.elementFromPoint(cx, b.top - 4.5) === d && document.elementFromPoint(cx, b.bottom + 4.5) === d && Math.round(b.height) === 34;
+    r.noTstats = !src.includes('.tstats');
+    pb[2].click(); r.del = T.solves.length === 1; T.solves = []; T.state = 'idle'; tStats(); tResult(); tHint(); return Object.values(r).every(Boolean) || r; }, SRC));
 
   /* CHECKS */
 
