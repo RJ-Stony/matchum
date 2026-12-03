@@ -113,15 +113,33 @@ async function check(name, fn) {
     const bad = []; for (const s in SC) SC[s].forEach((x, k) => { if (!done(apply(apply(scStart(x), x.m), restOf(x)))) bad.push([s, k]); }); return bad.length === 0 || bad; }));
   await check('가이드 문구: CONTEXT.md 피할 말이 없음', () => page.evaluate(() => {
     const AVOID = ['가운데 칸', '향해 있어요', '보는 쪽', '옆을 보면', '뒤집', '비틀', '다시 잡기', '1번째', '2번째', '3번째', '눕히기', '세우기', '가운데 한 칸뿐', '돌려 잡'];
-    const all = JSON.stringify(LEARN) + JSON.stringify(SC) + JSON.stringify(KO_MOVE) + moveKo('y2'); const hit = AVOID.filter(w => all.includes(w)); return hit.length === 0 || hit; }));
+    const all = JSON.stringify(LEARN) + JSON.stringify(SC) + JSON.stringify(SC_PREV) + KEY_LINE + JSON.stringify(KO_MOVE) + moveKo('y2'); const hit = AVOID.filter(w => all.includes(w)); return hit.length === 0 || hit; }));
   await check('5, 7단계 자리 바꾸기 장면에 화살표 그림', () => page.evaluate(async () => {
-    showView('learn'); const r = []; for (const [s, k] of [[5, 2], [7, 2]]) { learnStep = s; learnScene = k; renderLearn(); await new Promise(z => setTimeout(z, 900)); r.push(!!document.querySelector('#larrow svg path')); } return r.every(Boolean) || r; }));
+    showView('learn'); const r = []; for (const [s, k] of [[5, 2], [7, 2]]) { learnStep = s; learnScene = k; renderLearn(); for (let w = 0; w < 40 && !document.querySelector('#larrow svg path'); w++) await new Promise(z => setTimeout(z, 50)); r.push(!!document.querySelector('#larrow svg path')); } return r.every(Boolean) || r; }));
   await check('3, 7단계 첫 장면에 앞 단계 다시 보기 카드', () => page.evaluate(() => {
     showView('learn'); const r = []; for (const s of [3, 7]) { learnStep = s; learnScene = 0; renderLearn(); r.push(!!document.querySelector('.lprev svg')); } return r.every(Boolean) || r; }));
   await check('4단계 마지막 장면 뒤 핵심 문장', () => page.evaluate(() => {
     showView('learn'); learnStep = 4; learnScene = SC[4].length; renderLearn(); return (document.querySelector('.lkey') || {}).textContent?.includes('바꾼 곳만 달라져요') || 'no key'; }));
   await check('장면을 다 보면 상황 카드 목록', () => page.evaluate(() => {
     showView('learn'); learnStep = 2; learnScene = learnSceneCount(2); renderLearn(); return document.querySelectorAll('.lcase').length === LEARN[1].cases.length || 'no cases'; }));
+
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  try {
+    await check('모션 켜고: 장면을 빨리 넘기면 새 장면만 재생', async () => {
+      await page.evaluate(() => { showView('learn'); learnStep = 2; learnScene = 0; renderLearn(); setTimeout(() => { learnScene = 2; renderLearn(); }, 150); });
+      await new Promise(r => setTimeout(r, 3200));
+      return page.evaluate(() => { const x = SC[2][2]; const want = JSON.stringify(apply(apply(scStart(x), x.m), '')); return JSON.stringify(Stage.state()) === want || 'stale scene'; }); });
+    await check('모션 켜고: 센터 장면 뒤 다음 장면에 흐려짐이 남지 않음', async () => {
+      await page.evaluate(() => { showView('learn'); learnStep = 1; learnScene = 0; renderLearn(); });
+      await new Promise(r => setTimeout(r, 700));
+      await page.evaluate(() => { learnScene = 1; renderLearn(); });
+      await new Promise(r => setTimeout(r, 1000));
+      return page.evaluate(() => { const o = [...document.querySelectorAll('#learnview .st-sc [class*=face], #learnview .st-sc *')].map(e => +getComputedStyle(e).opacity).filter(v => v < .95); return o.length === 0 || o.length; }); });
+    await check('모션 켜고: 장면 도중 타이머로 가도 타이머 무대가 그대로', async () => {
+      await page.evaluate(() => { showView('learn'); learnStep = 2; learnScene = 0; renderLearn(); setTimeout(() => showView('timer'), 200); });
+      await new Promise(r => setTimeout(r, 3200));
+      return page.evaluate(() => JSON.stringify(Stage.state()) === JSON.stringify(apply(solved(), 'z2 ' + T.scr)) || 'timer stage changed'); });
+  } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); }
 
   /* CHECKS */
 

@@ -1583,6 +1583,7 @@ const Stage=(()=>{
         f.d.style.filter=`brightness(${(.42+.78*d+.25*Math.pow(d,12)).toFixed(3)})`+(q.dim>.01?` grayscale(${q.dim.toFixed(2)})`:'');f.d.style.opacity=(1-.6*q.dim).toFixed(2);}}
     floor.style.transform=`scale(${(1+mx*.8).toFixed(3)},${(1+mx*.3).toFixed(3)})`;floor.style.opacity=(1-mx*.5).toFixed(2);}
   function paint(){const at=lookup(st);for(const q of cubies)for(const f of q.faces)if(f.i){const c=at(q.p,f.n);f.i.style.background=c?(tint?tint(q.p,f.n,c):COL[c]):'transparent';}}
+  let fgen=0;
   const tween=(ms,fn,g)=>new Promise(res=>{if(reduce()||!ms){fn(1);render();res(true);return;}const t0=performance.now();
     const f=now=>{if(g!==undefined&&g!==gen){res(false);return;}const k=Math.min(1,(now-t0)/ms);fn(k);render();if(k<1)requestAnimationFrame(f);else res(true);};requestAnimationFrame(f);});
   const endBurst=snap=>{if(home===null)return;bt++;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;if(snap)cy=home;home=null;}; // 흩어지는 중이면 멈추고 처음 각도로(snap) 또는 지금 각도에 둔다
@@ -1592,19 +1593,19 @@ const Stage=(()=>{
   const up=()=>{dr=null;};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
   const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[34,-38]},
     mount(slot){if(slot&&el.parentNode!==slot)slot.appendChild(el);render();},
-    show(s,t){gen++;st=clone(s);tint=t||null;cubies.forEach(q=>q.Q=null);paint();render();},
+    show(s,t){gen++;fgen++;cubies.forEach(q=>{q.dim=0;q.lift=0;});st=clone(s);tint=t||null;cubies.forEach(q=>q.Q=null);paint();render();},
     state:()=>clone(st),
     async turn(tok,ms=520){const g=gen;const {axis,test,th}=moveInfo(tok);const layer=cubies.filter(q=>test(q.p));
       const ok=await tween(ms,k=>{const a=k<1?th*back(k):th;layer.forEach(q=>q.Q=k<1?R3(axis,a):null);},g);
       layer.forEach(q=>q.Q=null);if(!ok||g!==gen){render();return false;}apply(st,tok);paint();render();return true;},
     async play(toks,ms){const g=gen;for(const t of toks){if(g!==gen)return false;if(!await API.turn(t,ms))return false;}return true;},
-    stop(){gen++;cubies.forEach(q=>q.Q=null);endBurst(true);render();},
+    stop(){gen++;fgen++;cubies.forEach(q=>{q.Q=null;q.dim=0;q.lift=0;});endBurst(true);render();},
     view(x,y,ms=500){const g=gen,a=cx,b=cy;return tween(ms,k=>{const e=io(k);cx=a+(x-a)*e;cy=b+(y-b)*e;},g);},
     async burst(dy=360,ms=900){const my=++bt;if(home===null)home=cy;const y0=home;cubies.forEach(q=>{q.ax=unit();q.ex=0;q.spin=I3;});
       await tween(ms,k=>{if(my!==bt)return;const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=k<1?y0+dy*io(k):((y0+dy+180)%360+360)%360-180;cs=1-.12*s;});
       if(my!==bt)return;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;home=null;render();},
-    focus(fn,ms=500){const from=cubies.map(q=>[q.dim,q.lift]);
-      return tween(ms,k=>{const e=io(k);cubies.forEach((q,i)=>{const on=fn?!!fn(q.p):false;q.dim=from[i][0]+((fn&&!on?.85:0)-from[i][0])*e;q.lift=from[i][1]+((on?.2:0)-from[i][1])*e;});});},
+    focus(fn,ms=500){const g=++fgen,from=cubies.map(q=>[q.dim,q.lift]);
+      return tween(ms,k=>{if(g!==fgen)return;const e=io(k);cubies.forEach((q,i)=>{const on=fn?!!fn(q.p):false;q.dim=from[i][0]+((fn&&!on?.85:0)-from[i][0])*e;q.lift=from[i][1]+((on?.2:0)-from[i][1])*e;});});},
     solving(on){if(on===sol)return Promise.resolve();sol=on;
       if(on){if(reduce())return Promise.resolve();cubies.forEach(q=>q.ax=unit());const t0=performance.now(),y0=cy;
         const f=now=>{if(!sol)return;const s=(now-t0)/1000,e=io(Math.min(1,s/.7));cubies.forEach(q=>{q.ex=1.2*e*(.7+.6*Math.abs(q.ax[1]));q.ang=s*1.2;q.spin=RA(q.ax,q.ang);});cy=y0+s*40;cs=1-.25*e;render();requestAnimationFrame(f);};
@@ -1729,7 +1730,7 @@ const SC={
  7:[{full:F7,m:"x' R2",t:'큐브를 눕혀서 잡고 오른쪽 면을 두 번 돌리면, **바꿀 코너들이 한쪽에 모여요.**',k:'c',side:'RU'},
     {full:F7,pre:"x' R2",m:"U2 R D R' U2 R D'",t:'거기서 **치워 두고, 넣고, 되돌려요.**',k:'c',side:'RU'},
     {full:F7,m:F7,t:'처음에 두 번 돌린 것까지 되돌리면 **노란색 코너 셋만** 자리를 바꿔요.',k:'c',side:'TOP',arrows:true}]};
-const SC_PREV={3:[2,'2단계에서 코너를 넣던 동작이에요'],7:[6,'6단계에서 코너를 비틀던 동작이에요']};
+const SC_PREV={3:[2,'2단계에서 코너를 넣던 동작이에요'],7:[6,'6단계에서 노란색 코너를 윗면으로 올리던 동작이에요']};
 const KEY_LINE='움직인 건 꼭 되돌려요. 되돌리기 전에 하나만 바꿔 두면, 바꾼 곳만 달라져요.',KEY_AFTER=4;
 const tk=a=>a.split(' ').filter(Boolean);
 function scStart(s){return apply(apply(solved(),invert(s.full)),s.pre||'');}
@@ -1746,8 +1747,7 @@ function miniLoop(el,step){const c=LEARN[step-1].cases[0],toks=learnToks(c).toks
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=learnFig(solved(),null,0,step,c.side||'RU');return ()=>{};}
   loop();return ()=>{dead=true;clearTimeout(tm);cancelAnimationFrame(raf);};}
 /* 자리 바꾸기 화살표: 장면 전후로 윗면 조각이 어디서 어디로 갔는지 위에서 본 3x3 그림에 화살표로 */
-function swapArrows(before,after,kind){const at=lookup(before);const key=q=>q.c;const pos=st=>{const m={};for(const q of st)if(q.p[1]===1&&q.n[1]===1)m[q.p.join()]=q;return m;};
-  const ids=st=>{const m={};const l=lookup(st);for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){if(!x&&!z)continue;const p=[x,1,z];const cs=[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(n=>l(p,n)).filter(Boolean).sort().join('');m[cs]=p;}return m;};
+function swapArrows(before,after,kind){  const ids=st=>{const m={};const l=lookup(st);for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){if(!x&&!z)continue;const p=[x,1,z];const cs=[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(n=>l(p,n)).filter(Boolean).sort().join('');m[cs]=p;}return m;};
   const A=ids(before),B=ids(after),cx=x=>18+(x+1)*28,cy=z=>18+(z+1)*28;let o='<svg viewBox="0 0 92 92" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ink)"/></marker></defs>';
   const mv=[],hot=new Set();for(const k in A){const p=A[k],q=B[k];if(!q||p.join()===q.join())continue;if(kind&&(p[0]===0||p[2]===0)!==(kind==='e'))continue;mv.push([p,q]);hot.add(p[0]+','+p[2]);hot.add(q[0]+','+q[2]);}
   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)o+=`<rect x="${cx(x)-12}" y="${cy(z)-12}" width="24" height="24" rx="5" fill="${COL[lookup(after)([x,1,z],[0,1,0])]}"${hot.has(x+','+z)?'':' opacity=".35"'}/>`;
@@ -1756,13 +1756,14 @@ function swapArrows(before,after,kind){const at=lookup(before);const key=q=>q.c;
     const a1=[x1+ux*9,y1+uy*9],a2=[x2-ux*10,y2-uy*10];
     o+=`<path d="M${a1[0].toFixed(1)} ${a1[1].toFixed(1)}Q${(mx+nx*20).toFixed(1)} ${(my+ny*20).toFixed(1)} ${a2[0].toFixed(1)} ${a2[1].toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>`;}
   return o+'</svg>';}
-async function scPlay(){const s=SC[learnStep]?.[learnScene];if(!s)return;const st=scStart(s);Stage.show(st,learnTint(learnStep,st));Stage.view(...Stage.VIEWS[s.side]);
+let scTok=0;
+async function scPlay(){const s=SC[learnStep]?.[learnScene];if(!s)return;const my=++scTok,live=()=>my===scTok&&view==='learn';const st=scStart(s);Stage.show(st,learnTint(learnStep,st));Stage.view(...Stage.VIEWS[s.side]);Stage.focus(null,0);
   document.querySelectorAll('.lscene .hl').forEach(m=>m.classList.remove('on'));
-  await new Promise(r=>setTimeout(r,450));const ok=await Stage.play(tk(s.m),560);
-  if(ok&&SC[learnStep]?.[learnScene]===s){const now=Stage.state();Stage.show(now,learnTint(learnStep,now));document.querySelectorAll('.lscene .hl').forEach(m=>m.classList.add('on'));
+  await new Promise(r=>setTimeout(r,450));if(!live())return;const ok=await Stage.play(tk(s.m),560);
+  if(ok&&live()&&SC[learnStep]?.[learnScene]===s){const now=Stage.state();Stage.show(now,learnTint(learnStep,now));document.querySelectorAll('.lscene .hl').forEach(m=>m.classList.add('on'));
     if(s.arrows&&$('larrow'))$('larrow').innerHTML=swapArrows(apply(solved(),invert(s.full)),solved(),s.k);
     if(s.focus==='center')Stage.focus(p=>p.filter(v=>v).length===1);}}
-function learnStop(){clearTimeout(LP.timer);LP.playing=false;Stage.stop();Stage.focus(null,0);if(miniStop){miniStop();miniStop=null;}}
+function learnStop(){scTok++;clearTimeout(LP.timer);LP.playing=false;Stage.stop();Stage.focus(null,0);if(miniStop){miniStop();miniStop=null;}}
 function renderLearn(){learnStop();const m=$('learn');let h='';
   if(learnStep===null){
     h+=`<div class="lintro enter"><b>공식을 외우지 않고 원리로 맞춰요</b><div class="lprin"><span>치워 두고</span><span>넣고</span><span>되돌리기</span></div><p>움직인 건 꼭 되돌려요. 되돌리기 전에 하나만 바꿔 두면, 바꾼 곳만 달라져요. 일곱 단계 모두 이 원리 하나로 이어져요.</p></div><div class="lsteps">`;
