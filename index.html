@@ -309,6 +309,16 @@ body.running .tpad{touch-action:none}
 .tstats b{display:block;font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
 .thist{margin-top:10px;transition:opacity var(--dur-2) var(--ease-out)}
 .thist-btn{width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:40px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+/* 기록 줄: "최고 11.40 · 기록 보기 (14)". 최고 기록 숫자만 굴러간다. 0~9 띠는 글자가 아닌 그림(::before)이라 선택, 복사, 스크린리더에 잡히지 않는다 */
+.thist-btn{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);color:var(--muted)}
+.thist-btn .tbl{color:var(--muted)}
+.thist-btn .tbest{display:inline-flex;height:1.3em;line-height:1.3em;overflow:hidden;color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.thist-btn .tsep{opacity:.6}
+.odo{display:inline-flex;user-select:none;-webkit-user-select:none}
+.odc::before{content:attr(data-c)}
+.od i::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre}
+.od{user-select:none;-webkit-user-select:none}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 .hrow2{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}
 .hrow2 .no{color:var(--muted);font-variant-numeric:tabular-nums}
 .hrow2 b{font-family:"IBM Plex Mono",monospace;font-size:15px}
@@ -326,9 +336,21 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .tdefs div{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.55;align-items:baseline}
 .tdefs b{font-weight:700}
 .tdefs span{color:var(--muted)}
-.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:19;transform:translateY(12px);opacity:0;pointer-events:none;max-width:420px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:1.5;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px -10px rgba(0,0,0,.5);transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out);text-align:center}
-.toast.on{opacity:1;transform:none}
-.toast b{font-weight:700}
+/* 토스트: 화면 위에서 내려오는 알약 하나. 등장은 스프링(튕김은 20px 거리의 몇 px), 퇴장은 빠르게 ease-in */
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));z-index:40;width:max-content;max-width:min(420px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:9px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:1.4;text-align:left;box-shadow:0 10px 28px -12px rgba(0,0,0,.55);transform:translate(-50%,-20px);opacity:0;pointer-events:none;transition:transform var(--dur-2) var(--ease-in),opacity var(--dur-2) var(--ease-in)}
+.toast.on{transform:translate(-50%,0);opacity:1;transition:transform var(--dur-3) var(--ease-spring),opacity var(--dur-2) var(--ease-out)}
+.toast.on.act{pointer-events:auto}
+.toast.ic{padding-left:8px}
+.toast b{font-weight:700;display:block}
+.toast .ttx{min-width:0}
+.toast .tl2{display:block;font-size:12px;opacity:.72;margin-top:1px}
+.toast.act{gap:8px;padding-right:16px}
+.toast .tic{position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--bg) 14%,transparent);display:grid;place-items:center}
+.toast .tic svg{width:17px;height:17px;transform:rotate(-18deg) scale(.7);transition:transform var(--dur-3) var(--ease-spring) var(--dur-1)}
+.toast.on .tic svg{transform:none}
+.toast .tdot{position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 2px var(--ink)}
+.toast .tdot.on{background:var(--hl-c)}
+.toast .tact{flex:none;border:0;border-radius:999px;background:color-mix(in srgb,var(--bg) 16%,transparent);color:inherit;font-size:12px;font-weight:700;min-height:32px;padding:0 11px;margin-right:-8px;cursor:pointer;white-space:nowrap}
 .easy{margin:18px 0 0;padding:14px;border-radius:16px;background:var(--soft)}
 .easy-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
 .easy-h b{font-size:15px}.easy-h span{font-size:12px;color:var(--muted)}
@@ -375,6 +397,26 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .vx.bars i{display:block;height:6px;border-radius:3px;background:var(--muted)}.vx.bars i.o{background:var(--sO)}
 .vx.chips5{gap:2px;font-size:9px;padding:0 3px}.vx.chips5 i,.vx.chips5 s{font-style:normal;padding:2px 2px;border-radius:4px;background:var(--surface);letter-spacing:-.02em}
 #hist-sheet{z-index:31}#hist-scrim{z-index:30}
+#sp-sheet{z-index:31}#sp-scrim{z-index:30}
+.sp-intro{margin:2px 0 var(--gap-m,14px);font-size:13px;color:var(--muted)}
+.splist{display:grid;border-top:1px solid var(--line)}
+.sprow{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer;transition:background-color var(--dur-2) var(--ease-out),var(--press)}
+.spt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.spt b{font-size:15px}.spt span{font-size:12px;color:var(--muted)}
+.spseg{flex:none;display:flex;gap:3px;width:52px;height:6px}
+.spseg i{flex:1;border-radius:3px;background:color-mix(in srgb,var(--ink) 14%,transparent);transition:background-color var(--dur-2) var(--ease-out)}
+.sprow[aria-checked="true"] .spseg i{background:var(--hl-c)}
+.spck{flex:none;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,transparent);transition:background-color var(--dur-2) var(--ease-out)}
+.sprow[aria-checked="true"] .spck{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+:root[data-theme="dark"] .sprow[aria-checked="true"] .spck{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%230F1114' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.spsw{display:flex;align-items:center;gap:14px;margin:var(--gap-l,24px) 0 var(--gap-s,8px);padding:14px 16px;border-radius:18px;background:var(--surface)}
+.spsw .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.spsw .tx b{font-size:15px}.spsw .tx span{font-size:13px;color:var(--muted);line-height:1.5;text-wrap:pretty}
+.sw{flex:none;position:relative;width:50px;height:30px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);cursor:pointer;transition:background-color var(--dur-2) var(--ease-out),var(--press)}
+.sw i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform var(--dur-2) var(--ease-spring),background-color var(--dur-2) var(--ease-out)}
+.sw[aria-checked="true"]{background:var(--ink)}
+.sw[aria-checked="true"] i{transform:translateX(20px);background:var(--bg)}
+#t-split{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .hsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px}
 .hsum div{background:var(--surface);border-radius:18px;padding:12px 14px}.hsum span{display:block;font-size:11px;font-weight:600;color:var(--muted)}.hsum b{display:block;margin-top:2px;font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
 .hchart{background:var(--surface);border-radius:18px;padding:10px 12px 8px;margin:0 0 6px}
@@ -428,6 +470,13 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 #thelp-sheet .demo-cap{color:var(--ink);margin:14px 0 0;padding:12px 14px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600;text-align:center;line-height:1.5;transition:opacity var(--dur-2) var(--ease-out)}
 #thelp-sheet .hsec+.hsec{margin-top:28px}
 .demo-steps{margin-top:12px}
+.demo-steps{grid-template-columns:1fr;gap:2px}
+.demo-steps li{display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;font-weight:500;line-height:1.45;padding:9px 10px;border-radius:12px;background:transparent;color:var(--muted)}
+.demo-steps li::before{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:12px;font-weight:700;opacity:1;transition:background var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out)}
+.demo-steps li.on{background:var(--soft);color:var(--ink);font-weight:600}
+.demo-steps li.on::before{background:var(--ink);color:var(--bg)}
+#thelpwrap.open .demo-steps li{animation:rise var(--dur-3) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * 30ms + var(--dur-2))}
+.tvis .tx span{text-wrap:pretty}
 .tvis{border-top:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .tvis>div{grid-template-columns:84px 1fr;gap:12px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
 .tvis>div:last-child{border-bottom:0}
@@ -524,8 +573,8 @@ html{background:var(--bg)}
 @media (prefers-reduced-motion: reduce){.hl{transition:none}}
 /* 공식 같은 시트가 열려 있는 동안 헤더와 아래 메뉴바를 밀어 넣고, 닫히면 다시 꺼낸다 */
 header{transition:background-color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
-body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open) header{transform:translateY(-100%);opacity:0;pointer-events:none}
-body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open) .bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open,#spwrap.open) header{transform:translateY(-100%);opacity:0;pointer-events:none}
+body:has(#sheetwrap.open,#thelpwrap.open,#histwrap.open,#helpwrap.open,#spwrap.open) .bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 보이지 않게, 준비된 뒤 한 번에 보여준다 */
 .thold{width:120px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px;opacity:0;transition:opacity var(--dur-1) var(--ease-out)}
 .thold i{display:block;height:100%;width:0;background:var(--sR);border-radius:2px}
@@ -541,8 +590,9 @@ html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 �
 .tstats div{transition:background-color var(--dur-3) var(--ease-out)}
 .tstats b{height:1.3em;line-height:1.3em;overflow:hidden}
 .od{display:inline-block;height:1.3em;overflow:hidden;vertical-align:top}
-.od i{display:block;font-style:normal;transform:translateY(calc(var(--n) * -1.3em));transition:transform var(--dur-4) var(--ease-out)}
-@media (prefers-reduced-motion: reduce){.od i{transition:none}}
+.od i{display:block;height:1.3em;line-height:1.3em;font-style:normal} /* 자리 상자는 한 줄 높이. 0~9 띠(::before)만 위아래로 굴러간다 */
+.od i::before{display:block;transform:translateY(calc(var(--n) * -1.3em));transition:transform var(--dur-4) var(--ease-out)}
+@media (prefers-reduced-motion: reduce){.od i::before{transition:none}}
 body.running .tpad{transition:none}
 #sh-fig{position:relative}
 .figfade{position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity var(--dur-4) var(--ease-out)}
@@ -804,7 +854,7 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
 <body>
 <section id="timerview" class="view">
   <div class="thead"><h1>큐브 타이머</h1>
-    <div class="right"><button class="hbtn tog" id="t-split" aria-pressed="false"><span>구간 기록</span></button><button class="hbtn tog" id="t-insp" aria-pressed="false"><span>관찰 15초</span></button><button class="hbtn qbtn" id="t-help" aria-label="타이머 사용법">?</button><button class="hbtn qbtn themebtn" id="theme-t" aria-label="화면 밝기 바꾸기"></button></div></div>
+    <div class="right"><button class="hbtn tog" id="t-split" aria-pressed="false" aria-describedby="t-split-d"><span>구간 기록</span></button><span class="sr" id="t-split-d">길게 누르면 남길 구간을 고를 수 있어요</span><button class="hbtn tog" id="t-insp" aria-pressed="false"><span>관찰 15초</span></button><button class="hbtn qbtn" id="t-help" aria-label="타이머 사용법">?</button><button class="hbtn qbtn themebtn" id="theme-t" aria-label="화면 밝기 바꾸기"></button></div></div>
   <div class="pracbar" id="pracbar" hidden><div><b id="prac-name"></b><span id="prac-stat"></span></div><button id="prac-end">연습 종료</button></div>
   <div class="stage-slot tslot"><div class="scr-ov">
     <div class="scr-top"><span class="scr-lb" id="scr-lb">스크램블</span><button class="scr-new" id="t-new" aria-label="새 스크램블"><svg viewBox="0 0 20 20"><path d="M15.5 8A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.5 3.5V8.3H11.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>새로 섞기</span></button></div>
@@ -818,7 +868,6 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
     <p class="thint" id="t-hint"></p></div>
     <div class="tresult" id="t-result"></div>
   </div>
-  <div class="tstats" id="t-stats"></div>
   <div class="thist"><button class="thist-btn" id="t-histbtn">기록 보기</button></div>
 </section>
 <div id="finder" class="view">
@@ -872,18 +921,17 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
   <div class="sheet" id="thelp-sheet" role="dialog" aria-modal="true" aria-labelledby="thelp-title">
     <div class="grab"></div>
     <div class="sheet-head"><h3 id="thelp-title">타이머 사용법</h3><button class="close" id="thelp-close">닫기</button></div>
-    <div class="hsec"><h4>재는 방법</h4>
+    <div class="hsec"><h4>기록을 측정하는 방법</h4>
       <div class="demo" id="demo"><div class="demo-scr mono">R U F' D2 L …</div><div class="demo-time mono" id="demo-time">0.00</div><div class="demo-finger" id="demo-finger"></div></div>
-      <ol class="demo-steps" id="demo-steps"><li>섞기</li><li>누르기</li><li>떼기</li><li>맞추기</li><li>멈추기</li></ol>
-      <p class="demo-cap" id="demo-cap"></p></div>
-    <div class="hsec"><h4>화면에 나오는 말</h4><div class="tvis">
+      <ol class="demo-steps" id="demo-steps"><li style="--d:0">스크램블대로 큐브를 섞어요</li><li style="--d:1">숫자가 초록색이 될 때까지 화면을 길게 눌러요</li><li style="--d:2">화면에서 손가락을 떼면 시간이 흘러요</li><li style="--d:3">큐브를 맞춰요</li><li style="--d:4">다 맞추면 화면을 터치해 시간을 멈춰요</li></ol></div>
+    <div class="hsec"><h4>용어 설명</h4><div class="tvis">
       <div><span class="vx mono small">R U F' D2 …</span><span class="tx"><b>스크램블</b><span>큐브를 섞는 순서예요</span></span></div>
-      <div><span class="vx mono orange">15</span><span class="tx"><b>관찰 15초</b><span>시작 전 큐브를 살펴보는 시간이에요</span></span></div>
-      <div><span class="vx bars"><i style="width:30%"></i><i style="width:80%" class="o"></i><i style="width:45%"></i><i style="width:52%"></i></span><span class="tx"><b>구간 기록</b><span>Cross부터 PLL까지 단계마다 따로 재요</span></span></div>
+      <div><span class="vx mono orange">15</span><span class="tx"><b>관찰 15초</b><span>시작하기 전에 큐브를 살펴보는 15초예요. 모드를 설정하면 화면을 터치했다 떼는 순간부터 15초를 세요. 살펴본 뒤 화면을 길게 눌렀다 떼면 시작해요.</span></span></div>
+      <div><span class="vx bars"><i style="width:30%"></i><i style="width:80%" class="o"></i><i style="width:45%"></i><i style="width:52%"></i></span><span class="tx"><b>구간 기록</b><span>단계를 하나씩 끝낼 때마다 화면을 터치해 단계별로 시간을 기록해요.</span></span></div>
       <div><span class="vx mono">14.34<strong class="o">+</strong></span><span class="tx"><b>+2</b><span>한 면이 덜 돌아갔거나 관찰이 15초를 넘으면 2초를 더해요</span></span></div>
       <div><span class="vx mono"><strong>DNF</strong></span><span class="tx"><b>DNF</b><span>다 못 맞췄거나 관찰이 17초를 넘으면 기록으로 인정하지 않아요</span></span></div>
-      <div><span class="vx mono">5개</span><span class="tx"><b>5회 평균</b><span>최근 5번에서 가장 빠르고 느린 기록을 빼고 평균을 내요</span></span></div>
-      <div><span class="vx mono">12개</span><span class="tx"><b>12회 평균</b><span>최근 12번으로 같은 방식의 평균이에요</span></span></div>
+      <div><span class="vx mono">5개</span><span class="tx"><b>5회 평균</b><span>최근 5번 중 가장 빠른 기록과 가장 느린 기록을 제외하고 측정한 평균 시간이에요.</span></span></div>
+      <div><span class="vx mono">12개</span><span class="tx"><b>12회 평균</b><span>최근 12번 중 가장 빠른 기록과 가장 느린 기록을 제외하고 측정한 평균 시간이에요.</span></span></div>
     </div></div>
   </div>
 </div>
@@ -893,6 +941,20 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase s
     <div class="grab"></div>
     <div class="sheet-head"><h3 id="hist-title">기록</h3><button class="close" id="hist-close">닫기</button></div>
     <div id="hist-body"></div>
+  </div>
+</div>
+<div id="spwrap">
+  <div class="scrim" id="sp-scrim"></div>
+  <div class="sheet" id="sp-sheet" role="dialog" aria-modal="true" aria-labelledby="sp-title">
+    <div class="grab"></div>
+    <div class="sheet-head"><h3 id="sp-title">구간 고르기</h3><button class="close" id="sp-close">닫기</button></div>
+    <p class="sp-intro">구간 기록 모드에서 어떤 구간을 남길지 골라요</p>
+    <div class="splist" role="radiogroup" aria-labelledby="sp-title">
+      <button class="sprow" role="radio" data-ss="full" aria-checked="true"><span class="spseg" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="spt"><b>4구간</b><span class="mono">Cross / F2L / OLL / PLL</span></span><i class="spck" aria-hidden="true"></i></button>
+      <button class="sprow" role="radio" data-ss="f2l" aria-checked="false"><span class="spseg" aria-hidden="true"><i></i><i></i></span><span class="spt"><b>F2L까지만</b><span class="mono">Cross+F2L / 나머지</span></span><i class="spck" aria-hidden="true"></i></button>
+      <button class="sprow" role="radio" data-ss="ll" aria-checked="false"><span class="spseg" aria-hidden="true"><i></i><i></i><i></i></span><span class="spt"><b>OLL과 PLL을 한 번에</b><span class="mono">Cross / F2L / OLL+PLL</span></span><i class="spck" aria-hidden="true"></i></button>
+    </div>
+    <div class="spsw"><span class="tx"><b id="sp-sound-l">소리로 표시</b><span>책상을 두드리거나 손가락을 튕기면 구간을 남겨요. 켜면 마이크를 써요.</span></span><button class="sw" id="sp-sound" role="switch" aria-checked="false" aria-labelledby="sp-sound-l"><i></i></button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1715,7 +1777,8 @@ const Stage=(()=>{
     const f=now=>{if(g!==undefined&&g!==gen){res(false);return;}const k=Math.min(1,(now-t0)/ms);fn(k);render();if(k<1)requestAnimationFrame(f);else res(true);};requestAnimationFrame(f);});
   const endBurst=snap=>{if(home===null)return;bt++;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;if(snap)cy=home;home=null;}; // 흩어지는 중이면 멈추고 처음 각도로(snap) 또는 지금 각도에 둔다
   const sc=el.querySelector('.st-sc');let dr=null;
-  sc.addEventListener('pointerdown',e=>{if(!dragOn)return;endBurst(false);dr=[e.clientX,e.clientY,cx,cy];sc.setPointerCapture(e.pointerId);});
+  let vg=0; // 카메라 이동(view) 차례표: 손으로 끌기 시작하면 진행 중인 이동을 멈춘다(섞는 동안 도는 카메라와 다투지 않게)
+  sc.addEventListener('pointerdown',e=>{if(!dragOn)return;endBurst(false);vg++;dr=[e.clientX,e.clientY,cx,cy];try{sc.setPointerCapture(e.pointerId);}catch(_){}});
   sc.addEventListener('pointermove',e=>{if(!dr)return;cy=dr[3]+(e.clientX-dr[0])*.5;cx=Math.max(-80,Math.min(80,dr[2]-(e.clientY-dr[1])*.5));render();});
   const up=()=>{dr=null;};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
   const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[58,-38]},
@@ -1728,7 +1791,7 @@ const Stage=(()=>{
       layer.forEach(q=>q.Q=null);if(!ok||g!==gen){render();return false;}apply(st,tok);paint();render();return true;},
     async play(toks,ms){const g=gen;for(const t of toks){if(g!==gen)return false;if(!await API.turn(t,ms))return false;}return true;},
     stop(){gen++;fgen++;cubies.forEach(q=>{q.Q=null;q.dim=0;q.lift=0;});endBurst(true);render();},
-    view(x,y,ms=500){const g=gen,a=cx,b=cy;return tween(ms,k=>{const e=io(k);cx=a+(x-a)*e;cy=b+(y-b)*e;},g);},
+    view(x,y,ms=500){const g=gen,my=++vg,a=cx,b=cy;return tween(ms,k=>{if(my!==vg)return;const e=io(k);cx=a+(x-a)*e;cy=b+(y-b)*e;},g).then(ok=>ok&&my===vg);},
     async burst(dy=360,ms=900){const my=++bt;if(home===null)home=cy;const y0=home;cubies.forEach(q=>{q.ax=unit();q.ex=0;q.spin=I3;});
       await tween(ms,k=>{if(my!==bt)return;const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=k<1?y0+dy*io(k):((y0+dy+180)%360+360)%360-180;cs=1-.12*s;});
       if(my!==bt)return false;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;home=null;render();return true;},
@@ -1755,7 +1818,7 @@ let view='timer';try{const v=localStorage.getItem('cube-view');if(v==='finder'||
 function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden=v!=='finder';$('learnview').hidden=v!=='learn';if(v!=='learn')learnStop();Stage.fit(0,1);
   document.querySelectorAll('.bnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
   document.querySelector('.bnav').style.setProperty('--i',['timer','learn','finder'].indexOf(v));
-  const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer');Stage.mount(slot);if(v==='timer')Stage.view(...Stage.VIEWS.RU,0); // 자동 회전으로 어긋난 각도를 타이머의 기본 각도로
+  const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer'||!tBusy());Stage.mount(slot);if(v!=='timer'&&typeof Snd!=='undefined')Snd.stop();if(v==='timer')Stage.view(...Stage.VIEWS.RU,0); // 자동 회전으로 어긋난 각도를 타이머의 기본 각도로
   if(showView._init){Stage.burst();const vw=$({timer:'timerview',learn:'learnview',finder:'finder'}[v]);vw.classList.remove('vin');void vw.offsetWidth;vw.classList.add('vin');const tk=showView._tk=(showView._tk||0)+1;setTimeout(()=>{if(showView._tk===tk)vw.classList.remove('vin');},600);}showView._init=true; // 판이 올라오는 모션을 큐브가 흩어지는 순간과 같이 시작
   try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')T._stk=(T._stk||0)+1;if(v==='timer')Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));if(v==='finder'){fLast='';render(true);}if(v==='learn')renderLearn();}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});
@@ -1955,6 +2018,12 @@ $('lhd').addEventListener('click',e=>{if(e.target.closest('#lback')){learnStep=n
 /* ---------- 타이머 ---------- */
 const T={state:'idle',t0:0,inspT0:0,holdTimer:null,raf:0,splits:[],solves:[],split:false,insp:false,scr:'',inspPen:0};
 try{const d=JSON.parse(localStorage.getItem('cube-timer-v1')||'{}');T.solves=d.solves||[];T.split=!!d.split;T.insp=!!d.insp;}catch(e){}
+/* 구간 고르기: 구간 기록 모드에서 남길 구간. 기본은 4구간, 고른 값은 localStorage에 둔다 */
+const SPLITS={full:{names:['Cross','F2L','OLL','PLL'],lb:'4구간'},f2l:{names:['Cross+F2L','나머지'],lb:'F2L까지만'},ll:{names:['Cross','F2L','OLL+PLL'],lb:'OLL과 PLL을 한 번에'}};
+T.splitSet='full';try{const v=localStorage.getItem('cube-split-set');if(SPLITS[v])T.splitSet=v;}catch(e){}
+const runNames=()=>SPLITS[T.state==='run'&&T._ss?T._ss:T.splitSet].names;
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?b:a;return /[lLmMnN]$/.test(w)?b:a;}; // 받침이 있으면 b(을, 이), 없으면 a(를, 가). Cross는 "크로스", F2L은 "에프투엘"
+const tBusy=()=>['hold','ready','insp','run'].includes(T.state);
 function tSave(){try{localStorage.setItem('cube-timer-v1',JSON.stringify({solves:T.solves.slice(-500),split:T.split,insp:T.insp}));}catch(e){}}
 function genScramble(){const F='URFDLB',AX={U:0,D:0,R:1,L:1,F:2,B:2},SUF=['',"'",'2'];const out=[];
   while(out.length<25){const f=F[Math.floor(Math.random()*6)];const n=out.length;
@@ -1964,7 +2033,7 @@ function genScramble(){const F='URFDLB',AX={U:0,D:0,R:1,L:1,F:2,B:2},SUF=['',"'"
 const scrHTML=mv=>mv.map((m,i)=>(i%5?'':(i?'</span> ':'')+'<span class="sg">')+(i%5?' ':'')+m).join('')+'</span>'; // 5수씩 묶어 보여준다
 function stageScramble(){if(T._quiet)return; // stopRun이 새 스크램블을 만드는 순간에는 건드리지 않음(돌아온 뒤 섞는다)
   Stage.show(apply(solved(),'z2'));if(view!=='timer'){Stage.show(apply(solved(),'z2 '+T.scr));return;}
-  const toks=T.scr.split(' '),[x,y]=Stage.VIEWS.RU;const sk=T._sk=(T._sk||0)+1;T._scrAnim=true;Stage.view(x,y+360,toks.length*75).then(()=>Stage.view(x,y,0));Stage.play(toks,70).then(()=>{if(T._sk===sk)T._scrAnim=false;});}
+  const toks=T.scr.split(' '),[x,y]=Stage.VIEWS.RU;const sk=T._sk=(T._sk||0)+1;T._scrAnim=true;Stage.view(x,y+360,toks.length*75).then(ok=>{if(ok)Stage.view(x,y,0);});Stage.play(toks,70).then(()=>{if(T._sk===sk)T._scrAnim=false;});}
 function newScramble(){T._stk=(T._stk||0)+1;T.scr=genScramble();const mv=T.scr.split(' ');
   $('t-scr').innerHTML=scrHTML(mv);$('t-scr').setAttribute('aria-label','스크램블: '+T.scr);
   stageScramble();}
@@ -1974,14 +2043,11 @@ const showSolve=sv=>sv.pen==='DNF'?'DNF':fmtT(solveMs(sv))+(sv.pen===2?'+':'');
 function aoN(n){if(T.solves.length<n)return null;const xs=T.solves.slice(-n).map(solveMs).sort((a,b)=>a-b);const cut=Math.ceil(n*0.05)||1;const mid=xs.slice(cut,n-cut);
   if(mid.some(x=>x===Infinity))return Infinity;return mid.reduce((a,b)=>a+b,0)/mid.length;}
 /* 기록 숫자 굴러가기: 자리마다 0~9 띠를 두고 --n만 바꾼다. 처음엔 이전 값 위치로 그렸다가 다음 프레임에 새 값으로 */
-function odoHTML(s,p){return [...s].map((ch,k)=>/\d/.test(ch)?`<span class="od"><i style="--n:${p&&p.length===s.length&&/\d/.test(p[k])?p[k]:ch}" data-n="${ch}">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</i></span>`:ch).join('');}
+function odoHTML(s,p){return [...s].map((ch,k)=>/\d/.test(ch)?`<span class="od"><i style="--n:${p&&p.length===s.length&&/\d/.test(p[k])?p[k]:ch}" data-n="${ch}"></i></span>`:`<span class="odc" data-c="${ch}"></span>`).join('');}
 function tStats(){const valid=T.solves.map(solveMs).filter(x=>x!==Infinity);const best=valid.length?Math.min(...valid):null;
-  const ao=n=>{const v=aoN(n);return v===null?'-':v===Infinity?'DNF':fmtT(v);};
-  const prev=[...$('t-stats').querySelectorAll('b')].map(b=>b.dataset.v);
-  const cell=(k,v,i)=>`<div><span>${k}</span><b data-v="${v}" aria-label="${v}">${odoHTML(v,prev[i])}</b></div>`;
-  $('t-stats').innerHTML=cell('최고',best==null?'-':fmtT(best),0)+cell('5회 평균',ao(5),1)+cell('12회 평균',ao(12),2);
-  $('t-histbtn').textContent=T.solves.length?`기록 보기 (${T.solves.length})`:'기록 보기';
-  const set=()=>$('t-stats').querySelectorAll('.od i').forEach(i=>i.style.setProperty('--n',i.dataset.n));
+  const b=$('t-histbtn'),n=T.solves.length,v=best==null?null:fmtT(best),pv=(b.querySelector('.tbest')||{dataset:{}}).dataset.v;
+  b.innerHTML=(v?`<span class="tbl">최고</span><b class="tbest" data-v="${v}"><span class="sr">${v}</span><span class="odo" aria-hidden="true">${odoHTML(v,pv)}</span></b><span class="tsep">·</span>`:'')+`<span>기록 보기${n?` (${n})`:''}</span>`;
+  const set=()=>b.querySelectorAll('.od i').forEach(i=>i.style.setProperty('--n',i.dataset.n));
   matchMedia('(prefers-reduced-motion: reduce)').matches?set():requestAnimationFrame(()=>requestAnimationFrame(set));}
 let histN=30,histClear=false,histOpen=-1,histAnim=false;
 const relT=at=>{if(!at)return '';const d=Date.now()-at;if(d<6e4)return '방금';if(d<36e5)return Math.floor(d/6e4)+'분 전';if(d<864e5)return Math.floor(d/36e5)+'시간 전';const D=new Date(at);return (D.getMonth()+1)+'월 '+D.getDate()+'일';};
@@ -2014,7 +2080,7 @@ function tHist2(box){
   const stag=!noAnim;const rows=T.solves.map((sv,i)=>({sv,i})).reverse().slice(0,histN);const play=histPlay;histPlay=-1;
   h+='<div class="hrecs">'+rows.map(({sv,i},k)=>{const isBest=i===bestI,open=i===histOpen;
     const sg=open?segsOf(sv):null;const seg=sg?sg.map(x=>x.v):null;const slow=seg?seg.indexOf(Math.max(...seg)):-1;
-    const sp=seg?`<span class="hsp"><span class="hbar">${seg.map((v,k)=>`<i style="flex:${v}" class="${k===slow?'o':''}"></i>`).join('')}</span><span class="hsl">${sg[slow].n}${sg[slow].n==='Cross'?'가':'이'} 가장 느려요</span></span>`:'';
+    const sp=seg?`<span class="hsp"><span class="hbar">${seg.map((v,k)=>`<i style="flex:${v}" class="${k===slow?'o':''}"></i>`).join('')}</span><span class="hsl">${sg[slow].n}${jo(sg[slow].n,'가','이')} 가장 느려요</span></span>`:'';
     const bt=(p,l)=>`<button data-hp="${p}" data-pen="${p}" data-i="${i}" aria-pressed="${p===2?sv.pen===2:sv.pen==='DNF'}">${l}</button>`;
     return `<div class="hrw${open?' open':''}${stag?' hst':''}"${stag?` style="--d:${Math.min(k,12)}"`:''}><button class="hrm" data-row="${i}" aria-expanded="${open}"><span class="no">${i+1}</span><span class="tm"><b>${showSolve(sv)}</b>${isBest?'<em class="bpill">최고 기록</em>':''}</span><span class="rt">${relT(sv.at)}<i class="mo" aria-hidden="true">⋯</i></span></button>`+
       (open?`<div class="hx${i===play?' hin':''}">${sp}<div class="ha">${bt(2,'+2')}${bt('DNF','DNF')}<button class="dl" data-hp="del" data-pen="del" data-i="${i}">지우기</button></div></div>`:'')+'</div>';}).join('')+'</div>';
@@ -2035,18 +2101,22 @@ $('hist-body').addEventListener('click',e=>{const rw=e.target.closest('[data-row
   if(p==='del'){T.solves.splice(i,1);histOpen=-1;toast('기록을 지웠어요.');}else{const v=p==='DNF'?'DNF':2;sv.pen=sv.pen===v?0:v;}
   tSave();tStats();tHist();if(p==='del'){const nx=$('hist-body').querySelector(`[data-row="${Math.min(i,T.solves.length-1)}"]`);(nx||$('hist-close')).focus({preventScroll:true});}if(i===T.solves.length-1||p==='del')tResult();});
 const STAGE=['Cross','F2L','OLL','PLL'];
-function segsOf(sv){if(!sv.sp)return null;const pts=[0,...sv.sp,sv.t];const names=sv.sp.length===3?STAGE:STAGE.slice(1);return names.map((n,i)=>({n,v:pts[i+1]-pts[i]}));}
-function tHint(y0){if(y0==null)y0=$('t-time').getBoundingClientRect().top;const h={idle:T.insp?'화면을 누르면 15초 관찰을 시작해요':'화면을 길게 눌렀다 떼면 시작해요',done:'',
-    hold:'초록색이 되면 손을 떼요',ready:'손을 떼면 시작해요',insp:'준비되면 길게 눌렀다 떼서 시작해요',
-    run:T.split&&!T.prac?STAGE[T.splits.length]+(T.splits.length===3?'까지 끝나면 눌러서 멈춰요':(['를','을','을'][T.splits.length])+' 끝내면 화면을 눌러요'):(T.prac?T.prac.stage+'까지 맞추면 화면을 눌러 멈춰요':'아무 곳이나 누르면 멈춰요')}[T.state==='pending'?T._prev:T.state]||'';
+function segsOf(sv){if(!sv.sp)return null;const pts=[0,...sv.sp,sv.t];const names=sv.ss&&SPLITS[sv.ss]?SPLITS[sv.ss].names:sv.sp.length===3?STAGE:STAGE.slice(1);return names.map((n,i)=>({n,v:pts[i+1]-pts[i]}));}
+function tHint(y0){if(y0==null)y0=$('t-time').getBoundingClientRect().top;const nm=runNames(),k=T.splits.length;
+  const h={idle:T.insp?'화면을 터치하면 15초 관찰을 시작해요':'화면을 길게 눌렀다 떼면 시작해요',done:'',
+    hold:'초록색이 되면 손을 떼요',ready:'손을 떼면 시작해요',insp:'준비되면 화면을 길게 눌렀다 떼서 시작해요',
+    run:T.split&&!T.prac?(k<nm.length-1?nm[k]+jo(nm[k],'를','을')+' 끝내면 화면을 터치해요':'다 맞추면 화면을 터치해 시간을 멈춰요'):(T.prac?T.prac.stage+'까지 맞추면 화면을 터치해 멈춰요':'화면을 터치하면 멈춰요')}[T.state==='pending'?T._prev:T.state]||'';
   $('t-hint').textContent=h;const stEl=$('t-stage');
-  const ensure=()=>{if(stEl.children.length!==4||!stEl.classList.contains('steps'))stEl.innerHTML=STAGE.map(x=>`<span><b>${x}</b><em class="mono"></em></span>`).join('');};
+  const ensure=()=>{if(stEl.dataset.k!==nm.join()||!stEl.classList.contains('steps')){stEl.dataset.k=nm.join();stEl.innerHTML=nm.map(x=>`<span><b>${x}</b><em class="mono"></em></span>`).join('');}};
   if(T.state==='run'&&T.split&&!T.prac){const n=T.splits.length;ensure();stEl.className='tstage steps';
     [...stEl.children].forEach((sp,i)=>{sp.className=i<n?'done':i===n?'now':'';const em=sp.querySelector('em');if(i<n&&!em.textContent)em.textContent=fmtT(T.splits[i]-(i?T.splits[i-1]:0));if(i>=n)em.textContent='';});}
-  else{stEl.className='tstage';stEl.textContent=T.prac&&T.state==='run'?T.prac.stage+' 연습 중':'';}
+  else{stEl.className='tstage';stEl.dataset.k='';stEl.textContent=T.prac&&T.state==='run'?T.prac.stage+' 연습 중':'';}
   const pad=$('tpad');pad.classList.toggle('hold',T.state==='hold');pad.classList.toggle('ready',T.state==='ready');pad.classList.toggle('insp',T.state==='insp');
   const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);if(view==='timer'){if(T._scrAnim&&T.state!=='idle'&&T.state!=='done'){T._scrAnim=false;Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));Stage.view(...Stage.VIEWS.RU,0);} // 섞는 중에 새로 시작하면 섞기와 카메라 회전을 멈추고 섞인 상태로
-    Stage.solving(T.state==='run');}liftCore(on,y0);}
+    Stage.solving(T.state==='run');
+    // 쉬는 동안(idle, done)에는 섞인 큐브를 손으로 돌려 볼 수 있다. 누르기 시작하면(hold, ready, insp, run) 끄고 카메라를 처음 각도로 부드럽게 돌린다
+    const busy=tBusy(),home=T.prac&&T.prac.cur&&T.prac.stage!=='F2L'?Stage.VIEWS.TOP:Stage.VIEWS.RU;Stage.drag(!busy);
+    if(busy&&!T._busy&&!T._scrAnim){const c=Stage._cam();if(Math.abs(c[0]-home[0])>.5||Math.abs(c[1]-home[1])>.5)Stage.view(...home,400);}T._busy=busy;}liftCore(on,y0);}
 function liftCore(on,y0){const c=$('tcore');if(!c)return; // 실행 중에는 타이머를 화면 가운데로 올린다
   // 단계 상자가 생기거나 없어져 레이아웃이 바뀌어도, 지금 보이는 위치에서 이어서 움직이게 한다(튀지 않게)
   const tt=$('t-time').getBoundingClientRect();const m=getComputedStyle(c).transform;const ty=m&&m!=='none'?new DOMMatrix(m).m42:0;
@@ -2065,7 +2135,7 @@ function tResult(){const box=$('t-result');
   const sg=segsOf(sv);if(sg){const seg=sg.map(x=>x.v);const tot=seg.reduce((a,b)=>a+b,0)||1;const slow=seg.indexOf(Math.max(...seg));
     h+=`<div class="segs"><div class="segbar">${sg.map((x,i)=>`<i class="${i===slow?'o':''}" style="flex:${Math.max(x.v,tot*0.04)};animation-delay:${i*70}ms"></i>`).join('')}</div>
       <div class="seglb">${sg.map((x,i)=>`<span class="${i===slow?'o':''}" style="flex:${Math.max(x.v,tot*0.04)}"><b>${x.n}</b><em class="mono">${fmtT(x.v)}</em></span>`).join('')}</div></div>
-      <button class="praccta" data-prac="${sg[slow].n}"><span><b>${sg[slow].n}</b>${sg[slow].n==='Cross'?'가':'이'} 가장 오래 걸렸어요</span><span class="go">연습하기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;}
+      `+(STAGE.includes(sg[slow].n)?`<button class="praccta" data-prac="${sg[slow].n}"><span><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</span><span class="go">연습하기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`:`<p class="slownote"><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</p>`);}
   h+=`<div class="pen pensm"><button data-pen="2" aria-pressed="${sv.pen===2}">+2</button><button data-pen="DNF" aria-pressed="${sv.pen==='DNF'}">DNF</button><button data-pen="del">삭제</button></div>`;
   box.innerHTML=h;}
 $('t-result').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.stopPropagation();});
@@ -2079,10 +2149,10 @@ function tickRun(){if(T.state!=='run')return;$('t-time').textContent=fmtT(perfor
 function tickInsp(){if(T.state!=='insp'&&T.state!=='hold'&&T.state!=='ready')return;if(!T.inspT0)return;const el=(performance.now()-T.inspT0)/1000;
   if(T.state==='insp')$('t-time').textContent=el>=17?'DNF':el>=15?'+2':String(Math.ceil(15-el));requestAnimationFrame(tickInsp);}
 function startRun(){T.inspPen=0;if(T.inspT0){const el=(performance.now()-T.inspT0)/1000;T.inspPen=el>=17?'DNF':el>=15?2:0;}T.inspT0=0;
-  T.state='run';T.splits=[];T.t0=performance.now();tHint();tResult();tickRun();}
-function stopRun(){const t=performance.now()-T.t0;const y0=$('t-time').getBoundingClientRect().top;cancelAnimationFrame(T.raf);
+  T.state='run';T.splits=[];T._ss=T.splitSet;T._lastTap=-1e9;T.t0=performance.now();tHint();tResult();tickRun();if(T.split&&!T.prac)Snd.start();}
+function stopRun(){const t=performance.now()-T.t0;const y0=$('t-time').getBoundingClientRect().top;cancelAnimationFrame(T.raf);Snd.stop();
   if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';Stage.solving(false).then(()=>{if(view==='timer')Stage.view(...(P.cur&&P.stage!=='F2L'?Stage.VIEWS.TOP:Stage.VIEWS.RU),400);});$('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint(y0);return;}
-  const sv={t:Math.round(t),pen:T.inspPen||0,scr:T.scr,at:Date.now()};if(T.split&&T.splits.length===3)sv.sp=T.splits.map(Math.round);
+  const sv={t:Math.round(t),pen:T.inspPen||0,scr:T.scr,at:Date.now()};const nm=SPLITS[T._ss||T.splitSet].names;if(T.split&&T.splits.length===nm.length-1){sv.sp=T.splits.map(Math.round);sv.ss=T._ss||T.splitSet;}
   const prevBest=T.solves.map(solveMs).filter(x=>x!==Infinity);T._newBest=prevBest.length>0&&solveMs(sv)<Math.min(...prevBest);
   T.solves.push(sv);T.state='done';$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();T._quiet=true;try{newScramble();}finally{T._quiet=false;}const scr0=T.scr,tk=T._stk;const live=()=>view==='timer'&&T._stk===tk&&T.scr===scr0;Stage.solving(false).then(()=>{if(!live())return;Stage.show(apply(solved(),'z2'));Stage.view(...Stage.VIEWS.RU,400);setTimeout(()=>{if(live()&&(T.state==='idle'||T.state==='done'))stageScramble();else if(live())Stage.show(apply(solved(),'z2 '+T.scr));},700);});tResult();tHint(y0);}
 
@@ -2113,7 +2183,7 @@ function newPrac(){const P=T.prac;if(!P)return;const m=P.stage;
 function pracUI(){const P=T.prac;$('pracbar').hidden=!P;document.body.classList.toggle('prac',!!P);
   if(!P){$('scr-lb').textContent='스크램블';$('scr-note').hidden=true;$('t-new').lastChild.textContent='새로 섞기';$('t-new').setAttribute('aria-label','새 스크램블');return;}
   $('prac-name').textContent=P.stage+' 연습';const n=P.times.length;$('prac-stat').textContent=n?` ${n}회, 평균 ${fmtT(P.times.reduce((a,b)=>a+b,0)/n)}`:' 아직 기록이 없어요';
-  if(P.stage==='Cross'){$('scr-lb').textContent='스크램블';$('scr-note').hidden=false;$('scr-note').innerHTML='<span>흰색 십자가까지 맞추면 화면을 눌러 멈춰요</span>';$('t-new').lastChild.textContent='새로 섞기';$('t-new').setAttribute('aria-label','새 스크램블');}
+  if(P.stage==='Cross'){$('scr-lb').textContent='스크램블';$('scr-note').hidden=false;$('scr-note').innerHTML='<span>흰색 십자가까지 맞추면 화면을 터치해 멈춰요</span>';$('t-new').lastChild.textContent='새로 섞기';$('t-new').setAttribute('aria-label','새 스크램블');}
   else{$('scr-lb').textContent='상황 만들기';$('scr-note').hidden=false;$('scr-note').innerHTML='<span><i>1</i>맞춘 큐브를 노란 면이 위, 초록 면이 앞으로 오게 잡아요</span><span><i>2</i>큐브 판 아래쪽 순서대로 돌리면 연습할 상황이 만들어져요</span>';$('t-new').lastChild.textContent='다른 상황';$('t-new').setAttribute('aria-label','다른 상황');}}
 
 /* 연습: 만든 상황의 공식을 바로 볼 수 있게 한다. 한 번 펼치면 다음 상황에서도 펼친 채로 둔다 */
@@ -2130,12 +2200,14 @@ function startPrac(stage){T.prac={stage,times:[],cur:null,last:null};T.state='id
 function endPrac(){T.prac=null;pracUI();pracAlgUI();newScramble();T.state=T.solves.length?'done':'idle';$('t-time').textContent=T.solves.length?showSolve(T.solves[T.solves.length-1]):'0.00';tResult();tHint();}
 $('prac-end').onclick=endPrac;
 function press(){ // 누르는 순간
-  if(T.state==='run'){if(T.split&&!T.prac&&T.splits.length<3){T.splits.push(performance.now()-T.t0);tHint();return;}stopRun();T._justStopped=true;return;}
+  if(T.state==='run'){if(T.split&&!T.prac&&T.splits.length<runNames().length-1){const now=performance.now();if(now-Snd.lastAt<600)return; // 방금 소리로 남긴 구간을 같은 손길로 또 남기지 않는다
+      T._lastTap=now;tSplit();return;}stopRun();T._justStopped=true;return;}
   if(T.state==='idle'||T.state==='done'){if(T.insp){T._prevIdle=T.state;T.state='insp-pre';return;}}
   if(T.state==='idle'||T.state==='done'||T.state==='insp'){ // 바로 반응하지 않고, 0.15초 이상 누르고 있을 때부터 준비 상태로 바꾼다
     T._prev=T.state;T.state='pending';clearTimeout(T.holdTimer);
     T.holdTimer=setTimeout(()=>{if(T.state!=='pending')return;T.state='hold';if(!T.inspT0)$('t-time').textContent='0.00';tHint();
       T.holdTimer=setTimeout(()=>{if(T.state==='hold'){T.state='ready';tHint();}},300);},150);}}
+function tSplit(){T.splits.push(performance.now()-T.t0);tHint();}
 function cancelHold(quiet){clearTimeout(T.holdTimer);const back=T.state==='insp-pre'?(T._prevIdle||'idle'):(T._prev||(T.solves.length?'done':'idle'));T.state=T.inspT0?'insp':back;T._py=null;tHint();if(T.inspT0)tickInsp();
   if(!quiet&&T.state!=='insp'){const h=$('t-hint');h.classList.remove('nudge');void h.offsetWidth;h.classList.add('nudge');}}
 function release(){ // 손을 떼는 순간
@@ -2144,7 +2216,7 @@ function release(){ // 손을 떼는 순간
   if(T.state==='ready'){startRun();return;}
   if(T.state==='pending'){cancelHold(true);showTapHint();return;}
   if(T.state==='hold')cancelHold(false);}
-let tapHintT=0;function showTapHint(){const h=$('t-hint');if(T.state==='done'&&!h.textContent){h.textContent='길게 눌러야 시작해요';clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(T.state==='done')tHint();},1500);}
+let tapHintT=0;function showTapHint(){const h=$('t-hint');if(T.state==='done'&&!h.textContent){h.textContent='화면을 길게 눌러야 시작해요';clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(T.state==='done')tHint();},1500);}
   h.classList.remove('nudge');void h.offsetWidth;h.classList.add('nudge');}
 $('tpad').addEventListener('pointerdown',e=>{if(T.state==='run')return;if(e.target.closest('button')||e.target.closest('.tresult'))return;T._py=e.clientY;T._px=e.clientX;if(T.state==='idle'||T.state==='done')T._prevIdle=T.state;try{$('tpad').setPointerCapture(e.pointerId);}catch(_){}press();}); // 손가락이 타이머 밖으로 나가도 이 누름을 계속 따라간다
 // 누른 직후(0.15초 안)에 10px 넘게 움직이면 화면을 넘기려는 것으로 보고 취소한다. 준비 상태부터는 손이 흔들려도 유지한다
@@ -2158,8 +2230,45 @@ document.addEventListener('keydown',e=>{if(view!=='timer'||e.code!=='Space'||e.r
 document.addEventListener('keyup',e=>{if(view!=='timer'||e.code!=='Space')return;e.preventDefault();release();});
 $('t-new').onclick=()=>{if(T.prac)newPrac();else newScramble();};
 const syncTog=()=>{$('t-split').setAttribute('aria-pressed',T.split);$('t-insp').setAttribute('aria-pressed',T.insp);tHint();};
-$('t-split').onclick=()=>{T.split=!T.split;tSave();syncTog();};
-$('t-insp').onclick=()=>{T.insp=!T.insp;tSave();syncTog();};
+{let lp=0,lpFired=false;const b=$('t-split');
+  b.addEventListener('pointerdown',()=>{lpFired=false;clearTimeout(lp);lp=setTimeout(()=>{lpFired=true;openSplitPick();},500);});
+  for(const t of ['pointerup','pointerleave','pointercancel'])b.addEventListener(t,()=>clearTimeout(lp));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.onclick=()=>{if(lpFired){lpFired=false;return;}T.split=!T.split;tSave();syncTog();
+    toast(T.split?'구간 기록 모드를 설정했어요':'구간 기록 모드를 해제했어요',{icon:'flag',on:T.split,l2:T.split?'단계를 끝낼 때마다 화면을 터치해요':'',act:T.split?{lb:'구간 고르기',fn:openSplitPick}:null});};}
+$('t-insp').onclick=()=>{T.insp=!T.insp;tSave();syncTog();
+  toast(T.insp?'관찰 15초 모드를 설정했어요':'관찰 15초 모드를 해제했어요',{icon:'eye',on:T.insp,l2:T.insp?'화면을 터치했다 떼면 15초를 세요':''});};
+/* 구간 고르기 시트 */
+function syncSplitPick(){document.querySelectorAll('#spwrap [data-ss]').forEach(b=>b.setAttribute('aria-checked',b.dataset.ss===T.splitSet));$('sp-sound').setAttribute('aria-checked',Snd.on);}
+let spY=0;function openSplitPick(){if(tBusy())return;$('toast').classList.remove('on');syncSplitPick();spY=window.scrollY;document.body.style.top=(-spY)+'px';document.body.classList.add('lock');$('spwrap').classList.add('open');$('sp-close').focus({preventScroll:true,focusVisible:false});}
+function closeSplitPick(){if(!$('spwrap').classList.contains('open'))return;$('spwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,spY);}
+$('sp-close').onclick=closeSplitPick;$('sp-scrim').onclick=closeSplitPick;
+$('spwrap').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b)return;T.splitSet=b.dataset.ss;try{localStorage.setItem('cube-split-set',T.splitSet);}catch(err){}syncSplitPick();tHint();});
+$('sp-sound').onclick=()=>Snd.toggle();
+/* 소리로 표시: 구간 기록 모드에서 짧고 큰 소리(책상 두드림, 손가락 튕기기)를 구간으로 남긴다.
+   마이크는 스위치를 켤 때 허용을 묻고 바로 닫는다. 실제로 듣는 건 푸는 동안(run)뿐이고, 멈추면 트랙을 정지한다.
+   한 번 크게 난 소리는 작아질 때까지 다시 세지 않고(무장 해제), 0.6초 안의 소리는 하나로 친다 */
+const Snd={on:false,stream:null,ac:null,raf:0,armed:true,floor:.02,last:-1e9,lastAt:-1e9,tok:0,
+  save(){try{localStorage.setItem('cube-split-sound',Snd.on?'1':'0');}catch(e){}},
+  async toggle(){if(Snd.on){Snd.on=false;Snd.stop();Snd.save();syncSplitPick();return;}
+    try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no mic');const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());Snd.on=true;}
+    catch(e){Snd.on=false;toast('마이크를 쓸 수 없어서 소리로 표시를 껐어요',{icon:'mic',on:false,l2:'브라우저 설정에서 마이크를 허용하면 다시 켤 수 있어요'});}
+    Snd.save();syncSplitPick();},
+  async start(){if(!Snd.on||Snd.stream)return;const my=++Snd.tok;Snd.armed=true;Snd.last=-1e9;
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      if(my!==Snd.tok||T.state!=='run'){st.getTracks().forEach(t=>t.stop());return;}Snd.stream=st;
+      const AC=window.AudioContext||window.webkitAudioContext;const ac=Snd.ac=new AC();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);
+      const loop=()=>{if(Snd.stream!==st)return;an.getFloatTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>pk)pk=a;}Snd.feed(pk,performance.now());Snd.raf=requestAnimationFrame(loop);};loop();}
+    catch(e){if(my!==Snd.tok)return;Snd.on=false;Snd.save();toast('마이크를 쓸 수 없어서 소리로 표시를 껐어요',{icon:'mic',on:false});}},
+  stop(){Snd.tok++;cancelAnimationFrame(Snd.raf);if(Snd.stream)Snd.stream.getTracks().forEach(t=>t.stop());Snd.stream=null;if(Snd.ac){try{Snd.ac.close();}catch(e){}Snd.ac=null;}},
+  feed(v,t){const th=Math.max(.3,Snd.floor*5); // 문턱값: 0.3 또는 주변 소리의 5배 중 큰 쪽
+    if(v<th*.5){Snd.armed=true;Snd.floor+=(Math.min(v,.2)-Snd.floor)*.02;}
+    if(view!=='timer'||T.state!=='run'||!T.split||T.prac||!Snd.armed||v<th)return;
+    Snd.armed=false;if(t-Snd.last<600||performance.now()-(T._lastTap||-1e9)<600)return; // 쿨다운 0.6초. 화면을 터치한 소리도 겹쳐 남지 않게
+    Snd.last=t;if(T.splits.length<runNames().length-1){Snd.lastAt=performance.now();tSplit();}}};
+try{if(localStorage.getItem('cube-split-sound')==='1'&&navigator.permissions)navigator.permissions.query({name:'microphone'}).then(r=>{if(r.state==='granted'){Snd.on=true;syncSplitPick();}}).catch(()=>{});}catch(e){} // 허용이 남아 있을 때만 이어서 켠다. 다시 묻지 않는다
+addEventListener('pagehide',()=>Snd.stop());
+dragToClose($('sp-sheet'),$('sp-scrim'),closeSplitPick);
 newScramble();tStats();syncTog();showView(view);
 /* 쉬는 시간에 그림과 후보를 미리 계산해 두어, 처음 누를 때도 바로 열리게 한다 */
 (function warm(){const jobs=[];for(const m of ['OLL','PLL','F2L','Cross'])for(const c of DATA[m]){jobs.push(()=>{draw(m,c.a,0);if(m==='OLL'||m==='PLL'){const t0=tab;tab=m;candBase(c);tab=t0;}});}
@@ -2182,22 +2291,28 @@ function applyTheme(){const r=document.documentElement;r.setAttribute('data-them
   document.querySelectorAll('.themebtn').forEach(b=>{b.innerHTML=THEME_ICON[theme];b.setAttribute('aria-label',theme==='dark'?'다크 모드. 누르면 라이트 모드로 바뀌어요':'라이트 모드. 누르면 다크 모드로 바뀌어요');});}
 document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('cube-theme',theme);}catch(e){}applyTheme();}));
 applyTheme();
-let toastTimer=0;function toast(msg){const t=$('toast');const m=msg.match(/^(.+?[요다]\.)\s+(.+)$/);t.innerHTML=m?`<b>${m[1]}</b><br>${m[2]}`:`<b>${msg}</b>`;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2800);}
-const TIPS={split:['구간 기록을 켰어요. 단계를 하나 끝낼 때마다 화면을 눌러요.','구간 기록을 껐어요.'],
-  insp:['관찰 15초를 켰어요. 화면을 누르면 15초 동안 큐브를 살펴봐요.','관찰 15초를 껐어요.'],
+/* 토스트: 모든 알림이 이 알약 하나를 쓴다. o.icon(모드 아이콘), o.on(설정이면 분홍 점, 해제면 회색 점), o.l2(둘째 줄), o.act({lb, fn}: 안의 단추) */
+const TOAST_IC={eye:'<svg viewBox="0 0 20 20"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></svg>',
+  flag:'<svg viewBox="0 0 20 20"><path d="M5 17.5V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 3.5h9.5l-2.2 3.2 2.2 3.3H5z" fill="currentColor"/></svg>',
+  mic:'<svg viewBox="0 0 20 20"><rect x="7.2" y="2.5" width="5.6" height="9.5" rx="2.8" fill="currentColor"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'};
+let toastTimer=0;function toast(msg,o={}){const t=$('toast');let l1=msg,l2=o.l2||'';if(!o.l2){const m=msg.match(/^(.+?[요다]\.)\s+(.+)$/);if(m){l1=m[1];l2=m[2];}}
+  const ic=o.icon&&TOAST_IC[o.icon]?`<span class="tic" data-i="${o.icon}" aria-hidden="true">${TOAST_IC[o.icon]}${o.on===undefined?'':`<i class="tdot${o.on?' on':''}"></i>`}</span>`:'';
+  t.innerHTML=ic+`<span class="ttx"><b>${l1}</b>${l2?`<span class="tl2">${l2}</span>`:''}</span>`+(o.act?`<button class="tact">${o.act.lb}</button>`:'');
+  t.classList.toggle('ic',!!ic);t.classList.toggle('act',!!o.act);if(o.act)t.querySelector('.tact').onclick=e=>{e.stopPropagation();t.classList.remove('on');o.act.fn();};
+  t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),o.act?4200:2800);}
+const TIPS={
   p2:['2초를 더했어요. 한 면이 덜 돌아간 채 멈췄을 때 붙여요.','+2를 지웠어요.'],
   dnf:['DNF로 표시했어요. 다 맞추지 못했을 때 붙여요.','DNF를 지웠어요.']};
-$('t-split').addEventListener('click',()=>toast(TIPS.split[T.split?0:1]));
-$('t-insp').addEventListener('click',()=>toast(TIPS.insp[T.insp?0:1]));
 $('t-result').addEventListener('click',e=>{const b=e.target.closest('[data-pen]');if(!b||b.dataset.pen==='del')return;const sv=T.solves[T.solves.length-1];if(!sv)return;
   if(b.dataset.pen==='2')toast(TIPS.p2[sv.pen===2?0:1]);else toast(TIPS.dnf[sv.pen==='DNF'?0:1]);});
 /* 타이머 사용법 시트 */
 
-const DEMO=[{c:'',t:'0.00',cap:'흰색을 위, 초록을 앞에 두고 섞어요',d:2800},{c:'hold press',t:'0.00',cap:'화면을 길게 누르면 숫자가 빨개져요',d:2200},{c:'ready press',t:'0.00',cap:'초록색이 되면 손을 떼요',d:2200},
-  {c:'run',t:'run',cap:'시간이 흐르는 동안 큐브를 맞춰요',d:3000},{c:'run press',t:'9.87',cap:'다 맞추면 화면을 눌러 멈춰요',d:3000}];
+/* 시연: 다섯 단계 문장과 같은 순서로. s는 강조할 단계, 시간이 흐르는 동안 4단계(맞추기)로 넘어간다 */
+const DEMO=[{s:0,c:'',t:'0.00',d:2400},{s:1,c:'hold press',t:'0.00',d:1100},{s:1,c:'ready press',t:'0.00',d:1100},
+  {s:2,c:'run',t:'run',d:4200},{s:4,c:'run press',t:'9.87',d:2800}];
 let demoTimer=0;function demoPlay(i){const el=$('demo');if(!el||!$('thelpwrap').classList.contains('open'))return;const f=DEMO[i%DEMO.length];
-  el.className='demo '+f.c;$('demo-cap').textContent=f.cap;[...$('demo-steps').children].forEach((x,k)=>x.classList.toggle('on',k===i%DEMO.length));
-  if(f.t==='run'){const t0=performance.now();const tick=()=>{const k=(performance.now()-t0)/f.d;if(k<1&&el.classList.contains('run')&&!el.classList.contains('press')){$('demo-time').textContent=(9.87*k).toFixed(2);requestAnimationFrame(tick);}};tick();}else $('demo-time').textContent=f.t;
+  const on=k=>[...$('demo-steps').children].forEach((x,j)=>x.classList.toggle('on',j===k));el.className='demo '+f.c;on(f.s);
+  if(f.t==='run'){const t0=performance.now();const tick=()=>{const k=(performance.now()-t0)/f.d;if(k<1&&el.classList.contains('run')&&!el.classList.contains('press')){$('demo-time').textContent=(9.87*k).toFixed(2);on(k<.3?2:3);requestAnimationFrame(tick);}};tick();}else $('demo-time').textContent=f.t;
   demoTimer=setTimeout(()=>demoPlay(i+1),f.d);}
 let thY=0;function openTHelp(){clearTimeout(demoTimer);setTimeout(()=>demoPlay(0),250);$('toast').classList.remove('on');thY=window.scrollY;document.body.style.top=(-thY)+'px';document.body.classList.add('lock');$('thelpwrap').classList.add('open');$('thelp-close').focus({preventScroll:true,focusVisible:false});}
 function closeTHelp(){clearTimeout(demoTimer);$('thelpwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,thY);}
