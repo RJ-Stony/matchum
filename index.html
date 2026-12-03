@@ -666,8 +666,8 @@ body.prac .tstats,body.prac .thist{display:none}
 .altbtns button{flex:1;min-height:38px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .altsim{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .altsim svg{width:12px;height:12px}
-#sheetwrap .sheet{max-height:62%}
-#sheetwrap.fs .scrim{top:38%}
+#sheetwrap.fs .sheet{max-height:62%}
+#sheetwrap.fs .scrim{background:linear-gradient(to bottom,transparent 38%,rgba(0,0,0,.45) 38%)}
 .stageplay{width:100%;height:46px;margin:10px 0 0;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;cursor:pointer}
 .altuse{border:0;background:var(--ink);color:var(--bg)}
 .core.compact{grid-template-columns:1fr 1fr}
@@ -1222,9 +1222,9 @@ function finderTint(t,st){
     return (p,n,c)=>{const ctr=p.filter(v=>v!==0).length===1;if(tg.has(p.join())||(ctr&&(c==='F'||c==='R')))return COL[c];return p[1]===1?'var(--f2l-u)':'var(--f2l-lo)';};}
   return null;}
 let fLast=null; // null이면 아직 공식 찾기 화면을 연 적 없음(첫 그리기에서는 Stage가 없다)
-function finderStage(){if(fLast===null||view!=='finder')return;const c=finderPreview();if(!c)return;const k=tab+c.n+turns(c);if(k===fLast)return;const first=!fLast;fLast=k;
+function finderStage(){if(fLast===null||view!=='finder'||$('sheetwrap').classList.contains('open'))return;const c=finderPreview();if(!c)return;const k=tab+c.n+turns(c);if(k===fLast)return;const first=!fLast;fLast=k;
   const go=()=>{const st=caseState(c.a,turns(c));Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);};
-  if(first)go();else Stage.burst(120,700).then(ok=>{if(ok&&fLast===k&&view==='finder')go();});}
+  if(first)go();else Stage.burst(120,700).then(ok=>{if(ok&&fLast===k&&view==='finder'&&!$('sheetwrap').classList.contains('open'))go();});}
 /* ---------- 렌더 ---------- */
 function render(anim){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
@@ -1316,12 +1316,19 @@ function renderSheet(){
   const others=(cur.alts||[]).filter(a=>a!==cur.a);
   $('sh-alts').innerHTML=others.length?`<div class="alts"><div class="easy-h"><b>다른 공식</b><span>본인 손에 맞는 공식으로 변경해 사용할 수 있어요</span></div>${others.map(a=>`<div class="altrow"><div>${chipsHTML(a)}</div><div class="altbtns"><button class="altsim" data-altsim="${a}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>시뮬레이션</button><button class="altuse" data-altuse="${a}">이 공식 사용</button></div></div>`).join('')}</div>`:'';
   if(view==='finder'){const st=caseState(cur.a,r);Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);}
-  const old=$('stageplay');if(old)old.remove();$('sh-alg').insertAdjacentHTML('afterend','<button class="stageplay" id="stageplay">위에 있는 큐브로 돌려 보기</button>');
+  const old=$('stageplay');if(old)old.remove();if(view==='finder')$('sh-alg').insertAdjacentHTML('afterend','<button class="stageplay" id="stageplay">위에 있는 큐브로 돌려 보기</button>');
 }
-function openSheet(c,btn){if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();lockY=window.scrollY;document.body.style.top=(-lockY)+'px';document.body.classList.add('lock');$('sheetwrap').classList.add('open');if(view==='finder'){clearTimeout(fitT);$('sheetwrap').classList.add('fs');const R=Stage.el.getBoundingClientRect(),top=window.innerHeight*.38,avail=top-R.top;Stage.fit(avail>60?(R.top+avail/2)-(R.top+R.height/2):0,avail>60?Math.min(1,(avail-6)/(R.height*.95)):1);}$('close').focus({preventScroll:true,focusVisible:false});}
+/* 공식 찾기에서 시트를 열면 무대를 시트 위 보이는 영역 안으로 옮기고 줄인다. 보이는 영역은 화면 위쪽 38% */
+function sheetFit(){const R=Stage.el.getBoundingClientRect(),avail=window.innerHeight*.38-R.top;
+  if(avail>60)Stage.fit((R.top+avail/2)-(R.top+R.height/2),Math.min(1,(avail-6)/(R.height*.95)));else Stage.fit(0,1);}
+function openSheet(c,btn){if($('sheetwrap').classList.contains('open'))return;if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}
+  const fin=view==='finder';if(fin)Stage.stop();cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();
+  const y0=window.scrollY;let y1=y0;if(fin){const top=Stage.el.getBoundingClientRect().top+y0;y1=Math.min(y0,Math.max(0,top-12));} // 스크롤했어도 무대가 시트 위에 보이게 잠금 위치만 위로 당긴다
+  lockY=y0;document.body.style.top=(-y1)+'px';document.body.classList.add('lock');$('sheetwrap').classList.add('open');
+  if(fin){clearTimeout(fitT);$('sheetwrap').classList.add('fs');sheetFit();}$('close').focus({preventScroll:true,focusVisible:false});}
 function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on){sim.on=false;sim.playing=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');$('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);fLast='';finderStage();Stage.fit(0,1);clearTimeout(fitT);fitT=setTimeout(()=>$('sheetwrap').classList.remove('fs'),320);
   if(mode==='ask'&&cur&&$('main').querySelector('.case')&&r!==turns(cur)){turn[tab+cur.n]=((r-baseTurns(cur))%4+4)%4;render();}else if(lastBtn)lastBtn.focus({preventScroll:true});}
-$('sheetwrap').addEventListener('click',e=>{if(e.target.closest('#stageplay')&&cur){Stage.show(caseState(cur.a,r));Stage.play(fullAlg(cur.a,r).split(' ').filter(Boolean),420);}});
+$('sheetwrap').addEventListener('click',e=>{if(view==='finder'&&e.target.closest('#stageplay')&&cur){Stage.show(caseState(cur.a,r));Stage.play(fullAlg(cur.a,r).split(' ').filter(Boolean),420);}});
 $('scrim').onclick=closeSheet;$('close').onclick=closeSheet;
 $('rotate').onclick=()=>spin($('sh-fig'),cur,()=>{r=(r+1)%4;renderSheet();},true);
 
@@ -1603,9 +1610,10 @@ const Stage=(()=>{
   let MW=0,MH=0,MRT=0,MRB=0,MCY=0;
   function measure(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const cs0=getComputedStyle(el);MW=w;MH=h;MRT=parseFloat(cs0.getPropertyValue('--stage-res-t'))||0;MRB=parseFloat(cs0.getPropertyValue('--stage-res-b'))||0;MCY=cam.offsetTop-h/2;}
   function fitCam(V,pts){if(!MW)measure();if(!MW)return [1,0];const m=.1*Math.min(MW,MH),hx=MW/2-m,top=-MH/2+m+MRT,bot=MH/2-m-MRB,mid=(top+bot)/2,hh=(bot-top)/2;let fit=1,dy=0;
-    for(let it=0;it<5;it++){const s=cs*fit;let x1=0,y0=1e9,y1=-1e9;
-      for(const [a,b,c,k] of pts){const u=mv(V,[a*s,b*s,c*s]),pf=900/Math.max(200,900-u[2]),rr=(.87*S+1)*s*pf,sx=Math.abs(u[0])*pf+rr,yy=(u[1]+MCY+dy)*pf;x1=Math.max(x1,sx);y0=Math.min(y0,yy-rr);y1=Math.max(y1,yy+rr);}
-      dy+=mid-(y0+y1)/2;const w=x1,h=(y1-y0)/2;fit=Math.min(1,fit*Math.min(hx/w,hh/h));}
+    for(let it=0;it<5;it++){const s=cs*fit;let x1=0,y0=1e9,y1=-1e9,i0=1e9,i1=-1e9;const sx_=Math.sin(cx*Math.PI/180),cx_=Math.cos(cx*Math.PI/180);
+      for(const [a,b,c,k] of pts){const u=mv(V,[a*s,b*s,c*s]),pf=900/Math.max(200,900-u[2]),rr=(.87*S+1)*s*pf,sx=Math.hypot(a,c)*s*pf+rr,yy=(u[1]+MCY+dy)*pf;x1=Math.max(x1,sx);y0=Math.min(y0,yy-rr);y1=Math.max(y1,yy+rr);
+        const rho=Math.hypot(a,c)*s,pi=900/Math.max(200,900-(Math.abs(b*s*sx_)+rho*Math.abs(cx_))),yc=b*s*cx_,sp=rho*Math.abs(sx_);i0=Math.min(i0,(yc-sp+MCY+dy)*pi-rr);i1=Math.max(i1,(yc+sp+MCY+dy)*pi+rr);} // i0, i1: 좌우로 돌아도 변하지 않는 위아래 범위(자동 회전 때 위아래로 출렁이지 않게 가운데 맞춤에만 쓴다)
+      dy+=mid-(i0+i1)/2;const w=x1,h=Math.max(y1-mid,mid-y0);fit=Math.min(1,fit*Math.min(hx/w,hh/h));}
     return [fit,dy];}
   function render(){
     const V=mm(R3(0,cx*Math.PI/180),R3(1,cy*Math.PI/180));let mx=0;const pts=[];

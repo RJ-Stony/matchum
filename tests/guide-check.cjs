@@ -161,16 +161,29 @@ async function check(name, fn) {
     const ok2 = same(Stage.state(), caseState(list[0].a, r)); closeSheet(); return (ok1 && ok2) || { ok1, ok2 }; }));
 
   for (const [vw, vh] of [[360, 740], [390, 844], [430, 932]]) {
-    await check(`무대 자동 맞춤 ${vw}x${vh}: 세 탭과 흩어짐 정점에서 모든 조각이 무대 안(여백 4px 이상)`, async () => {
-      await page.setViewport({ width: vw, height: vh, isMobile: true });
-      const r = await page.evaluate(async () => { const out = [];
-        const worst = () => { const sr = document.querySelector('.stage').getBoundingClientRect(); let w = 1e9; document.querySelectorAll('.stage .st-fc').forEach(f => { const q = f.getBoundingClientRect(); w = Math.min(w, q.left - sr.left, sr.right - q.right, q.top - sr.top, sr.bottom - q.bottom); }); return w; };
-        for (const v of ['timer', 'learn', 'finder']) { showView(v); await new Promise(x => setTimeout(x, 150));
-          out.push([v, worst()]); Stage._scatter(1.2, .75); out.push([v + ' 흩어짐', worst()]); Stage._scatter(1.1, .88); out.push([v + ' 터짐', worst()]); Stage._rest(); }
-        return out; });
-      await page.setViewport({ width: 390, height: 844, isMobile: true });
-      const bad = r.filter(([, w]) => w < 4); return bad.length === 0 || bad; });
+    await check(`무대 자동 맞춤 ${vw}x${vh}: 세 탭, Cross 아래에서 본 모습, 시트 연 상태, 흩어짐 정점에서 모든 조각이 무대 안(여백 4px 이상)`, async () => {
+      try {
+        await page.setViewport({ width: vw, height: vh, isMobile: true });
+        const r = await page.evaluate(async () => { const out = [], wait = ms => new Promise(x => setTimeout(x, ms));
+          const worst = () => { const sr = document.querySelector('.stage').getBoundingClientRect(); let w = 1e9; document.querySelectorAll('.stage .st-fc').forEach(f => { const q = f.getBoundingClientRect(); w = Math.min(w, q.left - sr.left, sr.right - q.right, q.top - sr.top, sr.bottom - q.bottom); }); return w; };
+          for (const v of ['timer', 'learn', 'finder']) { showView(v); await wait(150);
+            out.push([v, worst()]); Stage._scatter(1.2, .75); out.push([v + ' 흩어짐', worst()]); Stage._scatter(1.1, .88); out.push([v + ' 터짐', worst()]); Stage._rest(); }
+          showView('finder'); document.querySelector('.tabs button[data-tab=Cross]').click(); await wait(1200); out.push(['Cross 아래', worst()]);
+          openSheet(DATA.Cross[0], null); await wait(500); out.push(['시트 연 Cross', worst()]);
+          const lim = innerHeight * .38; let over = -1e9; document.querySelectorAll('.stage .st-fc').forEach(f => { over = Math.max(over, f.getBoundingClientRect().bottom - lim); }); out.push(['시트 위 보이는 영역 안', over <= 1 ? 99 : -over]); closeSheet(); return out; });
+        const bad = r.filter(([, w]) => w < 4); return bad.length === 0 || bad;
+      } finally { await page.setViewport({ width: 390, height: 844, isMobile: true }); } });
   }
+
+  await check('시트: 타이머 시트에는 큐브로 돌려 보기 단추가 없음', () => page.evaluate(async () => {
+    showView('timer'); openSheet(DATA.Cross[0], null); await new Promise(r => setTimeout(r, 100)); const none = !document.getElementById('stageplay'); closeSheet(); return none || 'stageplay in timer sheet'; }));
+  await check('시트: 스크롤한 채 열어도 큐브가 시트 위 보이는 곳에, 위 빈 곳을 누르면 닫히고 다시 열리지 않음', async () => {
+    await page.evaluate(async () => { showView('finder'); document.querySelector('.tabs button[data-tab=OLL]').click(); await new Promise(r => setTimeout(r, 300)); document.body.style.minHeight = '2000px'; window.scrollTo(0, 400); await new Promise(r => setTimeout(r, 100)); openSheet(DATA.OLL[0], null); await new Promise(r => setTimeout(r, 600)); });
+    const a = await page.evaluate(() => { let ok = true; document.querySelectorAll('.stage .st-fc').forEach(f => { const q = f.getBoundingClientRect(); if (q.top < 0 || q.bottom > innerHeight * .38 + 1) ok = false; }); return { ok, open: document.getElementById('sheetwrap').classList.contains('open'), ans: JSON.stringify(ans) }; });
+    await page.mouse.click(60, 400 * 0 + 150); await new Promise(r => setTimeout(r, 500));
+    const b = await page.evaluate(() => ({ open: document.getElementById('sheetwrap').classList.contains('open'), ans: JSON.stringify(ans), y: scrollY }));
+    await page.evaluate(() => { document.body.style.minHeight = ''; window.scrollTo(0, 0); });
+    return (a.ok && a.open && !b.open && a.ans === b.ans && b.y === 400) || { a, b }; });
 
   /* CHECKS */
 
