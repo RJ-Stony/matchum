@@ -56,6 +56,15 @@ async function check(name, fn) {
     const e = await page.evaluate(() => Stage.VIEWS.RU);
     return (Math.abs(c[0] - e[0]) < .5 && Math.abs(c[1] - e[1]) < .5) || c; });
 
+  await check('판: 주요 상자에 보이는 테두리가 없음(밝은 화면, 어두운 화면)', () => page.evaluate(() => {
+    const sel = '.hbtn,.scr,.tstats,.tstats div,.tile,.case,.mini,.chip,.tabs,.mode,.note,.explain,.lcase,.lplay,header';
+    const bad = [];
+    for (const theme of ['light', 'dark']) { document.documentElement.dataset.theme = theme;
+      for (const v of ['timer', 'finder', 'learn']) { showView(v);
+        document.querySelectorAll(sel).forEach(el => { if (el.offsetParent === null || el.matches('[aria-pressed="true"],.picked,[aria-expanded="true"]')) return; const cs = getComputedStyle(el);
+          for (const s of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs['border' + s + 'Width']) > 0 && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(cs['border' + s + 'Color'])) { bad.push(theme + ' ' + v + ' ' + el.className); break; } }); } }
+    delete document.documentElement.dataset.theme; showView('timer'); return bad.length === 0 || [...new Set(bad)].slice(0, 15); }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
