@@ -667,6 +667,7 @@ body.prac .tstats,body.prac .thist{display:none}
 .altsim{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .altsim svg{width:12px;height:12px}
 #sheetwrap .sheet{max-height:62%}
+#sheetwrap.fs .scrim{top:38%}
 .stageplay{width:100%;height:46px;margin:10px 0 0;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;cursor:pointer}
 .altuse{border:0;background:var(--ink);color:var(--bg)}
 .core.compact{grid-template-columns:1fr 1fr}
@@ -705,7 +706,7 @@ header{border-bottom-color:transparent}
 .st-fc{position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:var(--stage-plastic);border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .st-fc i{position:absolute;inset:3px;border-radius:6px}
 .st-floor{position:absolute;left:50%;bottom:7%;width:200px;height:30px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,var(--stage-floor),transparent)}
-#timerview{--stage-h:300px;--stage-cam-top:35%}#finder{--stage-h:220px}#learnview{--stage-h:280px}
+#timerview{--stage-h:300px;--stage-cam-top:35%;--stage-res-b:76px}#finder{--stage-h:220px}#learnview{--stage-h:280px}
 /* ---------- 타이머: 무대 안 스크램블 ---------- */
 :root{--stage-fade:#E9EBEF}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--stage-fade:#0E1013}}
@@ -1213,9 +1214,16 @@ function current(){const st=steps();const filtersAnswered=st.some(s=>!s.nofilter
 /* 공식 찾기 무대: 지금 답으로 남은 경우 중 첫 번째 모양을 보여 준다. 바뀔 때만 흩어졌다 맞물린다 */
 const FVIEW={Cross:'DOWN',F2L:'RU',OLL:'TOP',PLL:'TOP'};
 function finderPreview(){if(mode==='all')return (DATA[tab]||[])[0];const cur=current();if(cur)return pool(cur.i)[0];const cand=candidates();return cand?cand[0]?.c:pool(99)[0];}
+/* 공식 찾기 무대 색: 답 고르기 그림과 같은 규칙. 관련 없는 조각은 회색 */
+function finderTint(t,st){
+  if(t==='Cross')return crossCol(st);
+  if(t==='OLL')return (p,n,c)=>p[1]===1&&c==='U'?COL.U:'var(--off)';
+  if(t==='F2L'){const byP={};for(const q of st)(byP[q.p.join()]=byP[q.p.join()]||[]).push(q.c);const tg=new Set();for(const k in byP){const cs=byP[k].slice().sort().join('');if(cs==='DFR'||cs==='FR')tg.add(k);}
+    return (p,n,c)=>{const ctr=p.filter(v=>v!==0).length===1;if(tg.has(p.join())||(ctr&&(c==='F'||c==='R')))return COL[c];return p[1]===1?'var(--f2l-u)':'var(--f2l-lo)';};}
+  return null;}
 let fLast=null; // null이면 아직 공식 찾기 화면을 연 적 없음(첫 그리기에서는 Stage가 없다)
 function finderStage(){if(fLast===null||view!=='finder')return;const c=finderPreview();if(!c)return;const k=tab+c.n+turns(c);if(k===fLast)return;const first=!fLast;fLast=k;
-  const go=()=>{Stage.show(caseState(c.a,turns(c)));Stage.view(...Stage.VIEWS[FVIEW[tab]]);};
+  const go=()=>{const st=caseState(c.a,turns(c));Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);};
   if(first)go();else Stage.burst(120,700).then(ok=>{if(ok&&fLast===k&&view==='finder')go();});}
 /* ---------- 렌더 ---------- */
 function render(anim){
@@ -1296,7 +1304,7 @@ function spin(holder,c,done,big){
   else{const a=svg.animate([{transform:'rotate(0deg) scale(1)'},{transform:'rotate(45deg) scale(.84)',offset:.5},{transform:'rotate(90deg) scale(1)'}],{duration:480,easing:'cubic-bezier(.65,0,.35,1)'});a.onfinish=fin;}
 }
 /* ---------- 상세 시트 ---------- */
-let cur=null,r=0,lastBtn=null,lockY=0;
+let cur=null,r=0,lastBtn=null,lockY=0,fitT=0;
 function renderSheet(){
   $('sh-title').textContent=nameOf(tab,cur);
   $('sh-fig').innerHTML=draw(tab,cur.a,r).replace('<svg','<svg class="big"')+(tab==='Cross'&&crossLabel(cur.a,r)?`<span class="vl">${crossLabel(cur.a,r)}</span>`:'');
@@ -1307,11 +1315,11 @@ function renderSheet(){
   $('sh-easy').innerHTML=tab==='Cross'?'':easyHTML(caseState(cur.a,r),tab);
   const others=(cur.alts||[]).filter(a=>a!==cur.a);
   $('sh-alts').innerHTML=others.length?`<div class="alts"><div class="easy-h"><b>다른 공식</b><span>본인 손에 맞는 공식으로 변경해 사용할 수 있어요</span></div>${others.map(a=>`<div class="altrow"><div>${chipsHTML(a)}</div><div class="altbtns"><button class="altsim" data-altsim="${a}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>시뮬레이션</button><button class="altuse" data-altuse="${a}">이 공식 사용</button></div></div>`).join('')}</div>`:'';
-  if(view==='finder'){Stage.show(caseState(cur.a,r));Stage.view(...Stage.VIEWS[FVIEW[tab]]);}
+  if(view==='finder'){const st=caseState(cur.a,r);Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);}
   const old=$('stageplay');if(old)old.remove();$('sh-alg').insertAdjacentHTML('afterend','<button class="stageplay" id="stageplay">위에 있는 큐브로 돌려 보기</button>');
 }
-function openSheet(c,btn){if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();lockY=window.scrollY;document.body.style.top=(-lockY)+'px';document.body.classList.add('lock');$('sheetwrap').classList.add('open');$('close').focus({preventScroll:true,focusVisible:false});}
-function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on){sim.on=false;sim.playing=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');$('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);fLast='';finderStage();
+function openSheet(c,btn){if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();lockY=window.scrollY;document.body.style.top=(-lockY)+'px';document.body.classList.add('lock');$('sheetwrap').classList.add('open');if(view==='finder'){clearTimeout(fitT);$('sheetwrap').classList.add('fs');const R=Stage.el.getBoundingClientRect(),top=window.innerHeight*.38,avail=top-R.top;Stage.fit(avail>60?(R.top+avail/2)-(R.top+R.height/2):0,avail>60?Math.min(1,(avail-6)/(R.height*.95)):1);}$('close').focus({preventScroll:true,focusVisible:false});}
+function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on){sim.on=false;sim.playing=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');$('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);fLast='';finderStage();Stage.fit(0,1);clearTimeout(fitT);fitT=setTimeout(()=>$('sheetwrap').classList.remove('fs'),320);
   if(mode==='ask'&&cur&&$('main').querySelector('.case')&&r!==turns(cur)){turn[tab+cur.n]=((r-baseTurns(cur))%4+4)%4;render();}else if(lastBtn)lastBtn.focus({preventScroll:true});}
 $('sheetwrap').addEventListener('click',e=>{if(e.target.closest('#stageplay')&&cur){Stage.show(caseState(cur.a,r));Stage.play(fullAlg(cur.a,r).split(' ').filter(Boolean),420);}});
 $('scrim').onclick=closeSheet;$('close').onclick=closeSheet;
@@ -1587,16 +1595,26 @@ const Stage=(()=>{
       if(n[0]*x+n[1]*y+n[2]*z>0){i=document.createElement('i');d.appendChild(i);}c.appendChild(d);faces.push({d,n,i});}
     cam.appendChild(c);cubies.push({c,p,faces,Q:null,ex:0,spin:I3,ax:[0,1,0],ang:0,dim:0,lift:0});}
   let bt=0,home=null,cx=-26,cy=-38,cs=1,st=solved(),tint=null,gen=0,dragOn=false,idleOn=false,idleTok=0,sol=false;
-  const L=(v=>{const l=Math.hypot(...v);return v.map(x=>x/l);})([-.35,-.8,.5]); // 화면 기준 왼쪽 위 앞에서 오는 빛
+  const L=(v=>{const l=Math.hypot(...v);return v.map(x=>x/l);})([-.3,-.5,.81]); // 화면 기준 왼쪽 위, 거의 정면에서 오는 빛(카메라가 위든 아래든 나를 보는 면은 밝다)
   const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const back=k=>1+2.5*Math.pow(k-1,3)+1.5*Math.pow(k-1,2),io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-  function render(){cam.style.transform=`scale(${cs.toFixed(3)}) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;
-    const V=mm(R3(0,cx*Math.PI/180),R3(1,cy*Math.PI/180));let mx=0;
-    for(const q of cubies){let R=q.Q||I3;const t=q.Q?mv(q.Q,q.p):q.p;R=mm(q.spin,R);const k=(1.03+q.ex+q.lift)*S;mx=Math.max(mx,q.ex);
+  /* 자동 맞춤: 지금 카메라 각도와 흩어진 정도로 큐브가 화면에 닿는 범위를 계산해, 무대 안(가장자리 여백 안)에 통째로 들어오게 줄이고 가운데로 옮긴다.
+     위아래로 가리는 면(--stage-res-t, --stage-res-b)은 비켜서 놓는다. 마운트와 창 크기가 바뀔 때 무대 크기를 다시 잰다 */
+  let MW=0,MH=0,MRT=0,MRB=0,MCY=0;
+  function measure(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const cs0=getComputedStyle(el);MW=w;MH=h;MRT=parseFloat(cs0.getPropertyValue('--stage-res-t'))||0;MRB=parseFloat(cs0.getPropertyValue('--stage-res-b'))||0;MCY=cam.offsetTop-h/2;}
+  function fitCam(V,pts){if(!MW)measure();if(!MW)return [1,0];const m=.1*Math.min(MW,MH),hx=MW/2-m,top=-MH/2+m+MRT,bot=MH/2-m-MRB,mid=(top+bot)/2,hh=(bot-top)/2;let fit=1,dy=0;
+    for(let it=0;it<5;it++){const s=cs*fit;let x1=0,y0=1e9,y1=-1e9;
+      for(const [a,b,c,k] of pts){const u=mv(V,[a*s,b*s,c*s]),pf=900/Math.max(200,900-u[2]),rr=(.87*S+1)*s*pf,sx=Math.abs(u[0])*pf+rr,yy=(u[1]+MCY+dy)*pf;x1=Math.max(x1,sx);y0=Math.min(y0,yy-rr);y1=Math.max(y1,yy+rr);}
+      dy+=mid-(y0+y1)/2;const w=x1,h=(y1-y0)/2;fit=Math.min(1,fit*Math.min(hx/w,hh/h));}
+    return [fit,dy];}
+  function render(){
+    const V=mm(R3(0,cx*Math.PI/180),R3(1,cy*Math.PI/180));let mx=0;const pts=[];
+    for(const q of cubies){let R=q.Q||I3;const t=q.Q?mv(q.Q,q.p):q.p;R=mm(q.spin,R);const k=(1.03+q.ex+q.lift)*S;mx=Math.max(mx,q.ex);pts.push([t[0]*k,-t[1]*k,t[2]*k,k]);
       const m=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)m.push((R[i][j]*(i===1?-1:1)*(j===1?-1:1)).toFixed(4));
       q.c.style.transform=`matrix3d(${m[0]},${m[1]},${m[2]},0,${m[3]},${m[4]},${m[5]},0,${m[6]},${m[7]},${m[8]},0,${(t[0]*k).toFixed(2)},${(-t[1]*k).toFixed(2)},${(t[2]*k).toFixed(2)},1)`;
       for(const f of q.faces){const w=mv(R,f.n),v=mv(V,[w[0],-w[1],w[2]]),d=Math.max(0,v[0]*L[0]+v[1]*L[1]+v[2]*L[2]);
         f.d.style.filter=`brightness(${(.42+.78*d+.25*Math.pow(d,12)).toFixed(3)})`+(q.dim>.01?` grayscale(${q.dim.toFixed(2)})`:'');f.d.style.opacity=(1-.6*q.dim).toFixed(2);}}
+    {const [ft,fdy]=fitCam(V,pts);cam.style.transform=`translateY(${fdy.toFixed(2)}px) scale(${(cs*ft).toFixed(4)}) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;}
     floor.style.transform=`scale(${(1+mx*.8).toFixed(3)},${(1+mx*.3).toFixed(3)})`;floor.style.opacity=(1-mx*.5).toFixed(2);}
   function paint(){const at=lookup(st);for(const q of cubies)for(const f of q.faces)if(f.i){const c=at(q.p,f.n);f.i.style.background=c?(tint?tint(q.p,f.n,c):COL[c]):'transparent';}}
   let fgen=0;
@@ -1608,7 +1626,8 @@ const Stage=(()=>{
   sc.addEventListener('pointermove',e=>{if(!dr)return;cy=dr[3]+(e.clientX-dr[0])*.5;cx=Math.max(-80,Math.min(80,dr[2]-(e.clientY-dr[1])*.5));render();});
   const up=()=>{dr=null;};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
   const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[58,-38]},
-    mount(slot){if(slot&&el.parentNode!==slot)slot.appendChild(el);render();},
+    mount(slot){if(slot&&el.parentNode!==slot)slot.appendChild(el);measure();render();},
+    measure(){measure();render();},
     show(s,t){gen++;fgen++;cubies.forEach(q=>{q.dim=0;q.lift=0;});st=clone(s);tint=t||null;cubies.forEach(q=>q.Q=null);paint();render();},
     state:()=>clone(st),
     async turn(tok,ms=520){const g=gen;const {axis,test,th}=moveInfo(tok);const layer=cubies.filter(q=>test(q.p));
@@ -1629,17 +1648,21 @@ const Stage=(()=>{
       const from=cubies.map(q=>[q.ex,q.ang%TAU]),c0=cs;
       return tween(650,k=>{const e=back(k);cubies.forEach((q,i)=>{const [x0,a0]=from[i],to=a0>Math.PI?TAU:0;q.ex=x0*(1-e);q.spin=k<1?RA(q.ax,a0+(to-a0)*Math.min(1,e)):I3;});cs=c0+(1-c0)*e;});},
     idle(on){if(on===idleOn)return;idleOn=on;const my=++idleTok;if(!on||reduce())return;let t=performance.now();const f=now=>{if(!idleOn||my!==idleTok)return;cy+=(now-t)*.012;t=now;render();requestAnimationFrame(f);};requestAnimationFrame(f);},
+    fit(dy,k){sc.style.transition=reduce()?'none':'transform .3s ease';sc.style.transform=(dy||k!==1)?`translateY(${dy}px) scale(${k})`:'';}, // 시트가 아래를 덮을 때 큐브를 보이는 영역 안으로 옮기고 줄인다
     drag(on){dragOn=on;el.classList.toggle('drag',on);},
     _cam:()=>[cx,cy],
+    _scatter(e,c){cubies.forEach(q=>{q.ax=unit();q.ex=e*(.7+.6*Math.abs(q.ax[1]));q.spin=RA(q.ax,2.3);});cs=c;render();}, // 확인용: 흩어진 정도를 직접 정한다
+    _rest(){cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;render();},
     _Q(tok){const {axis,th}=moveInfo(tok);return R3(axis,th);}};
+  addEventListener('resize',()=>{measure();render();});
   API.show(solved());return API;})();
 
 /* ---------- 화면 전환 (타이머 / 공식 찾기) ---------- */
 let view='timer';try{const v=localStorage.getItem('cube-view');if(v==='finder'||v==='timer'||v==='learn')view=v;}catch(e){}
-function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden=v!=='finder';$('learnview').hidden=v!=='learn';if(v!=='learn')learnStop();
+function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden=v!=='finder';$('learnview').hidden=v!=='learn';if(v!=='learn')learnStop();Stage.fit(0,1);
   document.querySelectorAll('.bnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
   document.querySelector('.bnav').style.setProperty('--i',['timer','learn','finder'].indexOf(v));
-  const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer');Stage.mount(slot);
+  const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer');Stage.mount(slot);if(v==='timer')Stage.view(...Stage.VIEWS.RU,0); // 자동 회전으로 어긋난 각도를 타이머의 기본 각도로
   if(showView._init)Stage.burst();showView._init=true;
   try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')T._stk=(T._stk||0)+1;if(v==='timer')Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));if(v==='finder'){fLast='';render(true);}if(v==='learn')renderLearn();}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});

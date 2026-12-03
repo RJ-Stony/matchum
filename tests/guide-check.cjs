@@ -50,10 +50,9 @@ async function check(name, fn) {
     await page.evaluate(() => { showView('timer'); Stage.view(...Stage.VIEWS.RU, 0); showView('learn'); });
     await new Promise(r => setTimeout(r, 200));
     await page.evaluate(() => showView('timer'));
-    await new Promise(r => setTimeout(r, 1300));
-    const c = await page.evaluate(() => Stage._cam());
+    const e = await page.evaluate(() => Stage.VIEWS.RU); let c;
+    for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 100)); c = await page.evaluate(() => Stage._cam()); if (i >= 12 && Math.abs(c[0] - e[0]) < .5 && Math.abs(c[1] - e[1]) < .5) break; } // 가라앉을 때까지 최대 4초
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-    const e = await page.evaluate(() => Stage.VIEWS.RU);
     return (Math.abs(c[0] - e[0]) < .5 && Math.abs(c[1] - e[1]) < .5) || c; });
 
   await check('판: 주요 상자에 보이는 테두리가 없음(밝은 화면, 어두운 화면)', () => page.evaluate(() => {
@@ -160,6 +159,18 @@ async function check(name, fn) {
     const c0 = finderPreview(); const ok1 = c0 && same(Stage.state(), caseState(c0.a, turns(c0)));
     const list = (DATA[tab] || []); openSheet(list[0], null); await new Promise(r => setTimeout(r, 50));
     const ok2 = same(Stage.state(), caseState(list[0].a, r)); closeSheet(); return (ok1 && ok2) || { ok1, ok2 }; }));
+
+  for (const [vw, vh] of [[360, 740], [390, 844], [430, 932]]) {
+    await check(`무대 자동 맞춤 ${vw}x${vh}: 세 탭과 흩어짐 정점에서 모든 조각이 무대 안(여백 4px 이상)`, async () => {
+      await page.setViewport({ width: vw, height: vh, isMobile: true });
+      const r = await page.evaluate(async () => { const out = [];
+        const worst = () => { const sr = document.querySelector('.stage').getBoundingClientRect(); let w = 1e9; document.querySelectorAll('.stage .st-fc').forEach(f => { const q = f.getBoundingClientRect(); w = Math.min(w, q.left - sr.left, sr.right - q.right, q.top - sr.top, sr.bottom - q.bottom); }); return w; };
+        for (const v of ['timer', 'learn', 'finder']) { showView(v); await new Promise(x => setTimeout(x, 150));
+          out.push([v, worst()]); Stage._scatter(1.2, .75); out.push([v + ' 흩어짐', worst()]); Stage._scatter(1.1, .88); out.push([v + ' 터짐', worst()]); Stage._rest(); }
+        return out; });
+      await page.setViewport({ width: 390, height: 844, isMobile: true });
+      const bad = r.filter(([, w]) => w < 4); return bad.length === 0 || bad; });
+  }
 
   /* CHECKS */
 
