@@ -1749,8 +1749,12 @@ function miniLoop(el,step){const c=LEARN[step-1].cases[0],toks=learnToks(c).toks
 function swapArrows(before,after,kind){const at=lookup(before);const key=q=>q.c;const pos=st=>{const m={};for(const q of st)if(q.p[1]===1&&q.n[1]===1)m[q.p.join()]=q;return m;};
   const ids=st=>{const m={};const l=lookup(st);for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){if(!x&&!z)continue;const p=[x,1,z];const cs=[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].map(n=>l(p,n)).filter(Boolean).sort().join('');m[cs]=p;}return m;};
   const A=ids(before),B=ids(after),cx=x=>18+(x+1)*28,cy=z=>18+(z+1)*28;let o='<svg viewBox="0 0 92 92" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ink)"/></marker></defs>';
-  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)o+=`<rect x="${cx(x)-12}" y="${cy(z)-12}" width="24" height="24" rx="5" fill="${COL[lookup(after)([x,1,z],[0,1,0])]}"/>`;
-  for(const k in A){const p=A[k],q=B[k];if(!q||p.join()===q.join())continue;if(kind&&(p[0]===0||p[2]===0)!==(kind==='e'))continue;o+=`<path d="M${cx(p[0])} ${cy(p[2])}Q${46+(cx(p[0])+cx(q[0])-92)*.2} ${46+(cy(p[2])+cy(q[2])-92)*.2} ${cx(q[0])} ${cy(q[2])}" fill="none" stroke="var(--ink)" stroke-width="2.2" marker-end="url(#ah)"/>`;}
+  const mv=[],hot=new Set();for(const k in A){const p=A[k],q=B[k];if(!q||p.join()===q.join())continue;if(kind&&(p[0]===0||p[2]===0)!==(kind==='e'))continue;mv.push([p,q]);hot.add(p[0]+','+p[2]);hot.add(q[0]+','+q[2]);}
+  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)o+=`<rect x="${cx(x)-12}" y="${cy(z)-12}" width="24" height="24" rx="5" fill="${COL[lookup(after)([x,1,z],[0,1,0])]}"${hot.has(x+','+z)?'':' opacity=".35"'}/>`;
+  for(const [p,q] of mv){const x1=cx(p[0]),y1=cy(p[2]),x2=cx(q[0]),y2=cy(q[2]),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    let nx=-uy,ny=ux;const mx=(x1+x2)/2,my=(y1+y2)/2;if((mx-46)*nx+(my-46)*ny<-0.01||(Math.abs(mx-46)<.5&&Math.abs(my-46)<.5&&nx+ny<0)){nx=-nx;ny=-ny;}
+    const a1=[x1+ux*9,y1+uy*9],a2=[x2-ux*10,y2-uy*10];
+    o+=`<path d="M${a1[0].toFixed(1)} ${a1[1].toFixed(1)}Q${(mx+nx*20).toFixed(1)} ${(my+ny*20).toFixed(1)} ${a2[0].toFixed(1)} ${a2[1].toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>`;}
   return o+'</svg>';}
 async function scPlay(){const s=SC[learnStep]?.[learnScene];if(!s)return;const st=scStart(s);Stage.show(st,learnTint(learnStep,st));Stage.view(...Stage.VIEWS[s.side]);
   document.querySelectorAll('.lscene .hl').forEach(m=>m.classList.remove('on'));
