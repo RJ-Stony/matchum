@@ -155,6 +155,12 @@ async function check(name, fn) {
       const rate = (b - a) / 500; return (rate > .0084 && rate < .0156) || rate; });
   } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); }
 
+  await check('공식 찾기 무대: 첫 남은 경우 모양, 경우를 열면 그 경우 모양', () => page.evaluate(async () => {
+    showView('finder'); const same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); };
+    const c0 = finderPreview(); const ok1 = c0 && same(Stage.state(), caseState(c0.a, turns(c0)));
+    const list = (DATA[tab] || []); openSheet(list[0], null); await new Promise(r => setTimeout(r, 50));
+    const ok2 = same(Stage.state(), caseState(list[0].a, r)); closeSheet(); return (ok1 && ok2) || { ok1, ok2 }; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);

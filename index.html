@@ -666,6 +666,8 @@ body.prac .tstats,body.prac .thist{display:none}
 .altbtns button{flex:1;min-height:38px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .altsim{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .altsim svg{width:12px;height:12px}
+#sheetwrap .sheet{max-height:62%}
+.stageplay{width:100%;height:46px;margin:10px 0 0;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;cursor:pointer}
 .altuse{border:0;background:var(--ink);color:var(--bg)}
 .core.compact{grid-template-columns:1fr 1fr}
 .core.compact .corec{padding:10px 12px}
@@ -1208,6 +1210,13 @@ function current(){const st=steps();const filtersAnswered=st.some(s=>!s.nofilter
     if(opts.length<2&&!s.nofilter)continue;return {i,s,opts,total:st.length};}
   const o=orientStep();if(o){const n=Object.keys(ans[tab]).length;return {i:n,s:o.q,opts:o.opts};}
   return null;}
+/* 공식 찾기 무대: 지금 답으로 남은 경우 중 첫 번째 모양을 보여 준다. 바뀔 때만 흩어졌다 맞물린다 */
+const FVIEW={Cross:'DOWN',F2L:'RU',OLL:'TOP',PLL:'TOP'};
+function finderPreview(){if(mode==='all')return (DATA[tab]||[])[0];const cur=current();if(cur)return pool(cur.i)[0];const cand=candidates();return cand?cand[0]?.c:pool(99)[0];}
+let fLast=null; // null이면 아직 공식 찾기 화면을 연 적 없음(첫 그리기에서는 Stage가 없다)
+function finderStage(){if(fLast===null||view!=='finder')return;const c=finderPreview();if(!c)return;const k=tab+c.n+turns(c);if(k===fLast)return;const first=!fLast;fLast=k;
+  const go=()=>{Stage.show(caseState(c.a,turns(c)));Stage.view(...Stage.VIEWS[FVIEW[tab]]);};
+  if(first)go();else Stage.burst(120,700).then(ok=>{if(ok&&fLast===k&&view==='finder')go();});}
 /* ---------- 렌더 ---------- */
 function render(anim){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
@@ -1236,7 +1245,7 @@ function render(anim){
       list.forEach((c,ix)=>{const t=turns(c);const vl=tab==='Cross'?crossLabel(c.a,t):'';h+=`<button class="case" style="--d:${ix}" data-open="${c.n}"><span class="fig">${draw(tab,c.a,t)}${vl?`<span class="vl">${vl}</span>`:''}</span><span class="body"><div class="nm"><b>${nameOf(tab,c)}</b></div><div class="alg mono">${algHTML(c.a,t)}</div>${tab==='F2L'&&list.length>1&&c.diff?`<div class="diff">${c.diff}</div>`:''}</span></button>`;});
       h+=`</div><button class="again" id="restart2">다른 상황 찾기</button></div>`;}
   }
-  m.innerHTML=h;lastKey=null;const tr=$('trail');if(tr){tr.scrollLeft=tr.scrollWidth;const upd=()=>{tr.classList.toggle('fl',tr.scrollLeft>2);tr.classList.toggle('fr',tr.scrollLeft+tr.clientWidth<tr.scrollWidth-2);};upd();tr.addEventListener('scroll',upd,{passive:true});}m.dataset.dir=dir;dir='fwd';
+  m.innerHTML=h;lastKey=null;const tr=$('trail');if(tr){tr.scrollLeft=tr.scrollWidth;const upd=()=>{tr.classList.toggle('fl',tr.scrollLeft>2);tr.classList.toggle('fr',tr.scrollLeft+tr.clientWidth<tr.scrollWidth-2);};upd();tr.addEventListener('scroll',upd,{passive:true});}m.dataset.dir=dir;dir='fwd';finderStage();
   if(anim){m.classList.remove('tabin');void m.offsetWidth;}
 }
 let allMode='map';
@@ -1298,10 +1307,13 @@ function renderSheet(){
   $('sh-easy').innerHTML=tab==='Cross'?'':easyHTML(caseState(cur.a,r),tab);
   const others=(cur.alts||[]).filter(a=>a!==cur.a);
   $('sh-alts').innerHTML=others.length?`<div class="alts"><div class="easy-h"><b>다른 공식</b><span>본인 손에 맞는 공식으로 변경해 사용할 수 있어요</span></div>${others.map(a=>`<div class="altrow"><div>${chipsHTML(a)}</div><div class="altbtns"><button class="altsim" data-altsim="${a}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>시뮬레이션</button><button class="altuse" data-altuse="${a}">이 공식 사용</button></div></div>`).join('')}</div>`:'';
+  if(view==='finder'){Stage.show(caseState(cur.a,r));Stage.view(...Stage.VIEWS[FVIEW[tab]]);}
+  const old=$('stageplay');if(old)old.remove();$('sh-alg').insertAdjacentHTML('afterend','<button class="stageplay" id="stageplay">위에 있는 큐브로 돌려 보기</button>');
 }
 function openSheet(c,btn){if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();lockY=window.scrollY;document.body.style.top=(-lockY)+'px';document.body.classList.add('lock');$('sheetwrap').classList.add('open');$('close').focus({preventScroll:true,focusVisible:false});}
-function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on){sim.on=false;sim.playing=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');$('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);
+function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on){sim.on=false;sim.playing=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');$('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);fLast='';finderStage();
   if(mode==='ask'&&cur&&$('main').querySelector('.case')&&r!==turns(cur)){turn[tab+cur.n]=((r-baseTurns(cur))%4+4)%4;render();}else if(lastBtn)lastBtn.focus({preventScroll:true});}
+$('sheetwrap').addEventListener('click',e=>{if(e.target.closest('#stageplay')&&cur){Stage.show(caseState(cur.a,r));Stage.play(fullAlg(cur.a,r).split(' ').filter(Boolean),420);}});
 $('scrim').onclick=closeSheet;$('close').onclick=closeSheet;
 $('rotate').onclick=()=>spin($('sh-fig'),cur,()=>{r=(r+1)%4;renderSheet();},true);
 
@@ -1595,7 +1607,7 @@ const Stage=(()=>{
   sc.addEventListener('pointerdown',e=>{if(!dragOn)return;endBurst(false);dr=[e.clientX,e.clientY,cx,cy];sc.setPointerCapture(e.pointerId);});
   sc.addEventListener('pointermove',e=>{if(!dr)return;cy=dr[3]+(e.clientX-dr[0])*.5;cx=Math.max(-80,Math.min(80,dr[2]-(e.clientY-dr[1])*.5));render();});
   const up=()=>{dr=null;};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
-  const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[34,-38]},
+  const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[58,-38]},
     mount(slot){if(slot&&el.parentNode!==slot)slot.appendChild(el);render();},
     show(s,t){gen++;fgen++;cubies.forEach(q=>{q.dim=0;q.lift=0;});st=clone(s);tint=t||null;cubies.forEach(q=>q.Q=null);paint();render();},
     state:()=>clone(st),
@@ -1607,7 +1619,7 @@ const Stage=(()=>{
     view(x,y,ms=500){const g=gen,a=cx,b=cy;return tween(ms,k=>{const e=io(k);cx=a+(x-a)*e;cy=b+(y-b)*e;},g);},
     async burst(dy=360,ms=900){const my=++bt;if(home===null)home=cy;const y0=home;cubies.forEach(q=>{q.ax=unit();q.ex=0;q.spin=I3;});
       await tween(ms,k=>{if(my!==bt)return;const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=k<1?y0+dy*io(k):((y0+dy+180)%360+360)%360-180;cs=1-.12*s;});
-      if(my!==bt)return;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;home=null;render();},
+      if(my!==bt)return false;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;home=null;render();return true;},
     focus(fn,ms=500){const g=++fgen,from=cubies.map(q=>[q.dim,q.lift]);
       return tween(ms,k=>{if(g!==fgen)return;const e=io(k);cubies.forEach((q,i)=>{const on=fn?!!fn(q.p):false;q.dim=from[i][0]+((fn&&!on?.85:0)-from[i][0])*e;q.lift=from[i][1]+((on?.2:0)-from[i][1])*e;});});},
     solving(on){if(on===sol)return Promise.resolve();sol=on;
@@ -1629,7 +1641,7 @@ function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden
   document.querySelector('.bnav').style.setProperty('--i',['timer','learn','finder'].indexOf(v));
   const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer');Stage.mount(slot);
   if(showView._init)Stage.burst();showView._init=true;
-  try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')T._stk=(T._stk||0)+1;if(v==='timer')Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));if(v==='finder')render(true);if(v==='learn')renderLearn();}
+  try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')T._stk=(T._stk||0)+1;if(v==='timer')Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));if(v==='finder'){fLast='';render(true);}if(v==='learn')renderLearn();}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});
 
 /* ---------- 배우기 (초보자 가이드) ----------
