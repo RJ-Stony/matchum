@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--mark:#ff2d87;--hl-c:#EC7FB0;--hl-e:#58B2E8;--pinkink:#A8316F;--hlink:#1D6496; /* 강조색은 하늘(--hl-e) 하나, 하늘 글자는 --hlink. 분홍(--hl-c, --pinkink)은 주의와 삭제에만. 공식 찾기 그림의 코너/엣지 구분 색은 그대로 */
-  --bg:#F6F5F2;--surface:#FFFFFF;--ink:#16191E;--muted:#5D6570;--line:#DEDCD7;--soft:#ECEBE7;--sheet:#F6F5F2;--card-sh:0 1px 2px rgba(20,25,30,.05);--nav-ind:#F6F5F2;--stage-bg:radial-gradient(120% 80% at 50% 30%,#FFFFFF 0,#EFEEEA 72%);--stage-floor:rgba(20,25,30,.24);--stage-plastic:#15181C;
+  --bg:#F6F5F2;--surface:#FFFFFF;--ink:#16191E;--muted:#5D6570;--line:#DEDCD7;--soft:#ECEBE7;--sheet:#F6F5F2;--card-sh:0 1px 2px rgba(20,25,30,.05);--nav-ind:#F6F5F2;--stage-end:#EFEEEA;--stage-bg:radial-gradient(120% 80% at 50% 30%,#FFFFFF 0,var(--stage-end) 72%);--stage-floor:rgba(20,25,30,.24);--stage-plastic:#15181C;
   --accent:#FFD500;--accent-ink:#16191E;--slot:#8B5CF6;--off:#59606B;--f2l-u:#A9AFB8;--f2l-lo:#8E949E;--plastic:#1D2127;
   --ease-out:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.3,1.4,.5,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-io:cubic-bezier(.65,0,.35,1);
   --press:scale var(--dur-2) var(--ease-spring); /* 눌렀다 뗄 때 스프링으로 돌아옴 */
@@ -41,12 +41,12 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--hlink:#8DCDF4;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
+    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--hlink:#8DCDF4;--stage-end:#0E1013;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,var(--stage-end) 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
     --off:#4A515C;--f2l-u:#5A616C;--f2l-lo:#383E47;--plastic:#000000;--card-sh:none;--nav-ind:#EEF1F4;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--hlink:#8DCDF4;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,#0E1013 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
+  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--hlink:#8DCDF4;--stage-end:#0E1013;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,var(--stage-end) 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
   --off:#4A515C;--f2l-u:#5A616C;--f2l-lo:#383E47;--plastic:#000000;--card-sh:none;--nav-ind:#EEF1F4;color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -171,9 +171,9 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .xhd b{font-size:17px;font-weight:700}.xhd span{font-size:12px;font-weight:500;color:var(--muted)}
 .explain .mean{margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--ink)}
 .xterms{list-style:none;margin:0 0 14px;padding:0;display:grid}
-.xterms li{display:grid;grid-template-columns:16px 48px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.xterms li{display:grid;grid-template-columns:16px 62px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
 .xterms li:last-child{border-bottom:1px solid var(--line)}
-.xterms b{font-weight:700}.xterms span{color:var(--muted)}
+.xterms b{font-weight:700;white-space:nowrap}.xterms span{color:var(--muted);white-space:pre-line} /* 용어 풀이 문장은 \n에서 줄을 바꾼다 */
 .xdot{position:relative;top:1px;display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c)}
 .xdot.sq{border-radius:3px}
 .xdot.pr{width:16px;background:radial-gradient(circle at 6px 50%,var(--hl-c) 5.5px,transparent 6px),radial-gradient(circle at 10px 50%,var(--hl-e) 5.5px,transparent 6px)}
@@ -698,6 +698,26 @@ body.prac .thist{display:none}
 #sheetwrap.fs .scrim{background:transparent}
 .hole{display:none;position:absolute;left:var(--hx,0);top:var(--hy,0);width:var(--hw,0);height:var(--hh,0);border-radius:28px;box-shadow:0 0 0 200vmax var(--scrim);pointer-events:none}
 #sheetwrap.fs .hole{display:block}
+/* 공식 찾기 시뮬레이션: 시트는 아래로 비키고, 조작부가 큐브 판 바로 아래에 붙은 한 면으로 자라난다(같은 면색, 틈 0, 아래 모서리만 둥글게).
+   가림막은 큐브 판과 조작부 밖을 덮고, 큐브 판 자리는 눌러도 가림막에 걸리지 않아(clip-path) 손가락으로 돌려 볼 수 있다 */
+#sheetwrap.simming .sheet{transform:translateY(105%);visibility:hidden;transition:transform var(--dur-2) var(--ease-in),visibility 0s linear var(--dur-2)}
+#sheetwrap.simming .scrim{clip-path:var(--sclip,none)}
+#sheetwrap.simming .hole{border-radius:28px 28px 0 0;transition:border-radius var(--dur-3) var(--ease-out)}
+.stage{transition:border-radius var(--dur-3) var(--ease-out)}
+.stage.simon{border-radius:28px 28px 0 0}
+.simpanel{position:fixed;z-index:22;left:var(--px,0);top:var(--py,0);width:var(--pw,100%);box-sizing:border-box;background:var(--stage-end);border-radius:0 0 28px 28px;padding:4px 14px 14px;
+  clip-path:inset(0 0 100% 0 round 0 0 28px 28px);visibility:hidden;transition:clip-path var(--dur-3) var(--ease-out),visibility 0s linear var(--dur-3)}
+.simpanel.on{clip-path:inset(0 0 0 0 round 0 0 28px 28px);visibility:visible;transition:clip-path var(--dur-3) var(--ease-out),visibility 0s}
+.simpanel>*{transition:opacity var(--dur-2) var(--ease-out)}.simpanel:not(.on)>*{opacity:0}
+.smcap{font-size:12px;font-weight:700;color:var(--muted);text-align:center;min-height:0;margin:0 0 4px}.smcap:empty{display:none}
+.smchips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;scroll-behavior:smooth}.smchips::-webkit-scrollbar{display:none}
+.smchips .ch:first-child{margin-left:auto}.smchips .ch:last-child{margin-right:auto} /* 짧으면 가운데, 길면 왼쪽부터 밀어 보기 */
+.smchips .ch{flex:none;background:var(--surface);transition:background-color var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
+.smchips .ch.gs{margin-left:8px} /* 주요 공식 묶음 사이 */
+.smchips .ch.done{opacity:.35}
+.smchips .ch.cur{background:color-mix(in srgb,var(--hl-e) 60%,var(--surface));color:var(--ink)}
+.smsay{margin:6px 0 4px;min-height:24px;text-align:center;font-size:16px;font-weight:700;line-height:1.45;word-break:keep-all;text-wrap:balance}
+.simpanel .smend{display:block;width:100%;height:46px;margin:8px 0 0;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;transition:var(--press)}
 .altuse{border:0;background:var(--ink);color:var(--bg)}
 .core.compact{grid-template-columns:1fr 1fr}
 .core.compact .corec{padding:10px 12px}
@@ -744,6 +764,7 @@ header{border-bottom-color:transparent}
 .st-floor{position:absolute;left:50%;bottom:7%;width:200px;height:30px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,var(--stage-floor),transparent)}
 #timerview{--stage-h:300px;--stage-cam-top:35%;--stage-res-b:76px}
 /* 시트 안 작은 큐브: 무대와 같은 모습, 크기만 작다 */
+.mstage.drag{cursor:grab;touch-action:none} /* 시트 안 작은 큐브도 손가락으로 돌려 볼 수 있고, 그 터치는 시트를 스크롤하거나 끌어내리지 않는다 */
 .mstage{position:relative;height:var(--ms-h,200px);border-radius:22px;overflow:hidden;background:var(--stage-bg);user-select:none;-webkit-user-select:none}
 #sh-fig .mstage{--ms-h:200px;margin:2px 0 10px}
 #sh-fig[hidden]{display:none}#finder{--stage-h:220px}#learnview{--stage-h:280px}
@@ -888,12 +909,13 @@ h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.ltt,.lprin,.tile .lb,.lcase span,.
       </div>
     </div>
     <button class="btn" id="rotate">큐브의 윗면을 90° 돌리기</button>
-    <button class="btn simbtn" id="simbtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg><span>시뮬레이션 실행</span></button>
+    <button class="btn simbtn" id="simbtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg><span>시뮬레이션 재생</span></button>
     <div id="sh-alts"></div>
     <div id="sh-easy"></div>
     <button class="linkbtn" id="sh-help">공식 기호 설명 보기</button>
     <p class="src" id="sh-src"></p>
   </div>
+  <div class="simpanel" id="simpanel" role="group" aria-label="시뮬레이션"><div class="smcap" id="sm-cap"></div><div class="smchips mono" id="sm-chips"></div><p class="smsay" id="sm-say" aria-live="polite"></p><div class="lbtns" id="sm-btns"></div><button class="smend" id="sm-end">시뮬레이션 종료</button></div>
 </div>
 <div id="thelpwrap">
   <div class="scrim" id="thelp-scrim"></div>
@@ -1021,8 +1043,8 @@ function isoView(s){
   let o=`<svg viewBox="2 0 96 100" aria-hidden="true">`;
   const outline=[P(-1.5,1.5,-1.5),P(1.5,1.5,-1.5),P(1.5,-1.5,-1.5),P(1.5,-1.5,1.5),P(-1.5,-1.5,1.5),P(-1.5,1.5,1.5)];
   o+=`<polygon points="${outline.map(p=>p.join(',')).join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="3" stroke-linejoin="round"/>`;
-  const h=0.44;
-  const poly=(pts,f)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}"/>`;
+  const h=0.35; // 둥근 스티커: 가이드 단계 카드 그림(learnFig round)과 같게 작게 그린 뒤 같은 색 둥근 선으로 키운다
+  const poly=(pts,f)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}" stroke="${f}" stroke-width="2.4" stroke-linejoin="round"/>`;
   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)o+=poly([P(x-h,1.5,z-h),P(x+h,1.5,z-h),P(x+h,1.5,z+h),P(x-h,1.5,z+h)],fill([x,1,z],[0,1,0]));
   for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)o+=poly([P(x-h,y+h,1.5),P(x+h,y+h,1.5),P(x+h,y-h,1.5),P(x-h,y-h,1.5)],fill([x,y,1],[0,0,1]));
   for(let z=-1;z<=1;z++)for(let y=-1;y<=1;y++)o+=poly([P(1.5,y+h,z-h),P(1.5,y+h,z+h),P(1.5,y-h,z+h),P(1.5,y-h,z-h)],fill([1,y,z],[1,0,0]));
@@ -1052,7 +1074,7 @@ const _drawCache=new Map();
 function draw(tab,alg,r){const k=tab+'|'+alg+'|'+(r||0);let v=_drawCache.get(k);if(v===undefined){v=_draw(tab,alg,r);_drawCache.set(k,v);}return v;}
 
 /* ---------- Cross 그림: 흰색이 아래에 있으니 아래에서 올려다본 모습으로 그린다 ----------
-   맞출 엣지(흰색-초록), 가운데 칸, 들어갈 곳에 있는 다른 흰 엣지만 색을 칠하고, 맞출 자리는 보라색으로 표시한다.
+   맞춰야 할 엣지(흰색-초록)와 센터만 색을 칠하고, 엣지가 들어갈 네 곳은 보라색으로 표시한다(지금 엣지가 들어갈 곳은 진하게, 나머지는 옅게).
    엣지가 뒤 왼쪽에 있으면 오른쪽에서는 보이지 않으므로 왼쪽 아래에서 본 모습으로 그린다. */
 /* 시점: R 앞 오른쪽 아래(기본), L 앞 왼쪽 아래, RU 앞 오른쪽 위, LU 앞 왼쪽 위. 모두 초록 앞면이 나를 본다.
    맞춰야 할 엣지의 흰색 면이 보이는 시점을 고른다(다른 색 면까지 보이면 더 좋다). 흰색 면이 뒤쪽이면 어느 시점에서도 안 보이므로 기본 시점에 비쳐 보이게 그린다 */
@@ -1076,8 +1098,11 @@ const ox=50-(Math.max(...xs)+Math.min(...xs))/2*sc,oy=50-(Math.max(...ys)+Math.m
 function crossCol(st){const at=lookup(st);const byP={};for(const q of st)(byP[q.p.join()]=byP[q.p.join()]||[]).push(q);
   const HOME={F:'0,-1,1',R:'1,-1,0',B:'0,-1,-1',L:'-1,-1,0'};const show=new Set();
   for(const k in byP){const qs=byP[k];if(qs.length!==2)continue;const w=qs.find(q=>q.c==='D');if(!w)continue;const o=qs.find(q=>q.c!=='D').c;
-    if(o==='F'||(HOME[o]===k&&w.n[1]===-1))show.add(k);if(o==='F')show.target=k;}
-  const f=(p,n,c)=>{const isC=p.filter(v=>v!==0).length===1;if(isC||show.has(p.join()))return COL[c];if(p.join()==='0,-1,1')return 'var(--slot)';return p[1]===-1?'var(--f2l-u)':'var(--f2l-lo)';};
+    if(o==='F'){show.add(k);show.target=k;}}
+  // 들어갈 곳: 엣지가 들어갈 네 곳을 모두 보라색으로. 지금 맞춰야 할 엣지가 들어갈 곳(앞쪽)은 진하게, 나머지 세 곳은 같은 보라 45%로 옅게.
+  // 맞춰야 할 엣지가 놓인 곳은 그 엣지 색 그대로(다른 흰색 엣지는 그림이 알 수 없어 칠하지 않고 들어갈 곳으로만 보인다)
+  const SLOT45='color-mix(in srgb,var(--slot) 45%,var(--f2l-u))';
+  const f=(p,n,c)=>{const k=p.join(),isC=p.filter(v=>v!==0).length===1;if(isC||show.has(k))return COL[c];if(k==='0,-1,1')return 'var(--slot)';if(Object.values(HOME).includes(k))return SLOT45;return p[1]===-1?'var(--f2l-u)':'var(--f2l-lo)';};
   f.target=show.target;
   f.mark=(p,c)=>c==='D'&&p.join()===show.target?' stroke="var(--hl-e)" stroke-width="2.4" stroke-linejoin="round"':'';return f;}
 
@@ -1105,13 +1130,13 @@ function crossView(st,side,neutral){side=side||crossSide(st); // neutral: 흰색
     const quad=hh=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P([0,1,2].map(i=>p[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh)).map(t=>t.toFixed(2)).join(','));
     o+=`<polygon points="${quad(0.5).join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/>`;
     const c=at(p,n);if(!c)continue;const tg=neutral&&p.join()===col.target;
-    o+=tg?`<polygon points="${quad(0.44).join(' ')}" fill="var(--hl-e)" fill-opacity=".45" stroke="var(--hl-e)" stroke-width="2.6" stroke-linejoin="round"/>`:`<polygon points="${quad(0.44).join(' ')}" fill="${col(p,n,c)}"${col.mark(p,c)}/>`;}
+    o+=tg?`<polygon points="${quad(0.44).join(' ')}" fill="var(--hl-e)" fill-opacity=".45" stroke="var(--hl-e)" stroke-width="2.6" stroke-linejoin="round"/>`:col.mark(p,c)?`<polygon points="${quad(0.44).join(' ')}" fill="${col(p,n,c)}"${col.mark(p,c)}/>`:`<polygon points="${quad(0.35).join(' ')}" fill="${col(p,n,c)}" stroke="${col(p,n,c)}" stroke-width="2.4" stroke-linejoin="round"/>`;}
   return o+crossXray(st,P,vis,col,neutral)+'</svg>';}
 function _draw(tab,alg,r){const s=caseState(alg,r);if(tab==='Cross')return crossView(s);return tab==='F2L'?isoView(s):topView(s,tab,tab==='PLL'?caseState(alg,0):null,r);}
 /* ---------- 아이콘 ---------- */
 const svgOpen=(vb)=>`<svg viewBox="${vb}" aria-hidden="true">`;
 function gridIcon(cells,corners){ // 윗면 3x3. cells: 노란 칸 번호
-  let o=svgOpen('0 0 30 30');for(let i=0;i<9;i++){o+=`<rect x="${(i%3)*10+1}" y="${Math.floor(i/3)*10+1}" width="8" height="8" rx="1.5" fill="${cells.includes(i)?'var(--sY)':'var(--off)'}"/>`;}return o+'</svg>';}
+  let o=svgOpen('0 0 30 30')+'<rect x=".2" y=".2" width="29.6" height="29.6" rx="3.2" fill="var(--plastic)"/>';for(let i=0;i<9;i++){ /* 검정 플라스틱 위 둥근 스티커(다른 그림과 같게) */o+=`<rect x="${(i%3)*10+1}" y="${Math.floor(i/3)*10+1}" width="8" height="8" rx="1.5" fill="${cells.includes(i)?'var(--sY)':'var(--off)'}"/>`;}return o+'</svg>';}
 function hlIcon(v){ // PLL 첫 질문 보기. 실제 PLL 상황을 위에서 본 그림(topView)에, 양쪽 끝 칸 색이 같은 곳만 분홍 테두리로 표시한다
   const c=DATA.PLL.find(c=>c.hl===v);let st=null;
   for(let k=0;k<4&&!st;k++){const t=caseState(c.a,k);const f=stripOf(t,0);if(v!==1||f[0]===f[2])st=t;} // 1군데는 앞면 쪽에 오게 돌린다
@@ -1125,8 +1150,8 @@ function diamond(pos){const k=5,cx=15,cy=15,h=k*0.9;let o=svgOpen('0 0 30 30');
   for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){const X=cx+(x-z)*k,Y=cy+(x+z)*k;const isC=x===1&&z===1,isE=(x+','+z)===pos;
     o+=`<polygon points="${X},${Y-h} ${X+h},${Y} ${X},${Y+h} ${X-h},${Y}" fill="${isC?'var(--sW)':isE?'var(--sG)':'var(--off)'}" stroke="var(--plastic)" stroke-width=".7"/>`;}return o+'</svg>';}
 function cube3(m,hl){ // hl: 강조할 칸 {'U:1,1':'c'} — c는 코너(분홍), e는 엣지(하늘)
-  const P=(x,y,z)=>[((x-z)*0.866*16+50).toFixed(2),((-y+(x+z)*0.5)*16+50).toFixed(2)];const h=0.44;
-  const poly=(pts,f)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}"${f==='var(--sW)'?' stroke="#16191E" stroke-width="1.1" stroke-linejoin="round"':''}/>`;
+  const P=(x,y,z)=>[((x-z)*0.866*16+50).toFixed(2),((-y+(x+z)*0.5)*16+50).toFixed(2)];const h=0.35; // 둥근 스티커(가이드 단계 카드 그림과 같은 모습)
+  const poly=(pts,f)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}" stroke="${f}" stroke-width="2.4" stroke-linejoin="round"/>`;
   const base={'F:0,0':COL.F,'R:0,0':COL.R,'F:1,0':'var(--slot)','F:1,-1':'var(--slot)','R:1,0':'var(--slot)','R:1,-1':'var(--slot)'};
   const g=(k,y)=>m[k]||base[k]||(y===1?'var(--f2l-u)':'var(--f2l-lo)');
   const outline=[P(-1.5,1.5,-1.5),P(1.5,1.5,-1.5),P(1.5,-1.5,-1.5),P(1.5,-1.5,1.5),P(-1.5,-1.5,1.5),P(-1.5,1.5,1.5)];
@@ -1152,7 +1177,7 @@ function layerIcon(v){ // Cross 그림과 같은 시점에서 해당 층만 진�
     const q=hh=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P([0,1,2].map(i=>p[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh)).map(t=>t.toFixed(2)).join(',')).join(' ');
     const isC=p.filter(t=>t!==0).length===1;const on=p[1]===y0&&n[1]===0;
     const fill=n[1]===-1?(isC?COL.D:'var(--f2l-lo)'):on?(isC?(n[0]?COL.R:COL.F):'var(--sW)'):'var(--f2l-lo)';
-    o+=`<polygon points="${q(0.5)}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/><polygon points="${q(0.44)}" fill="${fill}"/>`;}
+    o+=`<polygon points="${q(0.5)}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/><polygon points="${q(0.35)}" fill="${fill}" stroke="${fill}" stroke-width="2.4" stroke-linejoin="round"/>`;}
   return o+'</svg>';}
 function locIcon(loc){return cube3(locSpec(loc));}
 /* ---------- 단계 설명: "○○은 어떤 단계인가요?" 판 ----------
@@ -1160,9 +1185,9 @@ function locIcon(loc){return cube3(locSpec(loc));}
 const XDOT={c:'<i class="xdot" style="--c:var(--hl-c)"></i>',e:'<i class="xdot" style="--c:var(--hl-e)"></i>',s:'<i class="xdot sq" style="--c:var(--slot)"></i>',m:'<i class="xdot sq" style="--c:var(--muted)"></i>',p:'<i class="xdot pr"></i>',l:'<i class="xdot ly"></i>'};
 const XSTEPS=[['Cross','십자가'],['F2L','두 층'],['OLL','윗면'],['PLL','옆면']];
 const EXPLAIN_TX={
-  Cross:['십자가','흰 면을 바닥에 두고, 흰색 엣지 4개의 옆 색을 옆면 센터 색에 맞춰 흰 십자가를 만드는 단계예요.',[['e','엣지','두 가지 색이 붙은 변 조각'],['m','센터','면 한가운데 조각. 움직이지 않아서 그 면의 색을 정해요'],['s','들어갈 곳','보라색 부분. 맞춰야 할 엣지가 들어갈 곳'],['l','층','바닥(흰 면)부터 1층, 2층, 3층']]],
-  F2L:['First 2 Layers','흰 십자가를 맞춘 뒤, 페어 4개를 슬롯에 넣어 1층과 2층을 함께 맞추는 단계예요.',[['s','슬롯','보라색 부분. 페어가 들어갈 자리'],['c','코너','세 가지 색이 붙은 모서리 조각'],['e','엣지','두 가지 색이 붙은 변 조각'],['p','페어','한 슬롯에 함께 들어갈 코너와 엣지 한 쌍']]],
-  OLL:['Orientation of the Last Layer','3층의 노란 면이 모두 위쪽을 향하게 해, 윗면을 모두 노랗게 만드는 단계예요.',[]],
+  Cross:['십자가','흰 면을 바닥에 두고, 흰색 엣지 4개의 옆 색을 옆면 센터 색에 맞춰 흰 십자가를 만드는 단계예요.',[['e','엣지','두 가지 색이 붙은 조각이에요.\n센터와 센터 사이에 있어요.'],['m','센터','면 한가운데에 있는 조각이에요.\n움직이지 않아, 그 면의 색을 결정해요.'],['s','들어갈 곳','보라색으로 표시한 부분이\n엣지가 들어갈 곳이에요.'],['l','층','바닥(흰 면)부터 1층, 2층, 3층이에요.']]],
+  F2L:['First 2 Layers','흰 십자가를 맞춘 뒤, 페어 4개를 슬롯에 넣어 1층과 2층을 함께 맞추는 단계예요.',[['s','슬롯','코너 하나와 그 위 엣지 하나가\n들어갈 곳이에요.'],['c','코너','세 가지 색이 붙은 조각이에요.\n큐브의 여덟 귀퉁이에 있어요.'],['e','엣지','두 가지 색이 붙은 조각이에요.\n센터와 센터 사이에 있어요.'],['p','페어','한 슬롯에 함께 들어갈\n코너와 엣지 한 쌍이에요.']]],
+  OLL:['Orientation of the Last Layer','3층 조각의 노란색 면이 모두 위쪽을 향하게 해, 윗면을 모두 노랗게 만드는 단계예요.',[]],
   PLL:['Permutation of the Last Layer','윗면이 노란 상태에서 3층 조각들의 자리를 바꿔, 큐브를 완성하는 단계예요.',[]]};
 let aboutAnim=false; // 펼치거나 단계를 바꾼 그리기에서만 줄마다 차례로 올라온다
 function explainHTML(t){const [full,mean,terms]=EXPLAIN_TX[t];let d=0;const a=()=>` xa" style="--d:${d++}`;
@@ -1178,20 +1203,20 @@ function steps(){
   const a=ans[tab];
   if(tab==='Cross'){const pick=(key,v,p)=>{const c=p.find(c=>c[key]===v);return c?draw('Cross',c.a,0):'';};
     const posFig=(v,p)=>{const c=p.find(c=>c.pos===v);return c?crossView(caseState(c.a,0),'R',true):'';}; // 자리 질문: 흰색 방향은 아직 모르니 중립으로
-    const s=[{key:'lay',short:'층',title:'맞춰야 할 엣지는 몇 층에 있나요?',note:'흰 면을 바닥에 두고, 맞춰야 할 엣지와 같은 색 센터가 있는 면을 앞면으로 잡아요. 그림의 초록 면 = 지금 내 앞면이에요. 하늘색 테두리가 맞춰야 할 엣지이고, 보라색 부분은 그 엣지가 들어갈 곳이에요.',
+    const s=[{key:'lay',short:'층',title:'맞춰야 할 엣지는 몇 층에 있나요?',note:'흰 면을 바닥에 두고, 맞춰야 할 엣지와 같은 색 센터가 있는 면을 앞면으로 잡아요. 그림의 초록 면 = 지금 내 앞면이에요. 보라색으로 표시한 부분이 엣지가 들어갈 곳이에요.',
       opts:p=>[['top','3층에 있어요'],['mid','2층에 있어요'],['bot','1층에 있어요']].map(([v,l])=>({v,l,icon:layerIcon(v)}))}];
     if(a.lay==='top')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 3층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요. 그림에서 보이지 않는 자리는 점선 상자로 표시해요.',
       opts:p=>[['F','앞쪽'],['R','오른쪽'],['B','뒤쪽'],['L','왼쪽']].map(([v,l])=>({v,l,icon:posFig(v,p)}))});
     if(a.lay==='mid')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 2층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요. 그림에서 보이지 않는 자리는 점선 상자로 표시해요.',
       opts:p=>[['FR','앞면의 오른쪽'],['FL','앞면의 왼쪽'],['BR','뒷면의 오른쪽'],['BL','뒷면의 왼쪽']].map(([v,l])=>({v,l,icon:posFig(v,p)}))});
-    if(a.lay==='bot')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 1층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요. 앞쪽에 있으면 자리는 맞지만 색이 뒤집혀 있는 거예요.',
-      opts:p=>[['F','앞쪽 (뒤집혀 있어요)'],['R','오른쪽'],['B','뒤쪽'],['L','왼쪽']].map(([v,l])=>({v,l,icon:posFig(v,p)}))});
+    if(a.lay==='bot')s.push({key:'pos',short:'자리',title:'맞춰야 할 엣지는 1층의 어느 자리에 있나요?',note:'하늘색 테두리가 맞춰야 할 엣지예요. 그림의 초록 면 = 지금 내 앞면이에요. 앞쪽에 있으면 자리는 맞지만 흰색 면이 앞쪽을 향해 있는 거예요.',
+      opts:p=>[['F','앞쪽 (흰색 면이 앞쪽을 향해 있어요)'],['R','오른쪽'],['B','뒤쪽'],['L','왼쪽']].map(([v,l])=>({v,l,icon:posFig(v,p)}))});
     s.push({key:'wd',short:'흰색',title:'엣지의 흰색 면은 어느 쪽을 향해 있나요?',note:'',
       opts:p=>{const SIDE={F:'앞쪽',R:'오른쪽',B:'뒤쪽',L:'왼쪽',FR:'앞쪽 또는 오른쪽',FL:'앞쪽 또는 왼쪽',BR:'뒤쪽 또는 오른쪽',BL:'뒤쪽 또는 왼쪽'};const L={up:'위쪽',side:SIDE[a.pos]||'옆쪽',down:'아래쪽',F:'앞쪽',R:'오른쪽',L:'왼쪽',B:'뒤쪽'};const ORD=['up','side','down','F','R','B','L'];return [...new Set(p.map(c=>c.wd))].sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y)).map(v=>({v,l:L[v],icon:pick('wd',v,p)}));}});
     return s;}
   if(tab==='F2L'){ // 질문 4개 + 결과 2개 중 고르기. 답은 실제 큐브 상태에서 계산한 값(f2lList)과 맞춘다
     const DIRL={U:'위쪽',D:'아래쪽',F:'앞쪽',B:'뒤쪽',R:'오른쪽',L:'왼쪽'};
-    const s=[{key:'loc',short:'페어',title:'페어(엣지와 코너)는 어디에 있나요?',note:'채울 슬롯이 앞면의 오른쪽에 오게 잡아요. 그림의 초록 면 = 지금 내 앞면이에요. 보라색 부분은 페어가 들어갈 슬롯이에요. 코너나 엣지가 슬롯 안에 있으면 색이 뒤집혀 있어도 슬롯에 있는 것으로 골라요.',
+    const s=[{key:'loc',short:'페어',title:'페어(엣지와 코너)는 어디에 있나요?',note:'채울 슬롯이 앞면의 오른쪽에 오게 잡아요. 그림의 초록 면 = 지금 내 앞면이에요. 보라색으로 표시한 부분이 페어가 들어갈 슬롯이에요. 코너나 엣지가 슬롯 안에 있으면 색이 향하는 쪽과 상관없이 슬롯에 있는 것으로 선택해요.',
       opts:()=>[['A','둘 다 3층에 있어요'],['B','엣지만 슬롯에 있어요'],['C','코너만 슬롯에 있어요'],['D','둘 다 슬롯에 있어요']].map(([v,l])=>({v,l,icon:locIcon(v)}))}];
     const cTop=a.loc==='A'||a.loc==='B';
     // 그림(cube3)에서 보이는 칸. 코너는 [위, 앞, 오른쪽], 엣지는 [위, 옆], 슬롯 안은 앞·오른쪽
@@ -1217,7 +1242,7 @@ function steps(){
       opts:()=>[['F','앞쪽'],['R','오른쪽'],['B','뒤쪽'],['L','왼쪽']].map(([v,l])=>{const m={},hl={};corner(m,hl,a.wd);if(Object.values(CK[a.cpos||'FR']).includes(EK[v][0]))return null;edge(m,hl,v);return {v,l,icon:cube3(m,hl)};}).filter(Boolean)});
     return s;}
   if(tab==='OLL')return [
-    {key:'shape',short:'모양',title:'노란 면은 어떤 모양을 하고 있나요?',note:'윗면의 구석 칸은 빼고, 센터와 그 위·아래·왼쪽·오른쪽 칸만 봐요.',
+    {key:'shape',short:'모양',title:'노란 면은 어떤 모양을 하고 있나요?',note:'윗면의 구석 칸은 빼고, 센터와 그 위, 아래, 왼쪽, 오른쪽 칸만 봐요.',
      opts:()=>[['dot','점 모양이에요'],['L','ㄱ자 모양이에요'],['line','일자 모양이에요'],['cross','십자가 모양이에요']].map(([v,l])=>({v,l,icon:gridIcon(SHAPE_CELLS[v])}))},
     {key:'corners',short:'구석',title:'구석이 노란 칸은 몇 개인가요?',note:'구석 칸은 윗면의 네 귀퉁이 칸이에요.',
      opts:()=>[0,1,2,4].map(v=>({v,l:v+'개',icon:gridIcon([...SHAPE_CELLS[a.shape||'dot'],...CORNER_CELLS[v]])}))}];
@@ -1261,7 +1286,7 @@ function f2lAns(st){const byP={};for(const q of st)(byP[q.p.join()]=byP[q.p.join
   const cpos=cSlot?undefined:(C.p[2]===1?'F':'B')+(C.p[0]===1?'R':'L');
   const epos=eSlot?undefined:N([E.p[0],0,E.p[2]]);
   const wd=N(C.qs.find(q=>q.c==='D').n);
-  const diff=eSlot?(E.qs.find(q=>q.n[2]===1).c==='F'?'엣지 색이 맞는 방향이에요':'엣지 색이 뒤집혀 있어요'):(E.qs.find(q=>q.n[1]===1).c==='F'?'엣지의 위쪽 색 면이 앞면 색이에요':'엣지의 위쪽 색 면이 오른쪽 면 색이에요');
+  const diff=eSlot?(E.qs.find(q=>q.n[2]===1).c==='F'?'엣지 색이 맞는 방향이에요':'엣지 색이 반대 방향이에요'):(E.qs.find(q=>q.n[1]===1).c==='F'?'엣지의 위쪽 색 면이 앞면 색이에요':'엣지의 위쪽 색 면이 오른쪽 면 색이에요');
   return {loc,cpos,epos,wd,diff};}
 function f2lList(){if(!_f2l){_f2l=[];for(const c of DATA.F2L)for(const k of (c.loc==='D'?[0]:[0,1,2,3]))_f2l.push({...c,...f2lAns(caseState(c.a,k)),_k:k});}return _f2l;}
 function pool(upTo){const st=steps();return (tab==='F2L'?f2lList():DATA[tab]).filter(c=>st.every((s,i)=>i>=upTo||s.nofilter||ans[tab][s.key]===undefined||c[s.key]===ans[tab][s.key]));}
@@ -1287,9 +1312,9 @@ function ctxIcon(sd,cols){ // 위에서 본 윗면 그림에서 sd 옆면의 윗
   return o+'</svg>';}
 function oQuestions(){const order=[0,1,3,2];const qs=[];
   for(const sd of order){const nm=SIDES[sd][0];
-    if(tab==='OLL')qs.push({key:'o'+sd,short:nm,title:`${nm}의 3층은 어디가 노란 칸인가요?`,note:`큐브를 돌리지 않고 ${nm}의 3층(맨 위 가로 세 칸)을 봐요. 왼쪽·오른쪽은 ${nm}을 마주 봤을 때 기준이에요. 그림의 아래쪽이 앞면이에요.`,
+    if(tab==='OLL')qs.push({key:'o'+sd,short:nm,title:`${nm}의 3층은 어디가 노란 칸인가요?`,note:`큐브를 돌리지 않고 ${nm}의 3층(맨 위 가로 세 칸)을 봐요. 왼쪽과 오른쪽은 ${nm}을 마주 봤을 때 기준이에요. 그림의 아래쪽이 앞면이에요.`,
       ev:st=>stripOf(st,sd).map(c=>c==='U'?1:0).join(''),label:v=>OLL_LABEL[v],icon:v=>ctxIcon(sd,[...v].map(b=>b==='1'?'var(--sY)':'var(--off)'))});
-    else qs.push({key:'o'+sd,short:nm,title:`${nm}의 3층은 어떤 모양인가요?`,note:`큐브를 돌리지 않고 ${nm}의 3층(맨 위 가로 세 칸) 색을 비교해요. 왼쪽·오른쪽은 ${nm}을 마주 봤을 때 기준이에요. 그림의 아래쪽이 앞면이에요.`,
+    else qs.push({key:'o'+sd,short:nm,title:`${nm}의 3층은 어떤 모양인가요?`,note:`큐브를 돌리지 않고 ${nm}의 3층(맨 위 가로 세 칸) 색을 비교해요. 왼쪽과 오른쪽은 ${nm}을 마주 봤을 때 기준이에요. 그림의 아래쪽이 앞면이에요.`,
       ev:st=>pllPat(stripOf(st,sd)),label:v=>PLL_LABEL[v][0],icon:v=>ctxIcon(sd,PLL_LABEL[v][1].map(c=>COL[c]))});}
   if(tab==='PLL')qs.push({key:'pc',short:'가운데 칸',title:'앞면 3층 가운데 칸과 같은 색은 어디인가요?',note:'앞면 3층 가운데 칸의 색이, 왼쪽 면과 오른쪽 면 중 어느 쪽 양쪽 끝 칸 색과 같은지 봐요.',
     ev:st=>{const m=stripOf(st,0)[1],L=stripOf(st,3),R=stripOf(st,1);if(L[0]===L[2]&&L[0]===m)return 'L';if(R[0]===R[2]&&R[0]===m)return 'R';return 'N';},
@@ -1323,7 +1348,7 @@ function current(){const st=steps();const filtersAnswered=st.some(s=>!s.nofilter
   const o=orientStep();if(o){const n=Object.keys(ans[tab]).length;return {i:n,s:o.q,opts:o.opts};}
   return null;}
 /* 공식 찾기 무대: 지금 답으로 남은 경우 중 첫 번째 모양을 보여 준다. 바뀔 때만 흩어졌다 맞물린다 */
-const FVIEW={Cross:'DOWN',F2L:'RU',OLL:'TOP',PLL:'TOP'};
+const FVIEW={Cross:'DOWN',F2L:'RU',OLL:'TOP',PLL:'HI'}; // PLL은 옆면 3층의 색을 봐야 해서 위에서가 아니라 옆면이 보이게
 function finderPreview(){if(mode==='all')return (DATA[tab]||[])[0];const cur=current();if(cur)return pool(cur.i)[0];const cand=candidates();return cand?cand[0]?.c:pool(99)[0];}
 /* 공식 찾기 무대 색: 답 고르기 그림과 같은 규칙. 관련 없는 조각은 회색 */
 function finderTint(t,st){
@@ -1335,13 +1360,13 @@ function finderTint(t,st){
 let fLast=null; // null이면 아직 공식 찾기 화면을 연 적 없음(첫 그리기에서는 Stage가 없다)
 /* 경우 상태를 맞춰진 큐브에서 가는 동작으로: caseState와 같게 거꾸로 한 공식, 세워 잡기, 윗면 돌리기 순서 */
 function caseSeq(alg,r){const inv=invert(alg),s=apply(solved(),inv);const o=ORI.find(o=>{const t=apply(clone(s),o);return center(t,'U')==='U'&&center(t,'F')==='F';})||'';return (inv+' '+o+' '+'U '.repeat(r||0)).trim();}
-let fSeq=null,fReset=false; // fSeq: 무대가 가고 있는(또는 도착한) 경우의 동작. fReset: 처음부터, 탭 바꾸기 때만 흩어졌다 모이기
+let fSeq=null,fReset=false; // fSeq: 무대가 가고 있는(또는 도착한) 경우의 동작. fReset: 처음부터, 단계 탭 바꾸기 때만 옅어지며 바꾸기(morph)
 function finderStage(){if(fLast===null||view!=='finder'||$('sheetwrap').classList.contains('open'))return;const c=finderPreview();if(!c)return;const k=tab+c.n+turns(c);if(k===fLast)return;const first=!fLast;fLast=k;
   const live=()=>fLast===k&&view==='finder'&&!$('sheetwrap').classList.contains('open');
   const st=caseState(c.a,turns(c)),seq=caseSeq(c.a,turns(c)),prev=fSeq,reset=fReset;fSeq=seq;fReset=false;
-  const go=()=>{Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);};
+  const go=()=>{Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]],400);}; // 하단 메뉴로 올 때 흩어짐의 앞 절반(0.45초) 안에 도착 각도로
   if(first||prev===null){go();return;}
-  if(reset){Stage.burst(120,700).then(ok=>{if(ok&&live())go();});return;}
+  if(reset){Stage.morph(st,finderTint(tab,st),Stage.VIEWS[FVIEW[tab]],400);return;} // 단계 탭 바꾸기, 처음부터: 흩어지지 않고 옅어지며 바뀌고, 카메라는 같은 시간에 새 각도로(--dur-3)
   /* 답을 고를 때마다: 지금 보이는 경우에서 새 경우로 실제로 돌려서 간다. 길면 바로 바꾸고 살짝 나타나게 */
   const path=tk(simplify(invert(prev)+' '+seq));const from=apply(solved(),prev);Stage.show(from,finderTint(tab,from));
   if(path.length>24){go();const sc=Stage.el;sc.classList.remove('swap');void sc.offsetWidth;sc.classList.add('swap');return;}
@@ -1431,7 +1456,7 @@ function renderSheet(){
   $('sh-title').textContent=nameOf(tab,cur);
   /* 큐브 그림: 공식 찾기에서는 위에 있는 큐브가 이 경우를 보여 주므로 시트 안에는 그리지 않는다. 타이머 연습에서 연 시트는 시트 안 작은 큐브로 */
   const fig=$('sh-fig'),fin=view==='finder',st=caseState(cur.a,r);fig.hidden=fin;
-  if(!fin){if(!SheetCube)SheetCube=makeStage({cls:'mstage'});SheetCube.mount(fig);if(!sim.on){SheetCube.show(st,finderTint(tab,st));SheetCube.view(...Stage.VIEWS[FVIEW[tab]],0);}}
+  if(!fin){if(!SheetCube){SheetCube=makeStage({cls:'mstage'});SheetCube.drag(true);}SheetCube.mount(fig);if(!sim.on){SheetCube.show(st,finderTint(tab,st));SheetCube.view(...Stage.VIEWS[FVIEW[tab]],0);}}
   $('sh-rot').innerHTML=`<span class="rotbadge"><span>방향이 다르다면, 아래 버튼으로 큐브를 돌려 보세요</span></span>`;
   $('sh-alg').innerHTML=algHTML(cur.a,r);
   $('sh-src').textContent='출처 - 직접 탐색해 제작한 공식';
@@ -1452,7 +1477,7 @@ function openSheet(c,btn){if($('sheetwrap').classList.contains('open'))return;if
   if(fin){clearTimeout(fitT);$('sheetwrap').classList.add('fs');sheetFit();}$('close').focus({preventScroll:true,focusVisible:false});}
 function closeSheet(){if(!$('sheetwrap').classList.contains('open'))return;if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on||sim.closing)simReset();if(SheetCube)SheetCube.stop();$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);fLast='';finderStage();Stage.fit(0,1);clearTimeout(fitT);fitT=setTimeout(()=>$('sheetwrap').classList.remove('fs'),320);
   if(mode==='ask'&&cur&&$('main').querySelector('.case')&&r!==turns(cur)){turn[tab+cur.n]=((r-baseTurns(cur))%4+4)%4;render();}else if(lastBtn)lastBtn.focus({preventScroll:true});}
-$('scrim').onclick=closeSheet;$('close').onclick=closeSheet;
+$('scrim').onclick=()=>{if(!$('sheetwrap').classList.contains('simming'))closeSheet();};$('close').onclick=closeSheet; // 시뮬레이션 중 가림막을 눌러도 닫지 않는다(시뮬레이션 종료 단추로)
 /* 윗면 돌리기: 보이는 큐브(위에 있는 큐브 또는 시트 안 큐브)의 윗면을 실제로 한 번 돌린다 */
 let rotBusy=false;$('rotate').onclick=()=>{const c=simCube();if(rotBusy||!c||!cur||sim.on)return;rotBusy=true;c.turn('U',420).then(()=>{rotBusy=false;if(!$('sheetwrap').classList.contains('open')||sim.on)return;r=(r+1)%4;renderSheet();});};
 
@@ -1488,48 +1513,100 @@ function easyHTML(st,m){const p=easyPath(st,m);if(!p.steps.length)return '';cons
   let h=`<div class="easy"><div class="easy-h"><b>주요 공식으로 맞추기</b><span>${p.steps.length}번이면 끝나요</span></div><div class="easy-steps">`;
   p.steps.forEach((x,i)=>{h+=`<div class="es"><span class="es-fig">${fig(x.before)}</span><div class="es-t"><b>${i+1}. ${x.A.name}</b><div class="es-alg">${chipsHTML(x.A.alg,x.pre)}</div></div></div>`;});
   h+=`<div class="es done"><span class="es-fig">${fig(p.end)}</span><div class="es-t"><b>완성</b>${p.fin?`<div class="es-alg es-fin">${chipsHTML('',p.fin)}<span>돌려서 옆면을 맞춰요</span></div>`:''}</div></div></div>
-    <button class="btn easybtn" id="easysim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg><span>주요 공식 시뮬레이션 실행</span></button></div>`;
+    <button class="btn easybtn" id="easysim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg><span>주요 공식 시뮬레이션 재생</span></button></div>`;
   return h;}
-/* ---------- 따라 하기(공식 시뮬레이션): 공식의 동작을 하나씩 실제 큐브로 돌려 보여 준다 ----------
-   공식 찾기에서는 위에 있는 큐브(Stage)를 돌린다. 타이머 연습에서 연 시트는 타이머 무대를 건드리지 않게 시트 안 작은 큐브(SheetCube)를 돌린다.
+/* ---------- 시뮬레이션: 공식의 동작을 하나씩 실제 큐브로 돌려 보여 준다 ----------
+   공식 찾기에서는 위에 있는 큐브(Stage)를 돌린다. 시트는 아래로 비키고, 조작부(#simpanel)가 큐브 판 바로 아래에 붙어 자라난다.
+   카메라는 동작마다 돌아가는 면이 보이는 각도로 먼저 옮긴 뒤 돌린다(simViewFor). 타이머 연습에서 연 시트는 타이머 무대를 건드리지 않게 시트 안 작은 큐브(SheetCube)와 시트 안 조작부(#simctl)를 쓴다.
    처음 모습은 공식 찾기 색(finderTint)으로, 한 걸음이라도 돌린 뒤에는 평범한 색으로 칠한다(finderTint는 조각 자리로 칠해서 돌리면 맞지 않는다) */
-const sim={on:false,toks:[],i:0,st:null,playing:false,busy:false,speed:1};
+const sim={on:false,toks:[],i:0,st:null,playing:false,busy:false,speed:1,cam:null};
 let SheetCube=null;
 const simCube=()=>view==='finder'?Stage:SheetCube;
-const simLabel=()=>view==='finder'?'위에 있는 큐브로 돌려 보기':'시뮬레이션 실행';
+const simLabel=()=>'시뮬레이션 재생';
 const reduceM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const simPanel=()=>view==='finder'; // 공식 찾기: 큐브 판 아래 조작부
 function simSeq(){return parse(fullAlg(cur.a,r)).map(m=>fmt([m]));}
 function simShow(){const c=simCube();if(!c||!sim.st)return;if(sim.i===0)c.show(sim.st,finderTint(tab,sim.st));else c.show(sim.st);}
 function simDur(tok){const {th}=moveInfo(tok);return (Math.abs(th)>2?480:440)/sim.speed;}
-function simUI(){$('simcount').textContent=`${sim.i} / ${sim.toks.length}`;$('simdone').hidden=sim.i<sim.toks.length;
+/* 지금 동작을 말로: 가이드의 손동작 문장(moveKo)을 쓰고, 가이드에 없는 기호(두 줄, 가운데 줄, 큐브 전체 z, 앞으로 눕히기 x)만 따로 둔다 */
+const SIM_KO={r:['오른쪽 두 줄을 함께 위로 올려요','오른쪽 두 줄을 함께 아래로 내려요'],l:['왼쪽 두 줄을 함께 아래로 내려요','왼쪽 두 줄을 함께 위로 올려요'],
+  u:['위쪽 두 줄을 함께 왼쪽으로 돌려요','위쪽 두 줄을 함께 오른쪽으로 돌려요'],d:['아래쪽 두 줄을 함께 오른쪽으로 돌려요','아래쪽 두 줄을 함께 왼쪽으로 돌려요'],
+  f:['앞쪽 두 줄을 함께 시계 방향으로 돌려요','앞쪽 두 줄을 함께 시계 반대 방향으로 돌려요'],b:['뒤쪽 두 줄을 함께 (뒤에서 봤을 때) 시계 방향으로 돌려요','뒤쪽 두 줄을 함께 (뒤에서 봤을 때) 시계 반대 방향으로 돌려요'],
+  M:['세로 가운데 줄을 아래로 내려요','세로 가운데 줄을 위로 올려요'],E:['가로 가운데 줄을 오른쪽으로 돌려요','가로 가운데 줄을 왼쪽으로 돌려요'],S:['앞뒤 가운데 줄을 시계 방향으로 돌려요','앞뒤 가운데 줄을 시계 반대 방향으로 돌려요'],
+  x:['큐브를 통째로 뒤로 눕혀서 잡아요. 앞면이 위로 와요','큐브를 나 쪽으로 눕혀서 잡아요. 윗면이 나를 봐요'],z:['큐브를 통째로 시계 방향으로 돌려서 잡아요. 왼쪽 면이 위로 와요','큐브를 통째로 시계 반대 방향으로 돌려서 잡아요. 오른쪽 면이 위로 와요']};
+const SIM_KO2={r:'오른쪽 두 줄을 함께 두 번 돌려요',l:'왼쪽 두 줄을 함께 두 번 돌려요',u:'위쪽 두 줄을 함께 두 번 돌려요',d:'아래쪽 두 줄을 함께 두 번 돌려요',f:'앞쪽 두 줄을 함께 두 번 돌려요',b:'뒤쪽 두 줄을 함께 두 번 돌려요',M:'세로 가운데 줄을 두 번 돌려요',E:'가로 가운데 줄을 두 번 돌려요',S:'앞뒤 가운데 줄을 두 번 돌려요',z:'큐브를 통째로 반 바퀴 돌려서 잡아요'};
+function simKo(t){const b=t[0];if(SIM_KO[b])return t.endsWith('2')?(SIM_KO2[b]||moveKo(t)):SIM_KO[b][t.endsWith("'")?1:0];return moveKo(t);}
+/* 동작마다 카메라: 오른쪽 면, 윗면, 앞면, 아랫면과 큐브 전체(x, y, z)는 그 상황의 기본 각도. 왼쪽 면은 왼쪽에서 본 각도.
+   뒷면은 뒤로 돌아가지 않고 앞면을 앞에 둔 채 카메라를 위로(아래에서 보는 상황이면 더 아래로) 올려, 뒷면 층이 윗면과 오른쪽 면에서 도는 것이 보이게.
+   지금 머문 특별 각도에서도 돌아가는 면이 보이면 그 각도에 머문다(한 동작 걸러 왔다 갔다 하지 않게) */
+const SIM_FN={R:[1,0,0],r:[1,0,0],U:[0,1,0],u:[0,1,0],D:[0,-1,0],d:[0,-1,0],F:[0,0,1],f:[0,0,1]};
+function simViewFor(tok){const base=Stage.VIEWS[FVIEW[tab]],b=tok[0],low=base[0]>0;
+  if('Ll'.includes(b))return low?[30,44]:[-22,44];
+  if('Bb'.includes(b))return low?[Math.max(base[0],72),base[1]]:[Math.min(base[0],-60),base[1]];
+  if('xyz'.includes(b))return base;
+  const now=sim.cam||base;if(now===base)return base;const n=SIM_FN[b];
+  return !n||Stage.faceVis(n,now[0],now[1])>.2?now:base;}
+const camAt=v=>{const c=Stage._cam(),d=(a,b)=>Math.abs(((a-b)%360+540)%360-180);return d(c[0],v[0])<.5&&d(c[1],v[1])<.5;};
+async function simAim(tok){if(!simPanel())return;const v=simViewFor(tok);sim.cam=v;if(!camAt(v))await Stage.view(v[0],v[1],reduceM()?0:400);}
+function simUI(){const end=sim.i>=sim.toks.length;
+  $('simcount').textContent=`${sim.i} / ${sim.toks.length}`;$('simdone').hidden=!end;
   $('sim-play').innerHTML=sim.playing?'<svg viewBox="0 0 20 20"><rect x="5" y="4" width="3.4" height="12" rx="1" fill="currentColor"/><rect x="11.6" y="4" width="3.4" height="12" rx="1" fill="currentColor"/></svg>':'<svg viewBox="0 0 20 20"><path d="M6.5 4v12l9.5-6z" fill="currentColor"/></svg>';
   $('sim-play').setAttribute('aria-label',sim.playing?'일시정지':'재생');
-  $('sim-prev').disabled=sim.i===0;$('sim-first').disabled=sim.i===0;$('sim-next').disabled=sim.i>=sim.toks.length;
+  $('sim-prev').disabled=sim.i===0;$('sim-first').disabled=sim.i===0;$('sim-next').disabled=end;
   $('sim-speed').textContent=sim.speed===1?'1×':sim.speed===2?'2×':'½×';
-  const tks=$('sh-alg').querySelectorAll('.tk');tks.forEach((t,k)=>{t.classList.toggle('done',k<sim.i);t.classList.toggle('cur',k===sim.i&&sim.i<sim.toks.length);});
-  if(sim.groups){let k=0;const end=sim.i>=sim.toks.length;$('sh-alg').querySelectorAll('.sgrp').forEach((g,gi)=>{const n=g.querySelectorAll('.tk').length;g.classList.toggle('now',!end&&sim.i>=k&&sim.i<k+n);g.classList.toggle('past',!end&&sim.i>=k+n);k+=n;});}}
+  const tks=$('sh-alg').querySelectorAll('.tk');tks.forEach((t,k)=>{t.classList.toggle('done',k<sim.i);t.classList.toggle('cur',k===sim.i&&!end);});
+  if(sim.groups){let k=0;$('sh-alg').querySelectorAll('.sgrp').forEach((g,gi)=>{const n=g.querySelectorAll('.tk').length;g.classList.toggle('now',!end&&sim.i>=k&&sim.i<k+n);g.classList.toggle('past',!end&&sim.i>=k+n);k+=n;});}
+  if(!simPanel())return;
+  const chs=[...$('sm-chips').querySelectorAll('.ch')];chs.forEach((t,k)=>{t.classList.toggle('done',k<sim.i);t.classList.toggle('cur',k===sim.i&&!end);});
+  const cc=chs[Math.min(sim.i,chs.length-1)],box=$('sm-chips');if(cc&&box.scrollWidth>box.clientWidth)box.scrollLeft=Math.max(0,cc.offsetLeft-box.offsetLeft-box.clientWidth/2+cc.offsetWidth/2);
+  const say=end?'완성':simKo(sim.toks[sim.i]);if($('sm-say').textContent!==say)$('sm-say').textContent=say;
+  if(sim.groups){let k=0,nm='';for(const g of sim.groups){const n=(g.pre?1:0)+g.toks.length;if(sim.i<k+n||(end&&g===sim.groups[sim.groups.length-1])){nm=g.name;break;}k+=n;}$('sm-cap').textContent=end?'':nm;}else $('sm-cap').textContent='';
+  const pl=$('sm-play');pl.innerHTML=sim.playing?LI.pause:end?LI.again:LI.play;pl.setAttribute('aria-label',sim.playing?'멈춤':end?'다시':'재생');
+  $('sm-first').disabled=sim.i===0;$('sm-prev').disabled=sim.i===0;$('sm-next').disabled=end;}
 function simNext(after){if(sim.closing)return;if(sim.busy||sim.i>=sim.toks.length){after&&after();return;}const c=simCube();if(!c)return;sim.busy=true;const tok=sim.toks[sim.i];
-  simUI();c.turn(tok,simDur(tok)).then(ok=>{sim.busy=false;if(!ok||!sim.on||sim.closing)return;apply(sim.st,tok);sim.i++;simShow();simUI();after&&after();});}
+  simUI();simAim(tok).then(()=>{if(!sim.on||sim.closing){sim.busy=false;return;}
+    c.turn(tok,simDur(tok),undefined,simPanel()?.09:0).then(ok=>{sim.busy=false;if(!ok||!sim.on||sim.closing)return;apply(sim.st,tok);sim.i++;simShow();simUI();after&&after();});});}
 function simPrev(){if(sim.closing||sim.busy||sim.i===0)return;const c=simCube();if(!c)return;sim.playing=false;sim.busy=true;sim.i--;const tok=sim.toks[sim.i];apply(sim.st,invert(tok));simUI();
-  c.turn(invert(tok),simDur(tok)).then(()=>{sim.busy=false;if(!sim.on||sim.closing)return;simShow();simUI();});}
+  simAim(tok).then(()=>{if(!sim.on||sim.closing){sim.busy=false;return;}c.turn(invert(tok),simDur(tok),undefined,simPanel()?.09:0).then(()=>{sim.busy=false;if(!sim.on||sim.closing)return;simShow();simUI();});});}
 function simLoop(){if(!sim.playing||!sim.on)return;if(sim.i>=sim.toks.length){sim.playing=false;simUI();return;}
   simNext(()=>{if(sim.playing)setTimeout(simLoop,140/sim.speed);});}
+/* 조작부를 큐브 판 바로 아래에 둔다. 화면 아래로 넘치면 잠근 페이지를 그만큼 위로 올린다(큐브 판 위쪽이 화면 안에 남는 만큼만) */
+let simLockTop=null;
+function simPlace(){const p=$('simpanel'),b=document.body;let R=Stage.el.getBoundingClientRect();const H=p.offsetHeight,over=R.bottom+H+12-window.innerHeight;
+  if(over>0){if(simLockTop===null)simLockTop=b.style.top;const d=Math.min(over,Math.max(0,R.top-8));b.style.top=(parseFloat(b.style.top||'0')-d)+'px';R=Stage.el.getBoundingClientRect();}
+  // 조작부는 큐브 판 아래 1px에 겹쳐 둔다(소수점 위치에서 두 면 사이에 머리카락 같은 줄이 보이지 않게)
+  p.style.setProperty('--px',R.left+'px');p.style.setProperty('--py',(R.bottom-1)+'px');p.style.setProperty('--pw',R.width+'px');
+  const sc=$('scrim');[['--hx',R.left],['--hy',R.top],['--hw',R.width],['--hh',R.height]].forEach(([k,v])=>sc.style.setProperty(k,v+'px'));
+  const x1=R.left,y1=R.top,x2=R.right,y2=R.bottom;sc.style.setProperty('--sclip',`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${x1}px ${y1}px,${x2}px ${y1}px,${x2}px ${y2}px,${x1}px ${y2}px,${x1}px ${y1}px)`);}
+let simFoldT=0;
+function simPanelOpen(){const p=$('simpanel');clearTimeout(simFoldT);sim.speed=1;
+  if(!$('sm-btns').innerHTML)$('sm-btns').innerHTML=`<button class="lic" id="sm-first" aria-label="처음">${LI.first}</button><button class="lic" id="sm-prev" aria-label="이전">${LI.prev}</button><button class="lpl" id="sm-play" aria-label="재생">${LI.play}</button><button class="lic" id="sm-next" aria-label="다음">${LI.next}</button>`;
+  let gi=0;const starts=new Set();if(sim.groups)for(const g of sim.groups){starts.add(gi);gi+=(g.pre?1:0)+g.toks.length;}
+  const pre=new Set();if(sim.groups){let k=0;for(const g of sim.groups){if(g.pre)pre.add(k);k+=(g.pre?1:0)+g.toks.length;}}
+  $('sm-chips').innerHTML=sim.toks.map((t,k)=>`<i class="ch${k&&starts.has(k)?' gs':''}${pre.has(k)?' pre':''}">${t}</i>`).join('');$('sm-chips').scrollLeft=0;
+  Stage.fit(0,1);$('sheetwrap').classList.add('simming');Stage.el.classList.add('simon');simUI();simPlace();p.classList.add('on');}
+function simPanelClose(){const p=$('simpanel');if(!p.classList.contains('on')&&!$('sheetwrap').classList.contains('simming'))return;
+  p.classList.remove('on');Stage.el.classList.remove('simon');if(simLockTop!==null){document.body.style.top=simLockTop;simLockTop=null;}
+  clearTimeout(simFoldT);const back=()=>{$('sheetwrap').classList.remove('simming');if($('sheetwrap').classList.contains('open')&&view==='finder')sheetFit();};
+  if(reduceM())back();else simFoldT=setTimeout(back,200);} // 조작부가 큐브 판으로 접혀 들어가는 것이 보이게 시트는 조금 늦게 돌아온다
 function simOpen(seq,groups){sim.on=true;sim.closing=false;sim.groups=groups||null;sim.toks=groups?groups.flatMap(g=>(g.pre?[g.pre]:[]).concat(g.toks)):seq?parse(seq).map(m=>fmt([m])):simSeq();sim.i=0;sim.st=caseState(cur.a,r);sim.playing=false;sim.busy=false;
   $('sh-alg').innerHTML=groups?`<div class="sgroups">${groups.map(g=>`<div class="sgrp"><span class="sgl">${g.name}</span><span class="sgt">${g.pre?`<span class="tk pre">${g.pre}</span> `:''}${g.toks.map(t=>`<span class="tk">${t}</span>`).join(' ')}</span></div>`).join('')}</div>`:groupToks(sim.toks).map(g=>`<span class="grp">${g.map(t=>`<span class="tk">${t}</span>`).join(' ')}</span>`).join(' ');
   $('sh-alg').classList.toggle('grouped',!!groups);
-  $('simctl').hidden=false;$('rotate').hidden=true;$('sh-rot').classList.add('off');
-  $('simbtn').classList.add('on');$('simbtn').querySelector('span').textContent='그만 보기';$('simbtn').querySelector('svg').innerHTML='<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
-  simShow();simUI();
+  $('rotate').hidden=true;$('sh-rot').classList.add('off');
+  $('simbtn').classList.add('on');$('simbtn').querySelector('span').textContent='시뮬레이션 종료';$('simbtn').querySelector('svg').innerHTML='<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+  simShow();
+  if(simPanel()){const base=Stage.VIEWS[FVIEW[tab]];sim.cam=base;Stage.view(base[0],base[1],reduceM()?0:400);simPanelOpen();} // 사용자가 돌려 둔 각도를 버리고 상황의 기본 각도로
+  else{$('simctl').hidden=false;simUI();}
   setTimeout(()=>{if(sim.on&&sim.i===0&&!sim.closing&&!sim.playing&&!sim.busy){sim.playing=true;simUI();simLoop();}},reduceM()?250:600);}
-/* 끝내기: 돌린 만큼 빠르게 되감은 뒤 처음 모습(공식 찾기 색)으로 */
+/* 끝내기: 돌린 만큼 빠르게 되감은 뒤 처음 모습(공식 찾기 색)으로. 공식 찾기에서는 조작부가 접히고 시트가 돌아온다 */
 function simClose(){if(sim.closing)return;const c=simCube();
   if(sim.on&&!reduceM()&&cur&&c&&sim.i>0){sim.closing=true;sim.playing=false;const per=Math.max(50,Math.min(110,420/sim.i));
     (async()=>{while(sim.busy)await new Promise(z=>setTimeout(z,40));
       while(sim.closing&&sim.i>0){sim.i--;const tok=sim.toks[sim.i];apply(sim.st,invert(tok));simUI();if(!await c.turn(invert(tok),per))break;}
       if(!sim.closing)return;sim.closing=false;simCloseNow();})();return;}
   simCloseNow();}
-function simReset(){sim.groups=null;$('sh-alg').classList.remove('grouped');sim.on=false;sim.playing=false;sim.busy=false;sim.closing=false;$('simctl').hidden=true;$('rotate').hidden=tab==='Cross';$('sh-rot').classList.remove('off');
-  $('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent=simLabel();$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}
+function simReset(){sim.groups=null;$('sh-alg').classList.remove('grouped');sim.on=false;sim.playing=false;sim.busy=false;sim.closing=false;sim.cam=null;$('simctl').hidden=true;$('rotate').hidden=tab==='Cross';$('sh-rot').classList.remove('off');
+  $('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent=simLabel();$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';simPanelClose();}
 function simCloseNow(){simReset();if(cur)renderSheet();}
 
 $('sh-alts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;
@@ -1558,6 +1635,8 @@ $('sim-next').onclick=()=>{sim.playing=false;simNext();};
 $('sim-prev').onclick=simPrev;
 $('sim-first').onclick=()=>{if(sim.busy||sim.closing)return;sim.playing=false;sim.st=caseState(cur.a,r);sim.i=0;simShow();simUI();};
 $('sim-speed').onclick=()=>{sim.speed=sim.speed===1?2:sim.speed===2?.5:1;simUI();};
+$('sm-btns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sim.on)return;({'sm-first':$('sim-first'),'sm-prev':$('sim-prev'),'sm-play':$('sim-play'),'sm-next':$('sim-next')})[b.id]?.onclick();});
+$('sm-end').onclick=()=>{if(sim.on)simClose();};
 
 /* ---------- 기호 설명: 큐브를 직접 돌려 보여 준다 ---------- */
 function rotA(v,axis,th){const c=Math.cos(th),sn=Math.sin(th);let [x,y,z]=v;
@@ -1570,20 +1649,21 @@ const HELP=[
   ['가운데 줄만 돌리기','',[['M','세로 가운데 줄'],['E','가로 가운데 줄'],['S','앞뒤 가운데 줄']]],
   ['큐브 전체 돌려서 잡기','큐브 전체의 방향만 바꾸고, 조각의 배치는 그대로 둬요.',[['x','R 방향으로'],['y','U 방향으로'],['z','F 방향으로']]]];
 /* 기호 설명 시연 큐브: 위에 있는 큐브와 같은 모습의 작은 큐브 하나를 시트 위쪽에 붙여 두고, 기호를 누르면 그 동작을 돌렸다가 되돌린다.
-   돌리는 층만 제 색으로, 나머지는 회색으로 칠한다. 왼쪽, 아래, 뒤 면 동작은 그 면이 보이게 카메라를 옮긴다 */
+   돌리는 층만 제 색으로, 나머지는 회색으로 칠한다. 왼쪽 면 동작은 왼쪽에서 본 각도로, 뒷면 동작은 앞면을 앞에 둔 채 카메라를 위로 올려
+   뒷면 층이 윗면 맨 뒷줄과 오른쪽 면에서 도는 것이 보이게 한다(뒤로 돌아가 보면 앞면 동작과 똑같아 보인다). 아랫면은 기본 각도에서 아래층 옆면이 도는 것으로 보인다 */
 let HelpCube=null,helpTok=0;
-const HVIEW={L:[-20,40],l:[-20,40],D:[44,-30],B:[-22,146]};
+const HVIEW={L:[-20,40],l:[-20,40],B:[-60,-38]};
 function buildHelp(){let h=`<div class="hdemo"><div id="hdcube"></div><p class="hdcap" id="hdcap" aria-live="polite">기호를 누르면 큐브가 그 방향으로 돌아요</p></div>`;
   h+=`<div class="hlist"><div><span class="lic"><svg viewBox="0 0 28 20" aria-hidden="true"><text x="14" y="15" text-anchor="middle" font-size="13" font-weight="500" font-family="IBM Plex Mono,monospace" fill="var(--ink)">R U</text></svg></span><b>읽는 순서</b><span>왼쪽부터 하나씩 돌려요</span></div></div>`;
   for(const [t,d,items] of HELP){h+=`<div class="hsec"><h4>${t}</h4>${d?`<p>${d}</p>`:''}<div class="mvgrid">${items.map(([k,l])=>`<button class="mv" data-mv="${k}" data-l="${l}" aria-pressed="false" aria-label="${k} 돌려 보기, ${l}"><b>${k}</b><span>${l}</span></button>`).join('')}</div></div>`;}
-  $('help-body').innerHTML=h;HelpCube=makeStage({cls:'mstage'});HelpCube.mount($('hdcube'));HelpCube.view(...Stage.VIEWS.RU,0);}
+  $('help-body').innerHTML=h;HelpCube=makeStage({cls:'mstage'});HelpCube.drag(true);HelpCube.mount($('hdcube'));HelpCube.view(...Stage.VIEWS.RU,0);}
 document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(!b||!HelpCube)return;const tok=b.dataset.mv,my=++helpTok,C=HelpCube,rd=reduceM();
   document.querySelectorAll('.mv[aria-pressed="true"]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
   $('hdcap').innerHTML=`<b class="mono">${tok}</b><span>${b.dataset.l}</span>`;
   const {test,th}=moveInfo(tok);C.show(solved(),(p,n,c)=>test(p)?COL[c]:'var(--f2l-u)');const v=HVIEW[tok[0]]||Stage.VIEWS.RU;
   const D=Math.abs(th)>2?480:460,live=()=>my===helpTok&&$('helpwrap').classList.contains('open');
   (async()=>{await C.view(v[0],v[1],rd?0:320);if(!live())return;if(!await C.turn(tok,D)||!live())return;await new Promise(z=>setTimeout(z,700));if(!live())return;
-    await C.turn(invert(tok),Math.round(D*.8));if(live())b.setAttribute('aria-pressed','false');})();});
+    await C.turn(invert(tok),D);if(live())b.setAttribute('aria-pressed','false');})();});
 /* 시트를 닫으면 연 단추로 초점을 돌려준다(키보드로 쓰는 사람이 그 자리에서 이어 가게) */
 const OPENER={};function keepOpener(k){const a=document.activeElement;OPENER[k]=a&&a!==document.body?a:null;}
 function giveBack(k,fb){const a=OPENER[k]&&OPENER[k].isConnected&&OPENER[k].offsetParent!==null?OPENER[k]:fb;OPENER[k]=null;if(a)a.focus({preventScroll:true});}
@@ -1596,7 +1676,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=id=>$
   if(o('helpwrap'))closeHelp();else if(o('spwrap'))closeSplitPick();else if(o('thelpwrap'))closeTHelp();else if(o('histwrap'))closeHist();else if(o('sheetwrap'))closeSheet();});
 /* 아래로 끌어내려 닫기: 시트 맨 위에서 아래로 끌면 따라 내려오고, 충분히 내리면 닫힌다 */
 function dragToClose(sheetEl,scrimEl,close){let y0=null,dy=0,t0=0,drag=false;
-  sheetEl.addEventListener('touchstart',e=>{if(sheetEl.scrollTop>2||e.touches.length>1){y0=null;return;}y0=e.touches[0].clientY;dy=0;t0=performance.now();drag=false;},{passive:true});
+  sheetEl.addEventListener('touchstart',e=>{if(e.target.closest('.drag')||sheetEl.scrollTop>2||e.touches.length>1){y0=null;return;}y0=e.touches[0].clientY;dy=0;t0=performance.now();drag=false;},{passive:true});
   sheetEl.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;
     if(dy>4){if(!drag){drag=true;sheetEl.style.transition='none';scrimEl.style.transition='none';}
       sheetEl.style.transform=`translateY(${dy}px)`;scrimEl.style.opacity=String(Math.max(0,1-dy/420));e.preventDefault();}
@@ -1628,7 +1708,7 @@ function makeStage(o={}){
   for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;const p=[x,y,z],c=document.createElement('div');c.className='st-cb';const faces=[];
     for(const [n,r] of FD){const d=document.createElement('div');d.className='st-fc';d.style.transform=r+' translateZ('+S/2+'px)';let i=null;
       if(n[0]*x+n[1]*y+n[2]*z>0){i=document.createElement('i');d.appendChild(i);}c.appendChild(d);faces.push({d,n,i});}
-    cam.appendChild(c);cubies.push({c,p,faces,Q:null,ex:0,spin:I3,ax:[0,1,0],ang:0,dim:0,lift:0});}
+    cam.appendChild(c);cubies.push({c,p,faces,Q:null,ex:0,spin:I3,ax:[0,1,0],ang:0,dim:0,lift:0,sh:0});}
   let nW=0,vis=true,parked=null,bt=0,home=null,cx=-26,cy=-38,cs=1,st=solved(),tint=null,tkey=null,gen=0,dragOn=false,idleOn=false,idleTok=0,sol=false,lastScroll=-1e9,swapTok=0;
   addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true}); // 페이지를 스크롤하는 동안 자동 회전은 쉰다(멈춘 뒤 200ms 후 다시)
   const L=(v=>{const l=Math.hypot(...v);return v.map(x=>x/l);})([-.3,-.5,.81]); // 화면 기준 왼쪽 위, 거의 정면에서 오는 빛(카메라가 위든 아래든 나를 보는 면은 밝다)
@@ -1651,7 +1731,7 @@ function makeStage(o={}){
       const m=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)m.push((R[i][j]*(i===1?-1:1)*(j===1?-1:1)).toFixed(4));
       q.c.style.transform=`matrix3d(${m[0]},${m[1]},${m[2]},0,${m[3]},${m[4]},${m[5]},0,${m[6]},${m[7]},${m[8]},0,${(t[0]*k).toFixed(2)},${(-t[1]*k).toFixed(2)},${(t[2]*k).toFixed(2)},1)`;
       for(const f of q.faces){const w=mv(R,f.n),v=mv(V,[w[0],-w[1],w[2]]);if(v[2]<-.15)continue; // 뒤를 보는 면은 보이지 않으니 건너뛴다(다시 앞으로 오면 값이 달라 새로 쓴다)
-        const d=Math.max(0,v[0]*L[0]+v[1]*L[1]+v[2]*L[2]),br=.42+.78*d+.25*Math.pow(d,12),fl=`brightness(${(f.g?Math.min(1,br):br).toFixed(3)})`+(q.dim>.01?` grayscale(${q.dim.toFixed(2)})`:''),op=(1-.6*q.dim).toFixed(2);
+        const d=Math.max(0,v[0]*L[0]+v[1]*L[1]+v[2]*L[2]),br=(.42+.78*d+.25*Math.pow(d,12))*(1-q.sh),fl=`brightness(${(f.g?Math.min(1,br):br).toFixed(3)})`+(q.dim>.01?` grayscale(${q.dim.toFixed(2)})`:''),op=(1-.6*q.dim).toFixed(2);
         if(f.fl!==fl){f.fl=fl;f.d.style.filter=fl;nW++;}if(f.op!==op){f.op=op;f.d.style.opacity=op;nW++;}}}
     {const [ft,fdy]=fitCam(V,pts);cam.style.transform=`translateY(${fdy.toFixed(2)}px) scale(${(cs*ft).toFixed(4)}) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;}
     floor.style.transform=`scale(${(1+mx*.8).toFixed(3)},${(1+mx*.3).toFixed(3)})`;floor.style.opacity=(1-mx*.5).toFixed(2);}
@@ -1667,10 +1747,20 @@ function makeStage(o={}){
   sc.addEventListener('pointermove',e=>{if(!dr)return;cy=dr[3]+(e.clientX-dr[0])*.5;cx=Math.max(-80,Math.min(80,dr[2]-(e.clientY-dr[1])*.5));render();});
   const up=()=>{dr=null;};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
   let tch=false;sc.addEventListener('touchstart',()=>{tch=dragOn;},{passive:true});sc.addEventListener('touchmove',e=>{if(tch&&e.cancelable)e.preventDefault();},{passive:false}); // iOS Safari는 touch-action만으로는 스크롤을 다 막지 못한다
-  const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[58,-38]},
+  const setSt=(s,t,key)=>{cubies.forEach(q=>{q.dim=0;q.lift=0;q.sh=0;q.Q=null;});st=clone(s);tint=t||null;tkey=key||null;API.mark(null);paint();};
+  const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[58,-38],HI:[-40,-38]}, // HI: 기본(RU)보다 조금 위. 윗면과 앞면, 오른쪽 면의 3층이 함께 보인다(PLL)
     mount(slot){if(slot&&el.parentNode!==slot)slot.appendChild(el);measure();render();},
     measure(){measure();render();},
-    show(s,t,key){gen++;fgen++;cubies.forEach(q=>{q.dim=0;q.lift=0;});st=clone(s);tint=t||null;tkey=key||null;cubies.forEach(q=>q.Q=null);API.mark(null);paint();render();},
+    show(s,t,key){gen++;fgen++;setSt(s,t,key);render();},
+    /* 옅어지며 바꾸기: 카메라는 처음부터 ms 동안 새 각도로 돌고, 같은 시간 안에 큐브가 옅어졌다가 새 상태로 나타난다(흩어지지 않고, 도착한 뒤 더 움직이지 않는다) */
+    async morph(s,t,c,ms=400){gen++;fgen++;const my=++swapTok;sc.getAnimations().forEach(a=>a.cancel());endBurst(false);
+      const pv=c?API.view(c[0],c[1],reduce()?0:ms):null;
+      if(reduce()){setSt(s,t);render();await pv;return true;}
+      try{await sc.animate([{opacity:1},{opacity:.08}],{duration:ms*.4,easing:'ease-in',fill:'forwards'}).finished;}catch(_){return false;}
+      if(my!==swapTok)return false;setSt(s,t);render();
+      sc.getAnimations().forEach(a=>a.cancel());try{await sc.animate([{opacity:.08},{opacity:1}],{duration:ms*.6,easing:'ease-out'}).finished;}catch(_){}await pv;return my===swapTok;},
+    /* 면이 지금 카메라(또는 x, y 각도)에서 보이는 정도: 1이면 정면, 0 아래면 보이지 않는다 */
+    faceVis(n,x=cx,y=cy){const V=mm(R3(0,x*Math.PI/180),R3(1,y*Math.PI/180));return mv(V,[n[0],-n[1],n[2]])[2];},
     /* 바꿔 보이기: 지금 상태와 색칠(key)이 같고 카메라가 가까우면 그대로 두고 카메라만 부드럽게. 다르면 옅어졌다가(--dur-2를 반씩) 새 모습과 카메라로 나타난다. 옅어졌으면 true */
     async swap(s,t,key,c){const A=lookup(st),B=lookup(s),same=key===tkey&&solved().every(q=>A(q.p,q.n)===B(q.p,q.n));
       const far=c&&(Math.abs(c[0]-cx)>45||Math.abs((((c[1]-(home!==null?home:cy))%360)+540)%360-180)>60);const my=++swapTok;
@@ -1683,15 +1773,18 @@ function makeStage(o={}){
     mark(L){for(const q of cubies)for(const f of q.faces)if(f.i)f.i.classList.remove('mk','mx');
       if(L)for(const m of L){const q=cubies.find(c=>c.p.join()===m.p.join()),f=q&&q.faces.find(f=>f.n.join()===m.n.join());if(f&&f.i){f.i.classList.add('mk');if(m.x)f.i.classList.add('mx');}}},
     state:()=>clone(st),
-    async turn(tok,ms=520,ez){const g=gen;const {axis,test,th}=moveInfo(tok);const layer=cubies.filter(q=>test(q.p));const e=ez==='out'?out:ez==='back'?back:io; // 가이드와 공식 찾기는 튕김 없는 io(실제 큐브처럼), 타이머의 빠른 회전만 back
-      const ok=await tween(ms,k=>{const a=k<1?th*e(k):th;layer.forEach(q=>q.Q=k<1?R3(axis,a):null);},g);
-      layer.forEach(q=>q.Q=null);if(!ok||g!==gen){render();return false;}apply(st,tok);paint();render();return true;},
+    async turn(tok,ms=520,ez,sh){const g=gen;const {axis,test,th}=moveInfo(tok);const layer=cubies.filter(q=>test(q.p)),rest=sh?cubies.filter(q=>!test(q.p)):[];const e=ez==='out'?out:ez==='back'?back:io; // 가이드와 공식 찾기는 튕김 없는 io(실제 큐브처럼), 타이머의 빠른 회전만 back
+      // sh: 도는 동안만 나머지 층을 그만큼 어둡게(처음과 끝 20%에서 서서히). 도는 층이 살짝 또렷해 보인다
+      const ok=await tween(ms,k=>{const a=k<1?th*e(k):th;layer.forEach(q=>q.Q=k<1?R3(axis,a):null);if(sh){const v=k<1?sh*Math.min(1,k/.2,(1-k)/.2):0;rest.forEach(q=>q.sh=v);}},g);
+      layer.forEach(q=>q.Q=null);rest.forEach(q=>q.sh=0);if(!ok||g!==gen){render();return false;}apply(st,tok);paint();render();return true;},
     async play(toks,ms){const g=gen;for(const t of toks){if(g!==gen)return false;if(!await API.turn(t,ms))return false;}return true;},
-    stop(){gen++;fgen++;swapTok++;sc.getAnimations().forEach(a=>a.cancel());cubies.forEach(q=>{q.Q=null;q.dim=0;q.lift=0;});API.mark(null);endBurst(true);render();}, // 진행 중인 바꿔 보이기도 버린다(늦게 끝난 옅어짐이 다른 탭의 무대를 덮지 않게)
+    stop(){gen++;fgen++;swapTok++;sc.getAnimations().forEach(a=>a.cancel());cubies.forEach(q=>{q.Q=null;q.dim=0;q.lift=0;q.sh=0;});API.mark(null);endBurst(true);render();}, // 진행 중인 바꿔 보이기도 버린다(늦게 끝난 옅어짐이 다른 탭의 무대를 덮지 않게)
     view(x,y,ms=500){const g=gen,my=++vg,a=cx;let b=home!==null?home:cy;b=y+((((b-y)%360)+540)%360-180); // 흩어지는 중이면 돌아갈 각도(home)를 옮긴다. 흩어짐이 끝날 때 그 각도에 내려앉는다. 자동 회전으로 여러 바퀴 돈 각도는 가까운 쪽으로(반 바퀴 넘게 돌지 않게)
       return tween(ms,k=>{if(my!==vg)return;const e=io(k);cx=a+(x-a)*e;const ny=b+(y-b)*e;if(home!==null)home=ny;else cy=ny;},g).then(ok=>ok&&my===vg);},
-    async burst(dy=360,ms=900){const my=++bt;if(home===null)home=cy;cubies.forEach(q=>{q.ax=unit();q.ex=0;q.spin=I3;});
-      await tween(ms,k=>{if(my!==bt)return;const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=k<1?home+dy*io(k):((home+dy+180)%360+360)%360-180;cs=1-.12*s;});
+    /* 흩어졌다 모이기. 카메라의 한 바퀴(dy)는 흩어지는 앞 절반에 끝내고, 조각이 모이는 뒤 절반에는 카메라가 이미 도착 각도(home, view가 옮김)에 있다.
+       그래서 다 모인 순간이 곧 최종 모습이고, 프레임이 한동안 밀려도(느린 기기) 카메라는 절반 시점 뒤 첫 프레임에 이미 도착 각도다 */
+    async burst(dy=360,ms=900){const my=++bt;if(home===null)home=cy;cubies.forEach(q=>{q.ax=unit();q.ex=0;q.spin=I3;});const nrm=v=>((v+180)%360+360)%360-180;
+      await tween(ms,k=>{if(my!==bt)return;const s=Math.sin(Math.PI*k),kc=Math.min(1,k*2);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=kc<1?home+dy*io(kc):nrm(home+dy);cs=1-.12*s;});
       if(my!==bt)return false;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;home=null;render();return true;},
     focus(fn,ms=500,dk=.85){const g=++fgen,from=cubies.map(q=>[q.dim,q.lift]);
       return tween(ms,k=>{if(g!==fgen)return;const e=io(k);cubies.forEach((q,i)=>{const v=fn?fn(q.p):false,on=!!v;q.dim=from[i][0]+((fn&&!on?dk:0)-from[i][0])*e;q.lift=from[i][1]+((v===true?.2:0)-from[i][1])*e;});});}, // fn이 true면 또렷하게 들어 올리고, 'v'면 또렷하게만
