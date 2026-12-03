@@ -41,6 +41,10 @@ async function check(name, fn) {
     const r = {}; for (const [v, id] of [['timer', 'timerview'], ['learn', 'learnview'], ['finder', 'finder']]) { showView(v); r[v] = !!document.querySelector('#' + id + ' .stage .st-cb'); }
     showView('timer'); return Object.values(r).every(Boolean) || r; }));
 
+  await check('무대: 탭을 오가도 카메라가 처음 각도(RU)로 돌아옴', () => page.evaluate(() => {
+    Stage.view(...Stage.VIEWS.RU, 0); showView('learn'); showView('timer'); showView('finder'); showView('timer');
+    const c = Stage._cam(), e = Stage.VIEWS.RU; return (Math.abs(c[0] - e[0]) < .01 && Math.abs(c[1] - e[1]) < .01) || c; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);

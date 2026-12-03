@@ -1577,8 +1577,8 @@ const Stage=(()=>{
     async play(toks,ms){const g=gen;for(const t of toks){if(g!==gen)return false;if(!await API.turn(t,ms))return false;}return true;},
     stop(){gen++;cubies.forEach(q=>q.Q=null);render();},
     view(x,y,ms=500){const a=cx,b=cy;return tween(ms,k=>{const e=io(k);cx=a+(x-a)*e;cy=b+(y-b)*e;});},
-    async burst(dy=180,ms=900){cubies.forEach(q=>q.ax=unit());const y0=cy;
-      await tween(ms,k=>{const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=y0+dy*io(k);cs=1-.12*s;});
+    async burst(dy=360,ms=900){cubies.forEach(q=>q.ax=unit());const y0=cy;
+      await tween(ms,k=>{const s=Math.sin(Math.PI*k);cubies.forEach(q=>{q.ex=1.1*s*(.8+.4*Math.abs(q.ax[0]));q.spin=k<1?RA(q.ax,TAU*io(k)):I3;});cy=k<1?y0+dy*io(k):((y0+dy+180)%360+360)%360-180;cs=1-.12*s;});
       cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;render();},
     focus(fn,ms=500){const from=cubies.map(q=>[q.dim,q.lift]);
       return tween(ms,k=>{const e=io(k);cubies.forEach((q,i)=>{const on=fn?!!fn(q.p):false;q.dim=from[i][0]+((fn&&!on?.85:0)-from[i][0])*e;q.lift=from[i][1]+((on?.2:0)-from[i][1])*e;});});},
@@ -1590,6 +1590,7 @@ const Stage=(()=>{
       return tween(650,k=>{const e=back(k);cubies.forEach((q,i)=>{const [x0,a0]=from[i],to=a0>Math.PI?TAU:0;q.ex=x0*(1-e);q.spin=k<1?RA(q.ax,a0+(to-a0)*Math.min(1,e)):I3;});cs=c0+(1-c0)*e;});},
     idle(on){if(on===idleOn)return;idleOn=on;if(!on||reduce())return;let t=performance.now();const f=now=>{if(!idleOn)return;cy+=(now-t)*.012;t=now;render();requestAnimationFrame(f);};requestAnimationFrame(f);},
     drag(on){dragOn=on;el.classList.toggle('drag',on);},
+    _cam:()=>[cx,cy],
     _Q(tok){const {axis,th}=moveInfo(tok);return R3(axis,th);}};
   API.show(solved());return API;})();
 
