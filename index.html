@@ -107,7 +107,6 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .tile:active{background:var(--soft)}
 /* 결과 */
 .vl{display:block;font-size:11px;font-weight:600;color:var(--muted);text-align:center;margin-top:2px}
-#sh-fig .vl{margin:-2px 0 6px}
 .diff{margin-top:6px;font-size:12px;font-weight:600;color:var(--muted)}
 .reshead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 0 4px}
 .reshead b{font-size:21px}
@@ -141,7 +140,6 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .sheet-head{display:flex;justify-content:space-between;align-items:center}
 .sheet-head h3{margin:0;font-size:21px}
 .close{border:0;background:transparent;color:var(--muted);padding:10px 4px 10px 12px;cursor:pointer;min-height:44px;font-size:15px}
-.big{width:min(220px,58vw);height:auto;margin:2px auto 6px;display:block}
 .rotnote{text-align:center;font-size:13px;color:var(--muted);margin:0 0 6px;line-height:1.6}
 .algbig{font-size:22px;font-weight:600;line-height:1.65;margin:4px 0 14px;text-align:center}
 .btn{width:100%;font-weight:700;font-size:16px;min-height:52px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;transition:var(--press)}
@@ -151,9 +149,14 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .linkbtn{display:block;margin:12px auto 0;border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
 #help-sheet{z-index:31}#help-scrim{z-index:30}
 .mvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mv{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-.mv svg{width:100%;max-width:96px;height:auto;display:block}
-.mv b{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:18px;line-height:1.2}
+.mv{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 4px;min-height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),var(--press)}
+.mv b{font-family:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,Menlo,monospace;font-size:18px;font-weight:500;line-height:1.2}
+.mv[aria-pressed="true"]{background:var(--ink);color:var(--bg)}.mv[aria-pressed="true"] span{color:inherit;opacity:.8}
+/* 시연 큐브: 시트를 내려도 위에 붙어 있다 */
+.hdemo{position:sticky;top:-10px;z-index:2;margin:4px -18px 0;padding:8px 18px 10px;background:var(--sheet,#fff)}
+.hdemo .mstage{--ms-h:150px}
+.hdcap{margin:8px 0 0;min-height:24px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--muted)}
+.hdcap b{font-size:16px;color:var(--ink)}
 .mv span{font-size:12px;color:var(--muted);line-height:1.35;text-align:center}
 .hlead{font-size:13px;color:var(--muted);line-height:1.6;margin:6px 0 0}
 .guide{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
@@ -194,10 +197,6 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .tile.picked{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:none;transition:none}
 .chip.newchip{animation:pop var(--dur-2) var(--ease-spring) backwards}
 .tiles.locked{pointer-events:none}
-.mv{position:relative}
-.mv .play{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;opacity:.72;transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
-.mv .play svg{width:11px;height:11px}
-.mv.busy .play{opacity:0;transform:scale(.6)}
 .hsec{margin:16px 0 0}
 .hsec h4{margin:0 0 8px;font-size:15px}
 .hsec p{margin:0 0 8px;font-size:13px;color:var(--muted);line-height:1.6}
@@ -210,8 +209,6 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 56px}
 .legend dt{font-weight:600}
 .legend dd{margin:0;color:var(--muted)}
 .src{font-size:11px;color:var(--muted);opacity:.6;margin:12px 0 0;text-align:center}
-@keyframes flow{to{stroke-dashoffset:-16}}
-.big .flow{animation:flow 1.1s linear infinite} /* 끝없이 흐르는 점선: 곡선 없이 일정하게 */
 .fig .flow,.mini .flow,.tile .flow{display:none}
 
 /* 헤더 */
@@ -355,7 +352,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .toast .tact{flex:none;border:0;border-radius:999px;background:color-mix(in srgb,var(--bg) 16%,transparent);color:inherit;font-size:12px;font-weight:700;min-height:32px;padding:0 11px;margin-right:-8px;cursor:pointer;white-space:nowrap}
 .easy{margin:18px 0 0;padding:14px;border-radius:16px;background:var(--soft)}
 .easy-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
-.easy-h b{font-size:15px}.easy-h span{font-size:12px;color:var(--muted)}
+.easy-h b{font-size:15px;white-space:nowrap}.easy-h span{font-size:12px;color:var(--muted)}
 .easy-steps{display:grid;gap:8px;position:relative}
 .es{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;position:relative}
 .es:not(:last-child)::after{content:"";position:absolute;left:25px;top:54px;height:calc(100% - 46px);border-left:2px dashed var(--line)}
@@ -596,10 +593,6 @@ html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 �
 @media (prefers-reduced-motion: reduce){.od i::before{transition:none}}
 body.running .tpad{transition:none}
 #sh-fig{position:relative}
-.figfade{position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity var(--dur-4) var(--ease-out)}
-.figfade.out{opacity:0}
-#sh-fig svg.figin{animation:fadeIn var(--dur-4) var(--ease-out)}
-#sh-fig polygon.pt{transition:fill var(--dur-2) var(--ease-out)}
 .pracbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 14px;margin:0 0 10px;animation:rise var(--dur-2) var(--ease-out)}
 .pracbar[hidden]{display:none}
 .pracbar b{font-size:14px}.pracbar span{font-size:12px;opacity:.75;margin-left:6px}
@@ -738,7 +731,6 @@ body.prac .tstats,body.prac .thist{display:none}
 #sheetwrap.fs .scrim{background:transparent}
 .hole{display:none;position:absolute;left:var(--hx,0);top:var(--hy,0);width:var(--hw,0);height:var(--hh,0);border-radius:28px;box-shadow:0 0 0 200vmax var(--scrim);pointer-events:none}
 #sheetwrap.fs .hole{display:block}
-.stageplay{width:100%;height:46px;margin:10px 0 0;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;cursor:pointer}
 .altuse{border:0;background:var(--ink);color:var(--bg)}
 .core.compact{grid-template-columns:1fr 1fr}
 .core.compact .corec{padding:10px 12px}
@@ -782,7 +774,11 @@ header{border-bottom-color:transparent}
 .st-fc{position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:var(--stage-plastic);border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .st-fc i{position:absolute;inset:3px;border-radius:6px}
 .st-floor{position:absolute;left:50%;bottom:7%;width:200px;height:30px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,var(--stage-floor),transparent)}
-#timerview{--stage-h:300px;--stage-cam-top:35%;--stage-res-b:76px}#finder{--stage-h:220px}#learnview{--stage-h:280px}
+#timerview{--stage-h:300px;--stage-cam-top:35%;--stage-res-b:76px}
+/* 시트 안 작은 큐브: 무대와 같은 모습, 크기만 작다 */
+.mstage{position:relative;height:var(--ms-h,200px);border-radius:22px;overflow:hidden;background:var(--stage-bg);user-select:none;-webkit-user-select:none}
+#sh-fig .mstage{--ms-h:200px;margin:2px 0 10px}
+#sh-fig[hidden]{display:none}#finder{--stage-h:220px}#learnview{--stage-h:280px}
 /* ---------- 타이머: 무대 안 스크램블 ---------- */
 :root{--stage-fade:#E9EBEF}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--stage-fade:#0E1013}}
@@ -849,7 +845,7 @@ main{padding:var(--gap-m) var(--gutter) 0}
 /* 글줄: 본문은 끝줄에 한 낱말만 남지 않게(pretty), 장면 문장과 제목은 줄 길이를 고르게(balance). 버튼, 칩, 알약은 한 줄로 */
 p,li,.lfirst,.tx span,.hsec p,.note,.explain p,.reshint,.rotnote,.mapintro p,.cx-note,.lmove .tx{text-wrap:pretty}
 h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.lintro b,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance}
-.lsbtns button,.lbtns button,.lnext button,.lcont,.lskip,.btn,.pen button,.ha button,.thist-btn,.hmore,.hclear,.restart,.altbtns button,.stageplay,.pa-open,.pa-sim,.pa-hide,.close,.linkbtn,.seg button,.bnav button,.hbtn,.lprog i,.bpill,.newbest,.again,.easybtn,.simbtn,.lstep,.golook,.pracbar button,.sbtn{white-space:nowrap}
+.lsbtns button,.lbtns button,.lnext button,.lcont,.lskip,.btn,.pen button,.ha button,.thist-btn,.hmore,.hclear,.restart,.altbtns button,.pa-open,.pa-sim,.pa-hide,.close,.linkbtn,.seg button,.bnav button,.hbtn,.lprog i,.bpill,.newbest,.again,.easybtn,.simbtn,.lstep,.golook,.pracbar button,.sbtn{white-space:nowrap}
 .lsbtns button,.lbtns button,.lnext button{padding:0 6px;min-width:0}
 .lsbtns button{flex:1 0 auto;padding:0 12px}
 @media (max-width:374px){.lsbtns button,.lbtns button,.lnext button{font-size:13px}.lstep{font-size:14px}.larrow svg{width:96px;height:96px}}
@@ -1442,13 +1438,13 @@ $('main').addEventListener('click',e=>{
 });
 /* 그림 돌리기 모션: F2L은 윗층만 3D로, OLL과 PLL은 윗면 그림 전체를 돌린다 */
 let busy=false;
-function spin(holder,c,done,big){
+function spin(holder,c,done){
   if(busy)return;const fin=()=>{busy=false;done();};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return;}
   busy=true;const svg=holder.querySelector('svg');
-  if(tab==='F2L'){const st=caseState(c.a,big?r:turns(c)),t0=performance.now(),D=420;
+  if(tab==='F2L'){const st=caseState(c.a,turns(c)),t0=performance.now(),D=420;
     const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-      const tmp=document.createElement('div');tmp.innerHTML=animIso(st,-Math.PI/2*e);const ns=tmp.firstChild;if(!big)ns.removeAttribute('class');
+      const tmp=document.createElement('div');tmp.innerHTML=animIso(st,-Math.PI/2*e);const ns=tmp.firstChild;ns.removeAttribute('class');
       holder.querySelector('svg').replaceWith(ns);if(k<1)requestAnimationFrame(step);else fin();};
     requestAnimationFrame(step);}
   else{const a=svg.animate([{transform:'rotate(0deg) scale(1)'},{transform:'rotate(45deg) scale(.84)',offset:.5},{transform:'rotate(90deg) scale(1)'}],{duration:480,easing:getComputedStyle(document.documentElement).getPropertyValue('--ease-io').trim()});a.onfinish=fin;}
@@ -1457,7 +1453,9 @@ function spin(holder,c,done,big){
 let cur=null,r=0,lastBtn=null,lockY=0,fitT=0;
 function renderSheet(){
   $('sh-title').textContent=nameOf(tab,cur);
-  $('sh-fig').innerHTML=draw(tab,cur.a,r).replace('<svg','<svg class="big"')+(tab==='Cross'&&crossLabel(cur.a,r)?`<span class="vl">${crossLabel(cur.a,r)}</span>`:'');
+  /* 큐브 그림: 공식 찾기에서는 위에 있는 큐브가 이 경우를 보여 주므로 시트 안에는 그리지 않는다. 타이머 연습에서 연 시트는 시트 안 작은 큐브로 */
+  const fig=$('sh-fig'),fin=view==='finder',st=caseState(cur.a,r);fig.hidden=fin;
+  if(!fin){if(!SheetCube)SheetCube=makeStage({cls:'mstage'});SheetCube.mount(fig);if(!sim.on){SheetCube.show(st,finderTint(tab,st));SheetCube.view(...Stage.VIEWS[FVIEW[tab]],0);}}
   $('sh-rot').innerHTML=`<span class="rotbadge"><span>방향이 다르다면, 아래 버튼으로 큐브를 돌려 보세요</span></span>`;
   $('sh-alg').innerHTML=algHTML(cur.a,r);
   $('sh-src').textContent='출처 - 직접 탐색해 제작한 공식';
@@ -1465,22 +1463,22 @@ function renderSheet(){
   $('sh-easy').innerHTML=tab==='Cross'?'':easyHTML(caseState(cur.a,r),tab);
   const others=(cur.alts||[]).filter(a=>a!==cur.a);
   $('sh-alts').innerHTML=others.length?`<div class="alts"><div class="easy-h"><b>다른 공식</b><span>본인 손에 맞는 공식으로 변경해 사용할 수 있어요</span></div>${others.map(a=>`<div class="altrow"><div>${chipsHTML(a)}</div><div class="altbtns"><button class="altsim" data-altsim="${a}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>시뮬레이션</button><button class="altuse" data-altuse="${a}">이 공식 사용</button></div></div>`).join('')}</div>`:'';
-  if(view==='finder'){const st=caseState(cur.a,r);Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);}
-  const old=$('stageplay');if(old)old.remove();if(view==='finder')$('sh-alg').insertAdjacentHTML('afterend','<button class="stageplay" id="stageplay">위에 있는 큐브로 돌려 보기</button>');
+  if(fin&&!sim.on){Stage.show(st,finderTint(tab,st));Stage.view(...Stage.VIEWS[FVIEW[tab]]);}
+  if(!sim.on)$('simbtn').querySelector('span').textContent=simLabel();
 }
 /* 공식 찾기에서 시트를 열면 무대를 시트 위 보이는 영역 안으로 옮기고 줄인다. 보이는 영역은 화면 위쪽 38% */
 function sheetFit(){const R=Stage.el.getBoundingClientRect(),avail=window.innerHeight*.38-R.top;const sc=$('scrim');[['--hx',R.left],['--hy',R.top],['--hw',R.width],['--hh',R.height]].forEach(([k,v])=>sc.style.setProperty(k,v+'px'));
   if(avail>60)Stage.fit((R.top+avail/2)-(R.top+R.height/2),Math.min(1,(avail-6)/(R.height*.95)));else Stage.fit(0,1);}
-function openSheet(c,btn){if($('sheetwrap').classList.contains('open'))return;if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}
+function openSheet(c,btn){if($('sheetwrap').classList.contains('open'))return;if(sim.on||sim.closing)simReset();
   const fin=view==='finder';if(fin)Stage.stop();cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();
   const y0=window.scrollY;let y1=y0;if(fin){const top=Stage.el.getBoundingClientRect().top+y0;y1=Math.min(y0,Math.max(0,top-12));} // 스크롤했어도 무대가 시트 위에 보이게 잠금 위치만 위로 당긴다
   lockY=y0;document.body.style.top=(-y1)+'px';document.body.classList.add('lock');$('sheetwrap').classList.add('open');
   if(fin){clearTimeout(fitT);$('sheetwrap').classList.add('fs');sheetFit();}$('close').focus({preventScroll:true,focusVisible:false});}
-function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on){sim.on=false;sim.playing=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');$('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);fLast='';finderStage();Stage.fit(0,1);clearTimeout(fitT);fitT=setTimeout(()=>$('sheetwrap').classList.remove('fs'),320);
+function closeSheet(){if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on||sim.closing)simReset();if(SheetCube)SheetCube.stop();$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);fLast='';finderStage();Stage.fit(0,1);clearTimeout(fitT);fitT=setTimeout(()=>$('sheetwrap').classList.remove('fs'),320);
   if(mode==='ask'&&cur&&$('main').querySelector('.case')&&r!==turns(cur)){turn[tab+cur.n]=((r-baseTurns(cur))%4+4)%4;render();}else if(lastBtn)lastBtn.focus({preventScroll:true});}
-$('sheetwrap').addEventListener('click',e=>{if(view==='finder'&&e.target.closest('#stageplay')&&cur){Stage.show(caseState(cur.a,r));Stage.play(fullAlg(cur.a,r).split(' ').filter(Boolean),420);}});
 $('scrim').onclick=closeSheet;$('close').onclick=closeSheet;
-$('rotate').onclick=()=>spin($('sh-fig'),cur,()=>{r=(r+1)%4;renderSheet();},true);
+/* 윗면 돌리기: 보이는 큐브(위에 있는 큐브 또는 시트 안 큐브)의 윗면을 실제로 한 번 돌린다 */
+let rotBusy=false;$('rotate').onclick=()=>{const c=simCube();if(rotBusy||!c||!cur||sim.on)return;rotBusy=true;c.turn('U',420).then(()=>{rotBusy=false;if(!$('sheetwrap').classList.contains('open')||sim.on)return;r=(r+1)%4;renderSheet();});};
 
 /* ---------- 주요 공식으로 맞추기: 적은 수의 공식만으로 맞추는 순서 ----------
    OLL은 공식 4개, PLL은 공식 3개만으로 모든 경우를 맞출 수 있다.
@@ -1516,42 +1514,17 @@ function easyHTML(st,m){const p=easyPath(st,m);if(!p.steps.length)return '';cons
   h+=`<div class="es done"><span class="es-fig">${fig(p.end)}</span><div class="es-t"><b>완성</b>${p.fin?`<div class="es-alg es-fin">${chipsHTML('',p.fin)}<span>돌려서 옆면을 맞춰요</span></div>`:''}</div></div></div>
     <button class="btn easybtn" id="easysim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg><span>주요 공식 시뮬레이션 실행</span></button></div>`;
   return h;}
-/* ---------- 공식 시뮬레이션: 공식의 동작을 하나씩 실제로 돌려 보여 준다 ---------- */
-function stateFig(st,tok,ang,paint,view=tab){ // 임의 상태의 3D 그림. paint가 있으면 시작 색으로 그리고 칠할 색을 함께 적어 둔다. view: 어느 단계의 그림 방식을 쓸지(기본은 지금 탭)
-  let axis=0,test=()=>false;if(tok){const mi=moveInfo(tok);axis=mi.axis;test=mi.test;}
-  if(view==='Cross')return crossSimFig(st,axis,test,ang,paint);
-  const at=lookup(st);const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-  let keep=null;if(paint==='f2l'){keep=new Set();const byP={};for(const q of st)(byP[q.p.join()]=byP[q.p.join()]||[]).push(q.c);for(const k in byP){const cs=byP[k].slice().sort().join('');if(cs==='DFR'||cs==='FR')keep.add(k);}}
-  const startCol=(p,n,c)=>{if(paint==='f2l'){const isC=p.filter(v=>v!==0).length===1;if(keep.has(p.join())||(isC&&(c==='F'||c==='R')))return COL[c];}return p[1]===1?'var(--f2l-u)':'var(--f2l-lo)';};
-  const cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=[x,y,z],mv=test(p);const m=mv?rotA(p,axis,ang):p;cubies.push({p,mv,d:m[0]+m[1]+m[2]});}
-  cubies.sort((a,b)=>a.d-b.d);const P=v=>[((v[0]-v[2])*0.866*16+50),((-v[1]+(v[0]+v[2])*0.5)*16+50)].map(t=>t.toFixed(2)).join(','); // 정지 그림(isoView)과 같은 크기
-  let o=`<svg class="big" viewBox="${view==='F2L'?'2 0 96 100':'0 0 100 100'}" aria-hidden="true">`+ISO_OUTLINE;
-  for(const cb of cubies){const R=v=>cb.mv?rotA(v,axis,ang):v;
-    for(const n of N){const nr=R(n);if(nr[0]+nr[1]+nr[2]<=0.001)continue;
-      const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
-      const quad=hh=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>R([0,1,2].map(i=>cb.p[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh)));
-      o+=`<polygon points="${quad(0.5).map(P).join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/>`;
-      const c=at(cb.p,n);if(c){const pts=quad(0.44).map(P);if(paint){const cy=pts.reduce((a,q)=>a+ +q.split(',')[1],0)/4,cx=pts.reduce((a,q)=>a+ +q.split(',')[0],0)/4;const st0=startCol(cb.p,n,c);
-          o+=`<polygon class="pt" points="${pts.join(' ')}" style="fill:${st0}" data-f="${COL[c]}" data-o="${(cy*1.6+cx*0.4).toFixed(1)}"${st0===COL[c]?' data-same="1"':''}/>`;}
-        else o+=`<polygon points="${pts.join(' ')}" fill="${COL[c]}"/>`;}}}
-  return o+'</svg>';}
-
-function crossSimFig(st,axis,test,ang,paint){const {P,vis,d,outline}=crossProj(sim.side||'R');const at=lookup(st);const col=crossCol(st);
-  const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];const cubies=[];
-  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=[x,y,z],mv=test(p);const m=mv?rotA(p,axis,ang):p;cubies.push({p,mv,d:d(m)});}
-  cubies.sort((a,b)=>a.d-b.d);let o='<svg class="big" viewBox="2 0 96 100" aria-hidden="true">'+outline;
-  for(const cb of cubies){const R=v=>cb.mv?rotA(v,axis,ang):v;
-    for(const n of N){if(!vis(R(n)))continue;const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
-      const quad=hh=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(R([0,1,2].map(i=>cb.p[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh))));
-      const pts=h=>quad(h).map(q=>q.map(t=>t.toFixed(2)).join(','));
-      o+=`<polygon points="${pts(0.5).join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/>`;
-      const c=at(cb.p,n);if(!c)continue;const qq=quad(0.44);const mk=col.mark(cb.p,c);
-      if(paint){const st0=col(cb.p,n,c);const cy=qq.reduce((a,q)=>a+q[1],0)/4,cx=qq.reduce((a,q)=>a+q[0],0)/4;
-        o+=`<polygon class="pt" points="${pts(0.44).join(' ')}" style="fill:${st0}"${mk} data-f="${COL[c]}" data-o="${(cy*1.6+cx*0.4).toFixed(1)}"${st0===COL[c]?' data-same="1"':''}/>`;}
-      else o+=`<polygon points="${pts(0.44).join(' ')}" fill="${COL[c]}"${mk}/>`;}}
-  if(!ang)o+=crossXray(st,P,vis,col);return o+'</svg>';}
-const sim={on:false,toks:[],i:0,st:null,start:null,playing:false,busy:false,speed:1};
+/* ---------- 따라 하기(공식 시뮬레이션): 공식의 동작을 하나씩 실제 큐브로 돌려 보여 준다 ----------
+   공식 찾기에서는 위에 있는 큐브(Stage)를 돌린다. 타이머 연습에서 연 시트는 타이머 무대를 건드리지 않게 시트 안 작은 큐브(SheetCube)를 돌린다.
+   처음 모습은 공식 찾기 색(finderTint)으로, 한 걸음이라도 돌린 뒤에는 평범한 색으로 칠한다(finderTint는 조각 자리로 칠해서 돌리면 맞지 않는다) */
+const sim={on:false,toks:[],i:0,st:null,playing:false,busy:false,speed:1};
+let SheetCube=null;
+const simCube=()=>view==='finder'?Stage:SheetCube;
+const simLabel=()=>view==='finder'?'위에 있는 큐브로 돌려 보기':'시뮬레이션 실행';
+const reduceM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function simSeq(){return parse(fullAlg(cur.a,r)).map(m=>fmt([m]));}
+function simShow(){const c=simCube();if(!c||!sim.st)return;if(sim.i===0)c.show(sim.st,finderTint(tab,sim.st));else c.show(sim.st);}
+function simDur(tok){const {th}=moveInfo(tok);return (Math.abs(th)>2?560:380)/sim.speed;}
 function simUI(){$('simcount').textContent=`${sim.i} / ${sim.toks.length}`;$('simdone').hidden=sim.i<sim.toks.length;
   $('sim-play').innerHTML=sim.playing?'<svg viewBox="0 0 20 20"><rect x="5" y="4" width="3.4" height="12" rx="1" fill="currentColor"/><rect x="11.6" y="4" width="3.4" height="12" rx="1" fill="currentColor"/></svg>':'<svg viewBox="0 0 20 20"><path d="M6.5 4v12l9.5-6z" fill="currentColor"/></svg>';
   $('sim-play').setAttribute('aria-label',sim.playing?'일시정지':'재생');
@@ -1559,82 +1532,32 @@ function simUI(){$('simcount').textContent=`${sim.i} / ${sim.toks.length}`;$('si
   $('sim-speed').textContent=sim.speed===1?'1×':sim.speed===2?'2×':'½×';
   const tks=$('sh-alg').querySelectorAll('.tk');tks.forEach((t,k)=>{t.classList.toggle('done',k<sim.i);t.classList.toggle('cur',k===sim.i&&sim.i<sim.toks.length);});
   if(sim.groups){let k=0;const end=sim.i>=sim.toks.length;$('sh-alg').querySelectorAll('.sgrp').forEach((g,gi)=>{const n=g.querySelectorAll('.tk').length;g.classList.toggle('now',!end&&sim.i>=k&&sim.i<k+n);g.classList.toggle('past',!end&&sim.i>=k+n);k+=n;});}}
-function simDraw(tok,ang){if(sim.painting)return;$('sh-fig').innerHTML=stateFig(sim.st,tok,ang);}
-function simAnimate(tok,from,to,done,durOv){const dur=durOv||(Math.abs(to-from)>2?560:380)/sim.speed;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return;}
-  const t0=performance.now();const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-  const step=now=>{if(!sim.on)return;const D=sim.closing&&!durOv?Math.min(dur,90):dur;const k=Math.min(1,(now-t0)/D);simDraw(tok,from+(to-from)*ease(k));if(k<1)requestAnimationFrame(step);else done();};requestAnimationFrame(step);}
-function simNext(after){if(sim.closing){return;}if(sim.busy||sim.i>=sim.toks.length){after&&after();return;}sim.busy=true;const tok=sim.toks[sim.i];const {th}=moveInfo(tok);
-  simUI();simAnimate(tok,0,th,()=>{apply(sim.st,tok);sim.i++;sim.busy=false;simDraw(null,0);simUI();after&&after();});}
-function simPrev(){if(sim.closing)return;if(sim.busy||sim.i===0)return;sim.playing=false;sim.busy=true;sim.i--;const tok=sim.toks[sim.i];const {th}=moveInfo(tok);
-  apply(sim.st,invert(tok));simUI();simAnimate(tok,th,0,()=>{sim.busy=false;simDraw(null,0);simUI();});}
+function simNext(after){if(sim.closing)return;if(sim.busy||sim.i>=sim.toks.length){after&&after();return;}const c=simCube();if(!c)return;sim.busy=true;const tok=sim.toks[sim.i];
+  simUI();c.turn(tok,simDur(tok)).then(ok=>{sim.busy=false;if(!ok||!sim.on||sim.closing)return;apply(sim.st,tok);sim.i++;simShow();simUI();after&&after();});}
+function simPrev(){if(sim.closing||sim.busy||sim.i===0)return;const c=simCube();if(!c)return;sim.playing=false;sim.busy=true;sim.i--;const tok=sim.toks[sim.i];apply(sim.st,invert(tok));simUI();
+  c.turn(invert(tok),simDur(tok)).then(()=>{sim.busy=false;if(!sim.on||sim.closing)return;simShow();simUI();});}
 function simLoop(){if(!sim.playing||!sim.on)return;if(sim.i>=sim.toks.length){sim.playing=false;simUI();return;}
   simNext(()=>{if(sim.playing)setTimeout(simLoop,140/sim.speed);});}
-/* 그림을 바꿀 때 이전 그림을 위에 겹쳐 두고 서서히 사라지게 해서, 색이 자연스럽게 입혀지게 한다 */
-/* 칠하듯 색 입히기: 위쪽 칸부터 차례로 색이 채워진다. back이면 반대로 회색으로 되돌린다 */
-function paintFig(back,done,total){const ps=[...$('sh-fig').querySelectorAll('polygon.pt')];if(!ps.length){done&&done();return;}
-  const os=ps.map(p=>+p.dataset.o);const lo=Math.min(...os),hi=Math.max(...os);const T=total||560;
-  ps.forEach(p=>{if(p.dataset.same)return;const k=(+p.dataset.o-lo)/((hi-lo)||1);const d=(back?1-k:k)*T*0.7;
-    if(back){p.dataset.f=p.dataset.f||p.style.fill;}
-    p.style.transitionDelay=d+'ms';p.style.fill=back?p.dataset.g:p.dataset.f;});
-  setTimeout(()=>done&&done(),T+40);}
-function paintStart(){[...$('sh-fig').querySelectorAll('polygon.pt')].forEach(p=>{p.dataset.g=p.style.fill;});}
-function crossFade(update){const fig=$('sh-fig');const prev=fig.innerHTML;update();
-  if(!prev||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const ov=document.createElement('div');ov.className='figfade';ov.innerHTML=prev;fig.appendChild(ov);
-  const nw=fig.querySelector(':scope > svg');if(nw)nw.classList.add('figin');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('out')));setTimeout(()=>ov.remove(),700);}
-/* ---------- 위에서 본 평면 그림과 3D 그림 사이를 잇는 시점 이동 (OLL, PLL) ----------
-   t=0: 위에서 내려다본 모습(평면 그림과 같은 자리, 같은 크기), t=1: 시뮬레이션의 3D 모습 */
-function viewFig(st,t,paint){const a=-Math.PI/4*t,b=Math.PI/2+(Math.asin(1/Math.sqrt(3))-Math.PI/2)*t;let sc=24.5+(16*Math.sqrt(1.5)-24.5)*t;
-  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-  const V=v=>{const x1=v[0]*ca+v[2]*sa,z1=-v[0]*sa+v[2]*ca;const y2=v[1]*cb-z1*sb,z2=v[1]*sb+z1*cb;return [x1,y2,z2];};
-  {let mx=0;for(const x of [-1.5,1.5])for(const y of [-1.5,1.5])for(const z of [-1.5,1.5]){const w=V([x,y,z]);mx=Math.max(mx,Math.abs(w[0]),Math.abs(w[1]));}sc=Math.min(sc,48/mx);} // 그림 영역을 넘지 않게
-  const P=v=>{const w=V(v);return [w[0]*sc+50,-w[1]*sc+50];};
-  const at=lookup(st);const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-  const startCol=(p,n,c)=>{const top=p[1]===1;if(tab==='OLL')return top&&(n[1]===1||true)?(c==='U'?COL.U:'var(--off)'):'var(--off)';
-    if(n[1]===1)return COL.U;return top?COL[c]:'var(--off)';};
-  const cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)cubies.push({p:[x,y,z],d:V([x,y,z])[2]});
-  cubies.sort((p,q)=>p.d-q.d);
-  const cs8=[];for(const x of [-1.5,1.5])for(const y of [-1.5,1.5])for(const z of [-1.5,1.5])cs8.push(P([x,y,z]));
-  let o='<svg class="big" viewBox="0 0 100 100" aria-hidden="true">'+hullPoly(cs8);
-  for(const cb2 of cubies){for(const n of N){if(V(n)[2]<=0.001)continue;
-    const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
-    const quad=hh=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([q1,q2])=>P([0,1,2].map(i=>cb2.p[i]+n[i]*0.5+u[i]*q1*hh+w[i]*q2*hh)));
-    const pts=quad(0.5).map(q=>q.map(v=>v.toFixed(2)).join(','));
-    o+=`<polygon points="${pts.join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/>`;
-    const c=at(cb2.p,n);if(!c)continue;const sp=quad(0.44);const spts=sp.map(q=>q.map(v=>v.toFixed(2)).join(','));const st0=startCol(cb2.p,n,c);
-    if(paint){const cy=sp.reduce((s1,q)=>s1+q[1],0)/4,cx=sp.reduce((s1,q)=>s1+q[0],0)/4;
-      o+=`<polygon class="pt" points="${spts.join(' ')}" style="fill:${st0}" data-f="${COL[c]}" data-o="${(cy*1.6+cx*0.4).toFixed(1)}"${st0===COL[c]?' data-same="1"':''}/>`;}
-    else o+=`<polygon points="${spts.join(' ')}" fill="${st0}"/>`;}}
-  return o+'</svg>';}
-function tiltAnim(st,from,to,dur,done){const t0=performance.now();const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-  const step=now=>{const k=Math.min(1,(now-t0)/dur);const t=from+(to-from)*ease(k);$('sh-fig').innerHTML=viewFig(st,t,k>=1);if(k<1)requestAnimationFrame(step);else done&&done();};requestAnimationFrame(step);}
-function simOpen(seq,groups){sim.on=true;sim.groups=groups||null;sim.toks=groups?groups.flatMap(g=>(g.pre?[g.pre]:[]).concat(g.toks)):seq?parse(seq).map(m=>fmt([m])):simSeq();sim.i=0;sim.st=caseState(cur.a,r);sim.side=tab==='Cross'?crossSide(sim.st):'R';sim.playing=false;sim.busy=false;
+function simOpen(seq,groups){sim.on=true;sim.closing=false;sim.groups=groups||null;sim.toks=groups?groups.flatMap(g=>(g.pre?[g.pre]:[]).concat(g.toks)):seq?parse(seq).map(m=>fmt([m])):simSeq();sim.i=0;sim.st=caseState(cur.a,r);sim.playing=false;sim.busy=false;
   $('sh-alg').innerHTML=groups?`<div class="sgroups">${groups.map(g=>`<div class="sgrp"><span class="sgl">${g.name}</span><span class="sgt">${g.pre?`<span class="tk pre">${g.pre}</span> `:''}${g.toks.map(t=>`<span class="tk">${t}</span>`).join(' ')}</span></div>`).join('')}</div>`:groupToks(sim.toks).map(g=>`<span class="grp">${g.map(t=>`<span class="tk">${t}</span>`).join(' ')}</span>`).join(' ');
   $('sh-alg').classList.toggle('grouped',!!groups);
   $('simctl').hidden=false;$('rotate').hidden=true;$('sh-rot').classList.add('off');
-  $('simbtn').classList.add('on');$('simbtn').querySelector('span').textContent='시뮬레이션 종료';$('simbtn').querySelector('svg').innerHTML='<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';simUI();
-  const go=()=>setTimeout(()=>{if(sim.on&&sim.i===0&&!sim.closing){sim.playing=true;simUI();simLoop();}},250);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){simDraw(null,0);go();return;}
-  sim.painting=true;const fig=$('sh-fig');const html=stateFig(sim.st,null,0,tab==='F2L'?'f2l':tab==='Cross'?'cross':'gray');
-  const paint=()=>{paintStart();requestAnimationFrame(()=>requestAnimationFrame(()=>paintFig(false,()=>{sim.painting=false;go();})));};
-  if(tab==='F2L'||tab==='Cross'){fig.innerHTML=html;paint();}else{crossFade(()=>{fig.innerHTML=viewFig(sim.st,0,false);});setTimeout(()=>tiltAnim(sim.st,0,1,700,paint),180);}}
-function simClose(){if(sim.closing)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(sim.on&&!reduce&&cur){sim.closing=true;sim.playing=false;const per=Math.max(30,Math.min(60,300/Math.max(1,sim.i)));
-    const rewind=()=>{if(sim.busy){setTimeout(rewind,40);return;}if(sim.i>0){sim.i--;const tok=sim.toks[sim.i];const {th}=moveInfo(tok);apply(sim.st,invert(tok));simUI();sim.busy=true;
-        simAnimate(tok,th,0,()=>{sim.busy=false;simDraw(null,0);rewind();},per);return;}
-      const fig=$('sh-fig');fig.innerHTML=tab==='F2L'?stateFig(sim.st,null,0,'f2l'):tab==='Cross'?stateFig(sim.st,null,0,'cross'):viewFig(sim.st,1,true);
-      [...fig.querySelectorAll('polygon.pt')].forEach(p=>{p.dataset.g=p.style.fill;p.style.transition='none';p.style.fill=p.dataset.f;});void fig.offsetWidth;
-      [...fig.querySelectorAll('polygon.pt')].forEach(p=>{p.style.transition='';});
-      requestAnimationFrame(()=>paintFig(true,()=>{if(tab==='F2L'||tab==='Cross'){sim.closing=false;simCloseNow(false);return;}tiltAnim(sim.st,1,0,320,()=>{sim.closing=false;simCloseNow(true);});},220));};
-    rewind();return;}
-  simCloseNow(true);}
-function simCloseNow(fade){sim.groups=null;$('sh-alg').classList.remove('grouped');sim.on=false;sim.playing=false;sim.busy=false;sim.painting=false;$('simctl').hidden=true;$('rotate').hidden=false;$('sh-rot').classList.remove('off');
-  $('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent='시뮬레이션 실행';$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';if(cur){if(fade)crossFade(()=>renderSheet());else renderSheet();}}
+  $('simbtn').classList.add('on');$('simbtn').querySelector('span').textContent='그만 보기';$('simbtn').querySelector('svg').innerHTML='<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+  simShow();simUI();
+  setTimeout(()=>{if(sim.on&&sim.i===0&&!sim.closing&&!sim.playing&&!sim.busy){sim.playing=true;simUI();simLoop();}},reduceM()?250:600);}
+/* 끝내기: 돌린 만큼 빠르게 되감은 뒤 처음 모습(공식 찾기 색)으로 */
+function simClose(){if(sim.closing)return;const c=simCube();
+  if(sim.on&&!reduceM()&&cur&&c&&sim.i>0){sim.closing=true;sim.playing=false;const per=Math.max(50,Math.min(110,420/sim.i));
+    (async()=>{while(sim.busy)await new Promise(z=>setTimeout(z,40));
+      while(sim.closing&&sim.i>0){sim.i--;const tok=sim.toks[sim.i];apply(sim.st,invert(tok));simUI();if(!await c.turn(invert(tok),per))break;}
+      if(!sim.closing)return;sim.closing=false;simCloseNow();})();return;}
+  simCloseNow();}
+function simReset(){sim.groups=null;$('sh-alg').classList.remove('grouped');sim.on=false;sim.playing=false;sim.busy=false;sim.closing=false;$('simctl').hidden=true;$('rotate').hidden=tab==='Cross';$('sh-rot').classList.remove('off');
+  $('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent=simLabel();$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';}
+function simCloseNow(){simReset();if(cur)renderSheet();}
 
 $('sh-alts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;
-  if(b.dataset.altsim){const a=b.dataset.altsim;if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}const st=caseState(cur.a,r);
+  if(b.dataset.altsim){const a=b.dataset.altsim;if(sim.on||sim.closing)simReset();const st=caseState(cur.a,r);
     // 다른 공식은 같은 상황을 풀지만 시작 방향이 다를 수 있어, 지금 그림 상태에서 맞는 윗면 돌리기를 찾아 붙인다
     let seq=a;for(const pre of ['',"U","U2","U'"]){const t=apply(clone(st),(pre+' '+a).trim());const F=n=>n[0]>0?'R':n[0]<0?'L':n[1]>0?'U':n[1]<0?'D':n[2]>0?'F':'B';
       const ok=tab==='OLL'?t.every(q=>q.p[1]===1&&q.n[1]===1?q.c==='U':q.p[1]===1||q.c===F(q.n)):[0,1,2,3].some(k=>{const u=k?apply(clone(t),'U '.repeat(k)):t;return u.every(q=>q.c===F(q.n));});
@@ -1642,77 +1565,49 @@ $('sh-alts').addEventListener('click',e=>{const b=e.target.closest('button');if(
     simOpen(seq);document.querySelector('#sheetwrap .sheet').scrollTo({top:0,behavior:'smooth'});return;}
   if(b.dataset.altuse){const a=b.dataset.altuse;const i=cur.alts.indexOf(a);cur.a=a;_candBase.delete(tab+'|'+cur.n);
     try{const pref=JSON.parse(localStorage.getItem('cube-algpref')||'{}');pref[tab+cur.n]=i;localStorage.setItem('cube-algpref',JSON.stringify(pref));}catch(err){}
-    if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}
+    if(sim.on||sim.closing)simReset();
     const row=b.closest('.altrow');if(row)row.classList.add('picked');
     const sheet=document.querySelector('#sheetwrap .sheet');
-    setTimeout(()=>{r=mode==='all'?0:turns(cur);crossFade(()=>renderSheet());render();
+    setTimeout(()=>{r=mode==='all'?0:turns(cur);renderSheet();render();
       const al=$('sh-alg');al.classList.remove('swapin');void al.offsetWidth;al.classList.add('swapin');
       sheet.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
       toast('공식을 바꿨어요. 다음부터 이 공식으로 보여 줘요.');},220);}});
 $('simbtn').onclick=()=>{sim.on?simClose():simOpen();};
-$('sh-easy').addEventListener('click',e=>{if(!e.target.closest('#easysim'))return;const p=easyPath(caseState(cur.a,r),tab);if(sim.on||sim.closing){sim.closing=false;simCloseNow(false);}
+$('sh-easy').addEventListener('click',e=>{if(!e.target.closest('#easysim'))return;const p=easyPath(caseState(cur.a,r),tab);if(sim.on||sim.closing)simReset();
   // 단계마다 따로 묶어 보여 준다. 단계 사이의 동작은 합치지 않는다
   const groups=p.steps.map((x,i)=>({name:`${i+1}. ${x.A.name}`,pre:x.pre,toks:parse(x.A.alg).map(m=>fmt([m]))}));if(p.fin)groups.push({name:'마무리',pre:p.fin,toks:[]});
   simOpen(null,groups);document.querySelector('#sheetwrap .sheet').scrollTo({top:0,behavior:'smooth'});});
-$('sim-play').onclick=()=>{if(sim.i>=sim.toks.length){sim.st=caseState(cur.a,r);sim.i=0;simDraw(null,0);}sim.playing=!sim.playing;simUI();if(sim.playing)simLoop();};
+$('sim-play').onclick=()=>{if(sim.closing)return;if(sim.i>=sim.toks.length&&!sim.busy){sim.st=caseState(cur.a,r);sim.i=0;simShow();}sim.playing=!sim.playing;simUI();if(sim.playing)simLoop();};
 $('sim-next').onclick=()=>{sim.playing=false;simNext();};
 $('sim-prev').onclick=simPrev;
-$('sim-first').onclick=()=>{if(sim.busy)return;sim.playing=false;sim.st=caseState(cur.a,r);sim.i=0;simDraw(null,0);simUI();};
+$('sim-first').onclick=()=>{if(sim.busy||sim.closing)return;sim.playing=false;sim.st=caseState(cur.a,r);sim.i=0;simShow();simUI();};
 $('sim-speed').onclick=()=>{sim.speed=sim.speed===1?2:sim.speed===2?.5:1;simUI();};
 
 /* ---------- 기호 설명: 큐브를 직접 돌려 보여 준다 ---------- */
 function rotA(v,axis,th){const c=Math.cos(th),sn=Math.sin(th);let [x,y,z]=v;
   if(axis===0)return [x,y*c-z*sn,y*sn+z*c];if(axis===1)return [x*c+z*sn,y,-x*sn+z*c];return [x*c-y*sn,x*sn+y*c,z];}
-const PJ=v=>[(v[0]-v[2])*0.866*16+50,(-v[1]+(v[0]+v[2])*0.5)*16+50];
-const FACE_OF=n=>n[0]>0?'R':n[0]<0?'L':n[1]>0?'U':n[1]<0?'D':n[2]>0?'F':'B';
 function moveInfo(tok){const [[b,n]]=parse(tok);const [axis,test,dir]=MOVES[b];const q=n===3?-1:n;return {axis,test,th:dir*q*Math.PI/2};}
-function moveFig(tok,ang){const {axis,test,th}=moveInfo(tok);const N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-  const cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=[x,y,z],mv=test(p);const m=mv?rotA(p,axis,ang):p;cubies.push({p,mv,d:m[0]+m[1]+m[2]});}
-  cubies.sort((a,b)=>a.d-b.d);const P=v=>PJ(v).map(t=>t.toFixed(2)).join(',');
-  let o='<svg viewBox="2 0 96 100" aria-hidden="true">'+ISO_OUTLINE;
-  for(const cb of cubies){const R=v=>cb.mv?rotA(v,axis,ang):v;
-    for(const n of N){const nr=R(n);if(nr[0]+nr[1]+nr[2]<=0.001)continue;
-      const ax=n.map(v=>v!==0);const u=ax[0]?[0,1,0]:[1,0,0];const w=ax[2]?[0,1,0]:[0,0,1];
-      const quad=hh=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>R([0,1,2].map(i=>cb.p[i]+n[i]*0.5+u[i]*a*hh+w[i]*b*hh)));
-      o+=`<polygon points="${quad(0.5).map(P).join(' ')}" fill="var(--plastic)" stroke="var(--plastic)" stroke-width="1" stroke-linejoin="round"/>`;
-      const outer=cb.p.every((v,i)=>n[i]===0||v===n[i]);
-      if(outer)o+=`<polygon points="${quad(0.44).map(P).join(' ')}" fill="${cb.mv?COL[FACE_OF(n)]:'var(--f2l-u)'}"/>`;}}
-  if(ang===0){ // 움직이는 줄 위에 돌리는 방향 화살표
-    const A=[0,0,0];A[axis]=1;const inL=cubies.filter(c=>c.mv).map(c=>c.p[axis]);const L=inL.reduce((a,b)=>a+b,0)/inL.length;
-    const sg=Math.sign(th);const whole=inL.length===27;
-    for(const nv of [[1,0,0],[0,1,0],[0,0,1]]){if(nv[axis])continue;
-      const T=[A[1]*nv[2]-A[2]*nv[1],A[2]*nv[0]-A[0]*nv[2],A[0]*nv[1]-A[1]*nv[0]].map(v=>v*sg);
-      const offs=whole?[-0.9,0.9]:[0];
-      for(const off of offs){const base=[0,1,2].map(i=>A[i]*(whole?off:L)+nv[i]*1.56);
-        const p1=PJ([0,1,2].map(i=>base[i]-T[i]*0.95)),p2=PJ([0,1,2].map(i=>base[i]+T[i]*0.95));
-        const dx=p2[0]-p1[0],dy=p2[1]-p1[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,hx=p2[0]-ux*6,hy=p2[1]-uy*6;
-        const head=`${p2[0].toFixed(1)},${p2[1].toFixed(1)} ${(hx-uy*4.2).toFixed(1)},${(hy+ux*4.2).toFixed(1)} ${(hx+uy*4.2).toFixed(1)},${(hy-ux*4.2).toFixed(1)}`;
-        o+=`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><polygon points="${head}" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
-        o+=`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#16191E" stroke-width="2.4" stroke-linecap="round"/><polygon points="${head}" fill="#16191E"/>`;}}}
-  return o+'</svg>';}
 const HELP=[
   ['한 면 돌리기','시계 방향은 그 면을 마주 봤을 때 기준이에요.',[['R','오른쪽 면'],['L','왼쪽 면'],['U','윗면'],['D','아랫면'],['F','앞면'],['B','뒷면']]],
   ['기호 뒤에 붙는 표시','기호 뒤에 \'가 붙으면 반대 방향으로, 2가 붙으면 180° 돌려요. 2는 방향과 상관없어요.',[["R","시계 방향"],["R'","반대 방향"],["R2","180°"]]],
   ['두 줄 함께 돌리기','소문자는 그 면과 바로 옆 가운데 줄을 함께 돌려요.',[['r','오른쪽 두 줄'],['l','왼쪽 두 줄'],['f','앞쪽 두 줄']]],
   ['가운데 줄만 돌리기','',[['M','세로 가운데 줄'],['E','가로 가운데 줄'],['S','앞뒤 가운데 줄']]],
   ['큐브 전체 돌려 잡기','큐브 전체의 방향만 바꾸고, 조각의 배치는 그대로 둬요.',[['x','R 방향으로'],['y','U 방향으로'],['z','F 방향으로']]]];
-function buildHelp(){const ic=svg=>`<span class="lic">${svg}</span>`;let h=`<div class="hlist">
-<div>${ic('<svg viewBox="0 0 28 20"><line x1="3" y1="10" x2="18" y2="10" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><polygon points="25,10 18,5.5 18,14.5" fill="var(--ink)"/></svg>')}<b>화살표</b><span>돌리는 방향이에요</span></div>
-<div>${ic('<svg viewBox="0 0 28 20"><text x="14" y="15" text-anchor="middle" font-size="13" font-weight="700" font-family="IBM Plex Mono,monospace" fill="var(--ink)">R U</text></svg>')}<b>읽는 순서</b><span>왼쪽부터 하나씩 돌려요</span></div>
-</div>`;
-  for(const [t,d,items] of HELP){h+=`<div class="hsec"><h4>${t}</h4>${d?`<p>${d}</p>`:''}<div class="mvgrid">${items.map(([k,l])=>`<button class="mv" data-mv="${k}" aria-label="${k} 돌려 보기"><span class="play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg></span>${moveFig(k,0)}<b>${k}</b><span>${l}</span></button>`).join('')}</div></div>`;}
-  
-  $('help-body').innerHTML=h;}
-const playing=new WeakSet();
-$('help-body')||0;
-document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(!b||playing.has(b))return;const tok=b.dataset.mv;const {th}=moveInfo(tok);
-  playing.add(b);b.classList.add('busy');
-  const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;const D=Math.abs(th)>2?900:650,HOLD=700,BACK=Math.round(D*0.8);
-  const paint=a=>{b.querySelector(':scope > svg').outerHTML=moveFig(tok,a);};
-  const run=(from,to,dur,next)=>{const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/dur);paint(from+(to-from)*ease(k));if(k<1)requestAnimationFrame(step);else next();};requestAnimationFrame(step);};
-  const finish=()=>{paint(0);playing.delete(b);b.classList.remove('busy');};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){paint(th);setTimeout(finish,1200);return;}
-  run(0,th,D,()=>setTimeout(()=>run(th,0,BACK,finish),HOLD));});
+/* 기호 설명 시연 큐브: 위에 있는 큐브와 같은 모습의 작은 큐브 하나를 시트 위쪽에 붙여 두고, 기호를 누르면 그 동작을 돌렸다가 되돌린다.
+   돌리는 층만 제 색으로, 나머지는 회색으로 칠한다. 왼쪽, 아래, 뒤 면 동작은 그 면이 보이게 카메라를 옮긴다 */
+let HelpCube=null,helpTok=0;
+const HVIEW={L:[-20,40],l:[-20,40],D:[44,-30],B:[-22,146]};
+function buildHelp(){let h=`<div class="hdemo"><div id="hdcube"></div><p class="hdcap" id="hdcap" aria-live="polite">기호를 누르면 큐브가 그 방향으로 돌아요</p></div>`;
+  h+=`<div class="hlist"><div><span class="lic"><svg viewBox="0 0 28 20" aria-hidden="true"><text x="14" y="15" text-anchor="middle" font-size="13" font-weight="500" font-family="IBM Plex Mono,monospace" fill="var(--ink)">R U</text></svg></span><b>읽는 순서</b><span>왼쪽부터 하나씩 돌려요</span></div></div>`;
+  for(const [t,d,items] of HELP){h+=`<div class="hsec"><h4>${t}</h4>${d?`<p>${d}</p>`:''}<div class="mvgrid">${items.map(([k,l])=>`<button class="mv" data-mv="${k}" data-l="${l}" aria-pressed="false" aria-label="${k} 돌려 보기, ${l}"><b>${k}</b><span>${l}</span></button>`).join('')}</div></div>`;}
+  $('help-body').innerHTML=h;HelpCube=makeStage({cls:'mstage'});HelpCube.mount($('hdcube'));HelpCube.view(...Stage.VIEWS.RU,0);}
+document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(!b||!HelpCube)return;const tok=b.dataset.mv,my=++helpTok,C=HelpCube,rd=reduceM();
+  document.querySelectorAll('.mv[aria-pressed="true"]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  $('hdcap').innerHTML=`<b class="mono">${tok}</b><span>${b.dataset.l}</span>`;
+  const {test,th}=moveInfo(tok);C.show(solved(),(p,n,c)=>test(p)?COL[c]:'var(--f2l-u)');const v=HVIEW[tok[0]]||Stage.VIEWS.RU;
+  const D=Math.abs(th)>2?900:650,live=()=>my===helpTok&&$('helpwrap').classList.contains('open');
+  (async()=>{await C.view(v[0],v[1],rd?0:320);if(!live())return;if(!await C.turn(tok,D)||!live())return;await new Promise(z=>setTimeout(z,700));if(!live())return;
+    await C.turn(invert(tok),Math.round(D*.8));if(live())b.setAttribute('aria-pressed','false');})();});
 let helpLocked=false,helpY=0;
 function openHelp(){const first=!$('help-body').innerHTML;if(first)buildHelp();if(!document.body.classList.contains('lock')){helpLocked=true;helpY=window.scrollY;document.body.style.top=(-helpY)+'px';document.body.classList.add('lock');}$('helpwrap').classList.add('open');$('help-close').focus({preventScroll:true,focusVisible:false});}
 function closeHelp(){$('helpwrap').classList.remove('open');if(helpLocked){helpLocked=false;document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,helpY);}}
@@ -1735,15 +1630,17 @@ render(true);
 
 /* ---------- 큐브 무대 ----------
    진짜 3D 큐브 하나를 탭마다 옮겨 쓴다. 상태는 앱 엔진 형식을 그대로 받고, 층 회전은 moveInfo의 축·방향으로 애니메이션한 뒤 새 상태로 다시 칠한다.
-   좌표는 엔진과 같다(x 오른쪽, y 위, z 앞). CSS는 y가 아래라서 행렬을 diag(1,-1,1)로 감싸 넣는다 */
-const Stage=(()=>{
+   좌표는 엔진과 같다(x 오른쪽, y 위, z 앞). CSS는 y가 아래라서 행렬을 diag(1,-1,1)로 감싸 넣는다.
+   makeStage(o): 같은 모습(실시간 조명, 둥근 칸, 플라스틱 검정, 바닥 그림자)의 큐브를 하나 더 만든다. o.cls는 바깥 상자 이름(시트 안 작은 큐브는 'mstage').
+   세 탭이 함께 쓰는 큐브는 Stage 하나이고, 시트 안 큐브(SheetCube, HelpCube)는 따로 상태를 가진다 */
+function makeStage(o={}){
   const S=44,I3=[[1,0,0],[0,1,0],[0,0,1]],TAU=Math.PI*2;
   const R3=(ax,a)=>{const c=Math.cos(a),s=Math.sin(a);return ax===0?[[1,0,0],[0,c,-s],[0,s,c]]:ax===1?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]];};
   const RA=(u,a)=>{const c=Math.cos(a),s=Math.sin(a),C=1-c,[x,y,z]=u;return [[c+x*x*C,x*y*C-z*s,x*z*C+y*s],[y*x*C+z*s,c+y*y*C,y*z*C-x*s],[z*x*C-y*s,z*y*C+x*s,c+z*z*C]];};
   const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
   const mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
   const unit=()=>{const u=[Math.random()-.5,Math.random()-.5,Math.random()-.5],l=Math.hypot(...u)||1;return u.map(v=>v/l);};
-  const el=document.createElement('div');el.className='stage';el.innerHTML='<div class="st-floor"></div><div class="st-sc"><div class="st-cam"></div></div>';
+  const el=document.createElement('div');el.className=o.cls||'stage';el.innerHTML='<div class="st-floor"></div><div class="st-sc"><div class="st-cam"></div></div>';
   const cam=el.querySelector('.st-cam'),floor=el.querySelector('.st-floor');
   const FD=[[[0,0,1],'rotateY(0deg)'],[[0,0,-1],'rotateY(180deg)'],[[1,0,0],'rotateY(90deg)'],[[-1,0,0],'rotateY(-90deg)'],[[0,1,0],'rotateX(90deg)'],[[0,-1,0],'rotateX(-90deg)']];
   const cubies=[];
@@ -1815,7 +1712,8 @@ const Stage=(()=>{
     _rest(){cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;render();},
     _Q(tok){const {axis,th}=moveInfo(tok);return R3(axis,th);}};
   addEventListener('resize',()=>{measure();render();});
-  API.show(solved());return API;})();
+  API.show(solved());return API;}
+const Stage=makeStage();
 
 /* ---------- 화면 전환 (타이머 / 공식 찾기) ---------- */
 let view='timer';try{const v=localStorage.getItem('cube-view');if(v==='finder'||v==='timer'||v==='learn')view=v;}catch(e){}

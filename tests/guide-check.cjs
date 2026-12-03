@@ -521,6 +521,47 @@ async function check(name, fn) {
   await check('공식 찾기 머리: "기호 설명" 글자 단추, 기호 글리프 없음, 접근성 이름 같음', () => page.evaluate(() => {
     const b = document.getElementById('openhelp'), al = b.getAttribute('aria-label'); return (b.textContent.trim() === '기호 설명' && !b.querySelector('.mono') && (al === null || al === '기호 설명')) || { t: b.textContent, al }; }));
 
+  await check('공식 찾기 시트: 시트 안 큐브 그림(#sh-fig)이 없고 위에 있는 큐브가 그 경우를 보여 줌', () => page.evaluate(async () => {
+    showView('finder'); const r = {}; for (const t of ['Cross', 'F2L', 'OLL', 'PLL']) { tab = t; mode = 'ask'; render(); openSheet(DATA[t][0], null); await new Promise(z => setTimeout(z, 30));
+      const f = document.getElementById('sh-fig'); if (f.offsetParent !== null && (f.querySelector('svg,.mstage,.stage'))) r[t] = 'fig'; closeSheet(); }
+    tab = 'F2L'; render(); showView('timer'); return Object.keys(r).length === 0 || r; }));
+  await check('따라 하기(공식 찾기): 위에 있는 큐브를 돌림. 처음엔 공식 찾기 색, 한 걸음 뒤 상태가 맞고 평범한 색, 기호 칸 강조, 이전으로 되돌림', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); };
+    const grey = () => [...Stage.el.querySelectorAll('.st-fc i')].some(i => /f2l-u|f2l-lo|--off/.test(i.style.background));
+    showView('finder'); tab = 'F2L'; mode = 'ask'; render(); const c = DATA.F2L[5]; openSheet(c, null); await wait(30); const st0 = caseState(c.a, turns(c));
+    r.label = document.getElementById('simbtn').textContent.trim() === '위에 있는 큐브로 돌려 보기' && !document.getElementById('stageplay');
+    document.getElementById('simbtn').click(); await wait(20); r.tint0 = grey();
+    document.getElementById('sim-next').click(); await wait(80); const tok = sim.toks[0];
+    r.state1 = same(Stage.state(), apply(clone(st0), tok)) && sim.i === 1; r.plain = !grey();
+    const tks = document.querySelectorAll('#sh-alg .tk'); r.cur = tks[1] && tks[1].classList.contains('cur') && tks[0].classList.contains('done');
+    document.getElementById('sim-prev').click(); await wait(80); r.back = same(Stage.state(), st0) && sim.i === 0;
+    closeSheet(); await wait(30); r.closed = !sim.on; showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('따라 하기(타이머 연습): 타이머 무대는 그대로, 시트 안 작은 입체 큐브(.mstage)가 돌아감', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); };
+    showView('timer'); startPrac('OLL'); await wait(30); const before = JSON.stringify(Stage.state()); T.prac.show = true; pracAlgUI();
+    document.querySelector('[data-pa=sim]').click(); await wait(450); const { c, k } = T.prac.cur;
+    r.mini = !!document.querySelector('#sh-fig .mstage') && document.getElementById('sh-fig').offsetParent !== null && !document.querySelector('#sh-fig svg');
+    sim.playing = false; await wait(700); const i0 = sim.i; document.getElementById('sim-next').click(); await wait(80);
+    r.mstate = same(SheetCube.state(), apply(caseState(c.a, k), sim.toks.slice(0, i0 + 1).join(' ')));
+    r.timer = JSON.stringify(Stage.state()) === before; closeSheet(); await wait(30); r.after = JSON.stringify(Stage.state()) === before; endPrac(); T.solves = []; tStats(); return Object.values(r).every(Boolean) || r; }));
+  await check('시트 안 평면 큐브 그림이 남지 않음(주요 공식 단계 목록 썸네일 제외): 공식 시트, 기호 설명, 연습 시트', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), bad = [];
+    const scan = name => document.querySelectorAll('#sheetwrap.open svg,#helpwrap.open svg').forEach(s => { if (s.closest('.es-fig') || s.getBoundingClientRect().width < 40) return; bad.push(name + ' ' + (s.parentElement.id || s.parentElement.className)); });
+    showView('finder'); for (const t of ['Cross', 'F2L', 'OLL', 'PLL']) { tab = t; render(); openSheet(DATA[t][2], null); await wait(30); scan(t); closeSheet(); }
+    openHelp(); await wait(30); scan('기호 설명'); closeHelp(); tab = 'F2L'; render();
+    showView('timer'); startPrac('PLL'); T.prac.show = true; pracAlgUI(); document.querySelector('[data-pa=sim]').click(); await wait(450); scan('연습'); closeSheet(); endPrac(); T.solves = []; tStats();
+    return bad.length === 0 || [...new Set(bad)]; }));
+  await check('기호 설명: 시연 큐브는 입체(.mstage) 하나, 기호를 누르면 그 동작을 돌리고 문구가 바뀜', () => page.evaluate(async () => {
+    const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}; showView('finder'); openHelp(); await wait(30);
+    r.one = document.querySelectorAll('#helpwrap .mstage').length === 1 && document.querySelectorAll('#helpwrap .mv svg').length === 0;
+    document.querySelector('.mv[data-mv="R"]').click(); await wait(60); r.R = JSON.stringify(HelpCube.state()) === JSON.stringify(apply(solved(), 'R'));
+    r.cap = document.getElementById('hdcap').textContent.includes('오른쪽 면');
+    document.querySelector('.mv[data-mv="D"]').click(); await wait(60); r.D = JSON.stringify(HelpCube.state()) === JSON.stringify(apply(solved(), 'D'));
+    closeHelp(); showView('timer'); return Object.values(r).every(Boolean) || r; }));
+  await check('무대: makeStage로 만든 큐브끼리 상태가 섞이지 않음', () => page.evaluate(async () => {
+    const a = makeStage({ cls: 'mstage' }); a.show(solved()); await a.turn('R', 0); const s = JSON.stringify(Stage.state()); await a.turn('U', 0);
+    return (JSON.stringify(a.state()) === JSON.stringify(apply(solved(), 'R U')) && JSON.stringify(Stage.state()) === s && a.el.className === 'mstage') || 'mixed'; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
