@@ -5,8 +5,8 @@
 <script>document.documentElement.classList.add('boot');setTimeout(()=>document.documentElement.classList.remove('boot'),2500)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>맞춤법 · 큐브 맞추는 법</title>
-<meta name="theme-color" content="#ECEEF1">
-<meta name="description" content="큐브 상황을 그림으로 골라 Cross, F2L, OLL, PLL 공식을 바로 찾는 앱. 타이머와 단계 연습 포함.">
+<meta name="theme-color" content="#F2F3F5">
+<meta name="description" content="타이머, 원리로 배우는 가이드, 공식 찾기. 큐브 상황을 그림으로 골라 맞추는 법을 찾는 앱.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="맞춤법">
 <meta name="format-detection" content="telephone=no">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="맞춤법">
 <meta property="og:title" content="맞춤법 · 큐브 맞추는 법">
-<meta property="og:description" content="큐브 상황을 그림으로 골라 Cross, F2L, OLL, PLL 공식을 바로 찾는 앱. 타이머와 단계 연습 포함.">
+<meta property="og:description" content="타이머, 원리로 배우는 가이드, 공식 찾기. 큐브 상황을 그림으로 골라 맞추는 법을 찾는 앱.">
 <meta property="og:url" content="https://rj-stony.github.io/matchum/">
 <meta property="og:image" content="https://rj-stony.github.io/matchum/og.png">
 <meta property="og:image:width" content="1200">
@@ -2063,7 +2063,7 @@ const THEME_ICON={auto:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="
   dark:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" fill="currentColor" transform="translate(.86 -.86)"/></svg>'};
 const THEME_LB={auto:'기기 설정을 따라요',light:'라이트 모드로 바꿨어요',dark:'다크 모드로 바꿨어요'};
 let theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{const t=localStorage.getItem('cube-theme');if(t==='light'||t==='dark')theme=t;}catch(e){}
-function applyTheme(){const r=document.documentElement;r.setAttribute('data-theme',theme);const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',theme==='dark'?'#0F1114':'#ECEEF1');
+function applyTheme(){const r=document.documentElement;r.setAttribute('data-theme',theme);const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',theme==='dark'?'#0F1114':'#F2F3F5');
   document.querySelectorAll('.themebtn').forEach(b=>{b.innerHTML=THEME_ICON[theme];b.setAttribute('aria-label',theme==='dark'?'다크 모드. 누르면 라이트 모드로 바뀌어요':'라이트 모드. 누르면 다크 모드로 바뀌어요');});}
 document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('cube-theme',theme);}catch(e){}applyTheme();}));
 applyTheme();
