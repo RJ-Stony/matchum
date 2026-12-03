@@ -20,6 +20,9 @@ async function check(name, fn) {
   await check('하단 메뉴: 알약이 고른 탭으로', () => page.evaluate(() => {
     showView('learn'); const i = document.querySelector('.bnav').style.getPropertyValue('--i'); showView('timer'); return i === '1' || i; }));
 
+  await check('하단 메뉴: 숨김 모션(transform, opacity) 유지', () => page.evaluate(() => {
+    const p = getComputedStyle(document.querySelector('.bnav')).transitionProperty; return (p.includes('transform') && p.includes('opacity')) || p; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
