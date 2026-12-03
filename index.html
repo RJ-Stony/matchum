@@ -292,11 +292,10 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 .scr-lb{font-size:12px;font-weight:700;color:var(--muted)}
 .scr-new{display:inline-flex;align-items:center;gap:5px;border:0;background:var(--soft);border-radius:10px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);min-height:30px}
 .scr-new svg{width:14px;height:14px}
-.scr-body{display:grid;grid-template-columns:1fr 66px;gap:10px;align-items:center}
+.scr-body{display:block}
 .scr-txt{margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px 2px}
 .scr-txt .sm{display:flex;align-items:center;justify-content:center;height:24px;border-radius:6px;font-size:14px;font-weight:600;background:var(--soft);animation:fadeIn .25s ease backwards;animation-delay:calc(var(--d) * 12ms)}
 .scr-txt .sm:nth-child(10n+6),.scr-txt .sm:nth-child(10n+7),.scr-txt .sm:nth-child(10n+8),.scr-txt .sm:nth-child(10n+9),.scr-txt .sm:nth-child(10n+10){background:transparent}
-.scr-fig svg{width:66px;height:auto;display:block;animation:fadeIn .3s ease}
 .tpad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;margin:12px 0;border-radius:20px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:pointer;position:relative}
 body.running .tpad{touch-action:none}
 .tstage{font-size:13px;font-weight:700;color:var(--muted);min-height:20px;letter-spacing:.02em}
@@ -517,8 +516,10 @@ html.boot body{opacity:0} /* 글꼴이 바뀌며 글자가 밀리는 모습을 �
 .tresult>*{animation:rise .3s cubic-bezier(.2,.8,.2,1) backwards}
 .tresult>*:nth-child(2){animation-delay:60ms}.tresult>*:nth-child(3){animation-delay:120ms}
 .tstats div{transition:background-color .4s ease}
-.tstats div.upd{background:var(--soft)}
-.tstats div.upd b{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+.tstats b{height:1.3em;line-height:1.3em;overflow:hidden}
+.od{display:inline-block;height:1.3em;overflow:hidden;vertical-align:top}
+.od i{display:block;font-style:normal;transform:translateY(calc(var(--n) * -1.3em));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){.od i{transition:none}}
 body.running .tpad{transition:none}
 #sh-fig{position:relative}
 .figfade{position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity .6s ease}
@@ -575,7 +576,6 @@ body.prac .tstats,body.prac .thist{display:none}
 .scr-top{margin:0 0 12px}
 .scr-txt{gap:4px 4px}
 .scr-txt .sm{height:26px}
-.scr-body{gap:14px}
 .tpad{margin:24px 0;min-height:220px}
 .tresult{margin-top:20px;gap:16px}
 .segs{margin-top:2px}
@@ -713,7 +713,7 @@ header{border-bottom-color:transparent}
   <div class="stage-slot"></div>
   <div class="scr">
     <div class="scr-top"><span class="scr-lb" id="scr-lb">스크램블</span><button class="scr-new" id="t-new" aria-label="새 스크램블"><svg viewBox="0 0 20 20"><path d="M15.5 8A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.5 3.5V8.3H11.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>새로 섞기</button></div>
-    <p class="scr-note" id="scr-note" hidden></p><div class="scr-body"><div class="scr-txt mono" id="t-scr" role="text"></div><div class="scr-fig" id="t-scrfig"></div></div>
+    <p class="scr-note" id="scr-note" hidden></p><div class="scr-body"><div class="scr-txt mono" id="t-scr" role="text"></div></div>
     <div class="pracalg" id="prac-alg" hidden></div>
   </div>
   <div class="tpad" id="tpad">
@@ -1610,7 +1610,7 @@ function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden
   document.querySelector('.bnav').style.setProperty('--i',['timer','learn','finder'].indexOf(v));
   const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer');Stage.mount(slot);
   if(showView._init)Stage.burst();showView._init=true;
-  try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='finder')render(true);if(v==='learn')renderLearn();}
+  try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')Stage.show(T.prac?Stage.state():apply(solved(),'z2 '+T.scr));if(v==='finder')render(true);if(v==='learn')renderLearn();}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});
 
 /* ---------- 배우기 (초보자 가이드) ----------
@@ -1731,21 +1731,28 @@ function genScramble(){const F='URFDLB',AX={U:0,D:0,R:1,L:1,F:2,B:2},SUF=['',"'"
   while(out.length<25){const f=F[Math.floor(Math.random()*6)];const n=out.length;
     if(n&&out[n-1][0]===f)continue;if(n>1&&AX[out[n-1][0]]===AX[f]&&AX[out[n-2][0]]===AX[f])continue;
     out.push(f+SUF[Math.floor(Math.random()*3)]);}return out.join(' ');}
+/* 새 스크램블: 맞춰진 큐브(흰색 위, 초록 앞)에서 스크램블 순서대로 빠르게 섞으며 카메라가 한 바퀴 돈다 */
+function stageScramble(){if(T._quiet){Stage.show(apply(solved(),'z2 '+T.scr));return;} // 푸는 동안 흩어졌다 돌아오는 중이면 섞는 연출 없이 새 스크램블 상태만
+  Stage.show(apply(solved(),'z2'));if(view!=='timer'){Stage.show(apply(solved(),'z2 '+T.scr));return;}
+  const toks=T.scr.split(' '),[x,y]=Stage.VIEWS.RU;Stage.view(x,y+360,toks.length*75).then(()=>Stage.view(x,y,0));Stage.play(toks,70);}
 function newScramble(){T.scr=genScramble();const mv=T.scr.split(' ');
   $('t-scr').innerHTML=mv.map((m,i)=>`<span class="sm" style="--d:${i}">${m}</span>`).join('');$('t-scr').setAttribute('aria-label','스크램블: '+T.scr);
-  const st=apply(solved(),'z2 '+T.scr); // 흰색 위, 초록 앞에서 섞는 대회 방식
-  $('t-scrfig').innerHTML=stateFig(st,null,0,undefined,'scramble').replace(' class="big"','');} // 공식 찾기에서 고른 탭과 상관없이 같은 그림
+  stageScramble();}
 const fmtT=ms=>{if(ms==null)return '-';const t=Math.floor(ms/10)/100;if(t<60)return t.toFixed(2);const m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(2).padStart(5,'0');};
 const solveMs=sv=>sv.pen==='DNF'?Infinity:sv.t+(sv.pen===2?2000:0);
 const showSolve=sv=>sv.pen==='DNF'?'DNF':fmtT(solveMs(sv))+(sv.pen===2?'+':'');
 function aoN(n){if(T.solves.length<n)return null;const xs=T.solves.slice(-n).map(solveMs).sort((a,b)=>a-b);const cut=Math.ceil(n*0.05)||1;const mid=xs.slice(cut,n-cut);
   if(mid.some(x=>x===Infinity))return Infinity;return mid.reduce((a,b)=>a+b,0)/mid.length;}
+/* 기록 숫자 굴러가기: 자리마다 0~9 띠를 두고 --n만 바꾼다. 처음엔 이전 값 위치로 그렸다가 다음 프레임에 새 값으로 */
+function odoHTML(s,p){return [...s].map((ch,k)=>/\d/.test(ch)?`<span class="od"><i style="--n:${p&&p.length===s.length&&/\d/.test(p[k])?p[k]:ch}" data-n="${ch}">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</i></span>`:ch).join('');}
 function tStats(){const valid=T.solves.map(solveMs).filter(x=>x!==Infinity);const best=valid.length?Math.min(...valid):null;
-  const cell=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;const ao=n=>{const v=aoN(n);return v===null?'-':v===Infinity?'DNF':fmtT(v);};
-  const prev=[...$('t-stats').querySelectorAll('b')].map(b=>b.textContent);
-  $('t-stats').innerHTML=cell('최고',best==null?'-':fmtT(best))+cell('5회 평균',ao(5))+cell('12회 평균',ao(12));
+  const ao=n=>{const v=aoN(n);return v===null?'-':v===Infinity?'DNF':fmtT(v);};
+  const prev=[...$('t-stats').querySelectorAll('b')].map(b=>b.dataset.v);
+  const cell=(k,v,i)=>`<div><span>${k}</span><b data-v="${v}" aria-label="${v}">${odoHTML(v,prev[i])}</b></div>`;
+  $('t-stats').innerHTML=cell('최고',best==null?'-':fmtT(best),0)+cell('5회 평균',ao(5),1)+cell('12회 평균',ao(12),2);
   $('t-histbtn').textContent=T.solves.length?`기록 보기 (${T.solves.length})`:'기록 보기';
-  if(prev.length)[...$('t-stats').children].forEach((d,i)=>{if(d.querySelector('b').textContent!==prev[i]){d.classList.add('upd');setTimeout(()=>d.classList.remove('upd'),700);}});}
+  const set=()=>$('t-stats').querySelectorAll('.od i').forEach(i=>i.style.setProperty('--n',i.dataset.n));
+  matchMedia('(prefers-reduced-motion: reduce)').matches?set():requestAnimationFrame(()=>requestAnimationFrame(set));}
 let histN=30,histClear=false;
 function tHist(){const box=$('hist-body');if(!box||!$('histwrap').classList.contains('open'))return;
   const n=T.solves.length;let h='';
@@ -1780,7 +1787,7 @@ function tHint(y0){if(y0==null)y0=$('t-time').getBoundingClientRect().top;const 
     [...stEl.children].forEach((sp,i)=>{sp.className=i<n?'done':i===n?'now':'';const em=sp.querySelector('em');if(i<n&&!em.textContent)em.textContent=fmtT(T.splits[i]-(i?T.splits[i-1]:0));if(i>=n)em.textContent='';});}
   else{stEl.className='tstage';stEl.textContent=T.prac&&T.state==='run'?T.prac.stage+' 연습 중':'';}
   const pad=$('tpad');pad.classList.toggle('hold',T.state==='hold');pad.classList.toggle('ready',T.state==='ready');pad.classList.toggle('insp',T.state==='insp');
-  const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);liftCore(on,y0);}
+  const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);if(view==='timer')Stage.solving(T.state==='run');liftCore(on,y0);}
 function liftCore(on,y0){const c=$('tcore');if(!c)return; // 실행 중에는 타이머를 화면 가운데로 올린다
   // 단계 상자가 생기거나 없어져 레이아웃이 바뀌어도, 지금 보이는 위치에서 이어서 움직이게 한다(튀지 않게)
   const tt=$('t-time').getBoundingClientRect();const m=getComputedStyle(c).transform;const ty=m&&m!=='none'?new DOMMatrix(m).m42:0;
@@ -1815,10 +1822,10 @@ function tickInsp(){if(T.state!=='insp'&&T.state!=='hold'&&T.state!=='ready')ret
 function startRun(){T.inspPen=0;if(T.inspT0){const el=(performance.now()-T.inspT0)/1000;T.inspPen=el>=17?'DNF':el>=15?2:0;}T.inspT0=0;
   T.state='run';T.splits=[];T.t0=performance.now();tHint();tResult();tickRun();}
 function stopRun(){const t=performance.now()-T.t0;const y0=$('t-time').getBoundingClientRect().top;cancelAnimationFrame(T.raf);
-  if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';$('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint(y0);return;}
+  if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';Stage.solving(false);$('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint(y0);return;}
   const sv={t:Math.round(t),pen:T.inspPen||0,scr:T.scr,at:Date.now()};if(T.split&&T.splits.length===3)sv.sp=T.splits.map(Math.round);
   const prevBest=T.solves.map(solveMs).filter(x=>x!==Infinity);T._newBest=prevBest.length>0&&solveMs(sv)<Math.min(...prevBest);
-  T.solves.push(sv);T.state='done';$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();newScramble();tResult();tHint(y0);}
+  T.solves.push(sv);T.state='done';T._quiet=true;Stage.solving(false).then(()=>{if(!T.prac)Stage.show(apply(solved(),'z2 '+T.scr));});$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();newScramble();T._quiet=false;tResult();tHint(y0);}
 
 /* ---------- 단계 연습: 다 맞춘 큐브에 준비 동작을 돌려 그 단계의 상황을 바로 만든다 ---------- */
 /* 공식 안의 큐브 전체 회전(x, y, z)을 없애고, 같은 효과의 면 동작으로 바꾼다 */
@@ -1843,7 +1850,7 @@ function newPrac(){const P=T.prac;if(!P)return;const m=P.stage;
   const list=DATA[m];const c=list[Math.floor(Math.random()*list.length)];const k=Math.floor(Math.random()*4);
   const setup=pracSetup(m,c,k);P.cur={c,k,setup};T.scr=setup;const mv=setup.split(' ');
   $('t-scr').innerHTML=mv.map((x,i)=>`<span class="sm" style="--d:${i}">${x}</span>`).join('');$('t-scr').setAttribute('aria-label','준비 동작: '+setup);
-  const st=apply(solved(),setup);$('t-scrfig').innerHTML=m==='F2L'?isoView(normalize(st)):topView(normalize(st),m==='OLL'?'OLL':'PLLC');pracAlgUI();}
+  const st=apply(solved(),setup);Stage.show(normalize(st));Stage.view(...(m==='F2L'?Stage.VIEWS.RU:Stage.VIEWS.TOP),0);pracAlgUI();}
 function pracUI(){const P=T.prac;$('pracbar').hidden=!P;document.body.classList.toggle('prac',!!P);
   if(!P){$('scr-lb').textContent='스크램블';$('scr-note').hidden=true;$('t-new').lastChild.textContent='새로 섞기';return;}
   $('prac-name').textContent=P.stage+' 연습';const n=P.times.length;$('prac-stat').textContent=n?` ${n}회, 평균 ${fmtT(P.times.reduce((a,b)=>a+b,0)/n)}`:' 아직 기록이 없어요';

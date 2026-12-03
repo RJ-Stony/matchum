@@ -65,6 +65,14 @@ async function check(name, fn) {
           for (const s of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs['border' + s + 'Width']) > 0 && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(cs['border' + s + 'Color'])) { bad.push(theme + ' ' + v + ' ' + el.className); break; } }); } }
     delete document.documentElement.dataset.theme; showView('timer'); return bad.length === 0 || [...new Set(bad)].slice(0, 15); }));
 
+  await check('타이머 무대: 스크램블 상태와 같음, 흰색이 위', () => page.evaluate(async () => {
+    showView('timer'); newScramble(); await new Promise(r => setTimeout(r, 50));
+    const a = lookup(Stage.state()), e = lookup(apply(solved(), 'z2 ' + T.scr)); return solved().every(q => a(q.p, q.n) === e(q.p, q.n)) || T.scr; }));
+  await check('타이머 숫자 굴러가기: data-v가 새 값, 띠가 새 숫자 위치', () => page.evaluate(async () => {
+    showView('timer'); T.solves = [{ t: 15230 }, { t: 12840 }]; tStats(); T.solves.push({ t: 11970 }); tStats(); await new Promise(r => setTimeout(r, 100));
+    const b = document.querySelector('#t-stats b'), n = [...b.querySelectorAll('.od i')].map(i => i.style.getPropertyValue('--n')).join('');
+    return (b.dataset.v === '11.97' && n === '1197' && b.getAttribute('aria-label') === '11.97') || { v: b.dataset.v, n }; }));
+
   /* CHECKS */
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
