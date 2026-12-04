@@ -158,9 +158,6 @@ function hlIcon(v){ // PLL 첫 질문 보기. 실제 PLL 상황을 위에서 본
   for(const [sd,rc] of sides){const f=stripOf(st,sd);if(f[0]===f[2])o+=box(...rc(0))+box(...rc(2));}
   return o+'</svg>';}
 function stripIcon(cs){return svgOpen('0 0 40 40')+cs.map((c,i)=>`<rect x="${3+i*12}" y="14" width="10" height="12" rx="2" fill="${COL[c]}" stroke="var(--plastic)" stroke-width="1"/>`).join('')+'</svg>';}
-function diamond(pos){const k=5,cx=15,cy=15,h=k*0.9;let o=svgOpen('0 0 30 30');
-  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){const X=cx+(x-z)*k,Y=cy+(x+z)*k;const isC=x===1&&z===1,isE=(x+','+z)===pos;
-    o+=`<polygon points="${X},${Y-h} ${X+h},${Y} ${X},${Y+h} ${X-h},${Y}" fill="${isC?'var(--sW)':isE?'var(--sG)':'var(--off)'}" stroke="var(--plastic)" stroke-width=".7"/>`;}return o+'</svg>';}
 function cube3(m,hl){ // hl: 강조할 칸 {'U:1,1':'c'} — c는 코너(분홍), e는 엣지(하늘)
   const P=(x,y,z)=>[((x-z)*0.866*16+50).toFixed(2),((-y+(x+z)*0.5)*16+50).toFixed(2)];const h=0.35; // 둥근 스티커(가이드 단계 카드 그림과 같은 모습)
   const poly=(pts,f)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}" stroke="${f}" stroke-width="2.4" stroke-linejoin="round"/>`;
@@ -193,4 +190,4 @@ function layerIcon(v){ // Cross 그림과 같은 시점에서 해당 층만 진�
   return o+'</svg>';}
 function locIcon(loc){return cube3(locSpec(loc));}
 
-export { COL, GL, GR, W, animIso, crossCol, crossLabel, crossProj, crossView, cube3, draw, gridIcon, hlIcon, isoView, layerIcon, locIcon, stripIcon, svgOpen, topView };
+export { COL, GL, GR, W, animIso, crossCol, crossLabel, crossProj, crossView, cube3, draw, gridIcon, hlIcon, isoView, layerIcon, locIcon, stripIcon, topView };

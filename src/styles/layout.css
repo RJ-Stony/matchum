@@ -23,9 +23,6 @@ header{border-bottom-color:transparent}
 #sh-fig .mstage{--ms-h:200px;margin:2px 0 10px}
 #sh-fig[hidden]{display:none}#finder{--stage-h:220px}#learnview{--stage-h:280px}
 /* ---------- 타이머: 무대 안 스크램블 ---------- */
-:root{--stage-fade:#EFEEEA}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--stage-fade:#0E1013}}
-:root[data-theme="dark"]{--stage-fade:#0E1013}
 .tslot{position:relative}
 .scr-ov{position:absolute;left:0;right:0;top:0;height:var(--stage-h);z-index:5;pointer-events:none;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 14px 18px}
 .scr-ov::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(to bottom,transparent,var(--stage-fade) 70%);z-index:-1}
@@ -47,7 +44,6 @@ body.prac #timerview{--stage-cam-top:42%}
 /* ---------- 배치: 여백, 간격, 글줄. 세 탭이 같은 규칙을 쓰도록 마지막에 모아 앞 규칙을 덮는다 ----------
    바깥 좌우 여백은 --gutter 하나, 판 사이 세로 간격은 --gap-s / --gap-m / --gap-l 세 단계만 쓴다.
    떠 있는 하단 메뉴(높이 54px, 아래 12px) 위로 마지막 내용이 늘 --gap-l 이상 떨어지게 body 아래 여백에 메뉴 높이와 안전 영역을 넣는다 */
-:root{--gutter:16px;--gap-s:8px;--gap-m:14px;--gap-l:24px;--nav-h:54px;--nav-clear:calc(var(--nav-h) + 12px + var(--gap-l) + var(--gap-s) + env(safe-area-inset-bottom,0px))}
 body{padding-bottom:var(--nav-clear)}
 header{padding:12px var(--gutter) var(--gap-m)}
 .top{margin:0 0 var(--gap-m);min-height:36px}
@@ -57,7 +53,6 @@ main{padding:var(--gap-m) var(--gutter) 0}
 #learn{padding:0 var(--gutter)}
 #timerview{padding:12px var(--gutter) 0;min-height:calc(var(--app-h,100svh) - var(--nav-clear-t) - env(safe-area-inset-top,0px))}
 /* 타이머는 맨 아래 내용이 하단 메뉴 위 12px까지 올라오면 된다(아래 여백 = 메뉴 아래 띄움 12px + 메뉴 높이 + 12px + 안전 영역). 화면 높이는 --app-h(처음 한 번과 너비가 바뀔 때만 잰 값)라 주소창이 접혀도 배치가 바뀌지 않는다 */
-:root{--nav-clear-t:calc(12px + var(--nav-h) + 12px + env(safe-area-inset-bottom,0px))}
 body:has(#timerview:not([hidden])){padding-bottom:var(--nav-clear-t)}
 body.running:has(#timerview:not([hidden])){padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))} /* 측정 중에는 하단 메뉴가 숨으므로 그 자리를 비워 두지 않는다: 문서가 화면 높이를 넘지 않게 */
 .thead{margin:0 0 var(--gap-m);min-height:36px}
@@ -108,7 +103,6 @@ h1,h2,h3,h4,.lstx,.lkey p,.ltt,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap
 @media (max-width:374px){.lsbtns button,.lbtns button,.lnext button{font-size:13px}.lstep{font-size:14px}.larrow svg{width:96px;height:96px}}
 /* ---------- 글꼴: 숫자와 기호는 IBM Plex Mono 한 체계(굵기 500, 큰 시간만 600). 한글은 IBM Plex Sans KR(고정폭 글꼴에 한글이 섞이면 Sans KR로 이어진다) ----------
    크기: 큰 시간(--m-xl) > 기록 시트 큰 숫자(--m-l) > 목록 숫자와 기록 줄 숫자(--m-m) > 스크램블(--m-s) > 공식 기호 칩(--m-xs) */
-:root{--mono:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,Menlo,Consolas,monospace;--m-xl:clamp(56px,20vw,96px);--m-l:22px;--m-m:16px;--m-s:12.5px;--m-xs:12px}
 .mono,.scr-txt,.thist-btn .tbest,.hsum b,.hrm .tm b,.mv b,.ch,.alg,.algbig,.pa-alg,.es-alg,.pc-alg,.corec .mono,.demo-time{font-family:var(--mono);font-weight:500}
 .ttime{font-size:var(--m-xl);font-weight:600}
 .hsum b{font-size:var(--m-l)}

@@ -6,6 +6,7 @@ import { $, APP, dragToClose, giveBack, keepOpener, lockPage, sheetTop, smoothB,
 import { algHTML, easyPath, easyTokens, fullAlg, mode, nameOf, openSheet, renderSheet, setMode, setR, setTab, simOpen, tab } from '../finder/finder.js';
 import { Stage } from '../cube/stage.js';
 import { view } from '../main.js';
+import { PLAY_ICON, TOAST_IC } from '../icons.js';
 
 /* ---------- 타이머 ---------- */
 const T={state:'idle',t0:0,inspT0:0,holdTimer:null,raf:0,splits:[],solves:[],split:false,insp:false,scr:'',inspPen:0};
@@ -257,7 +258,7 @@ function pracAlgUI(){const box=$('prac-alg');const P=T.prac;if(!P||!P.cur){box.h
   if(!P.show){box.innerHTML='<button class="pa-open" data-pa="show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></svg>이 상황의 공식 보기</button>';return;}
   box.innerHTML=`<div class="pa-card"><div class="pa-head"><b>${nameOf(m,c)}</b><button class="pa-hide" data-pa="hide">숨기기</button></div>
     <div class="mono pa-alg">${algHTML(c.a,k)}</div>
-    <button class="pa-sim" data-pa="sim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>시뮬레이션으로 보기</button></div>`;}
+    <button class="pa-sim" data-pa="sim">${PLAY_ICON}시뮬레이션으로 보기</button></div>`;}
 $('prac-alg').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b||!T.prac)return;const a=b.dataset.pa;
   if(a==='show'||a==='hide'){T.prac.show=a==='show';pracAlgUI();tFit();return;}
   if(a==='sim'){const {c,k}=T.prac.cur;T._backToTimer={tab,mode};setTab(T.prac.stage);setMode('all');openSheet(c,null);setR(k);renderSheet();simOpen();}}); // 시트는 처음부터 시뮬레이션이 재생되는 모습으로 열린다(중간 화면 없이 한 번에)
@@ -341,9 +342,6 @@ dragToClose($('sp-sheet'),$('sp-scrim'),closeSplitPick);
 /* 짧은 안내: 처음 쓰는 기능을 누르면 한 문장으로 알려 준다 */
 
 /* 토스트: 모든 알림이 이 알약 하나를 쓴다. o.icon(모드 아이콘), o.on(설정이면 분홍 점, 해제면 회색 점), o.l2(둘째 줄), o.act({lb, fn}: 안의 단추) */
-const TOAST_IC={eye:'<svg viewBox="0 0 20 20"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></svg>',
-  flag:'<svg viewBox="0 0 20 20"><path d="M5 17.5V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 3.5h9.5l-2.2 3.2 2.2 3.3H5z" fill="currentColor"/></svg>',
-  mic:'<svg viewBox="0 0 20 20"><rect x="7.2" y="2.5" width="5.6" height="9.5" rx="2.8" fill="currentColor"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'};
 let toastTimer=0;function toast(msg,o={}){const t=$('toast');let l1=msg,l2=o.l2||'';if(!o.l2){const m=msg.match(/^(.+?[요다]\.)\s+(.+)$/);if(m){l1=m[1];l2=m[2];}}
   const ic=o.icon&&TOAST_IC[o.icon]?`<span class="tic" data-i="${o.icon}" aria-hidden="true">${TOAST_IC[o.icon]}${o.on===undefined?'':`<i class="tdot${o.on?' on':''}"></i>`}</span>`:'';
   t.innerHTML=ic+`<span class="ttx"><b>${l1}</b>${l2?`<span class="tl2">${l2}</span>`:''}</span>`+(o.act?`<button class="tact">${o.act.lb}</button>`:'');

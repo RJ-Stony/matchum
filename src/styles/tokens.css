@@ -7,6 +7,10 @@
   --dur-1:.16s;--dur-2:.26s;--dur-3:.4s;--dur-4:.6s; /* 모션 토큰: 들어오기와 위치 이동 / 눌러서 켜짐(스프링) / 나가기 / 화면 전환 */
   --scrim:rgba(17,20,25,.3); /* 시트 가림막: 모든 시트가 같은 색 하나를 쓴다. 머리와 하단 메뉴 위로 옅게 덮는다 */
   --sY:#FFD500;--sW:#FFFFFF;--sG:#009B48;--sB:#0046AD;--sO:#FF5800;--sR:#C41E3A;
+  --stage-fade:#EFEEEA; /* 타이머 무대 아래쪽, 스크램블 뒤에 깔리는 그라데이션 색 */
+  --gutter:16px;--gap-s:8px;--gap-m:14px;--gap-l:24px;--nav-h:54px;--nav-clear:calc(var(--nav-h) + 12px + var(--gap-l) + var(--gap-s) + env(safe-area-inset-bottom,0px)); /* 배치: 바깥 좌우 여백, 판 사이 세로 간격 세 단계, 떠 있는 하단 메뉴 */
+  --nav-clear-t:calc(12px + var(--nav-h) + 12px + env(safe-area-inset-bottom,0px));
+  --mono:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,Menlo,Consolas,monospace;--m-xl:clamp(56px,20vw,96px);--m-l:22px;--m-m:16px;--m-s:12.5px;--m-xs:12px; /* 글꼴: 숫자와 기호, 크기 다섯 단계 */
   color-scheme:light;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -14,9 +18,11 @@
   :root:not([data-theme="light"]){
     --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--hlink:#8DCDF4;--stage-end:#0E1013;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,var(--stage-end) 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
     --off:#8C939E;--f2l-u:#9AA1AB;--f2l-lo:#7F8691;--plastic:#6A717B;--card-sh:none;--nav-ind:#EEF1F4;color-scheme:dark;
+    --stage-fade:#0E1013;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--hlink:#8DCDF4;--stage-end:#0E1013;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,var(--stage-end) 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
   --off:#8C939E;--f2l-u:#9AA1AB;--f2l-lo:#7F8691;--plastic:#6A717B;--card-sh:none;--nav-ind:#EEF1F4;color-scheme:dark;
+  --stage-fade:#0E1013;
 }

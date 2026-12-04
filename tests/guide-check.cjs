@@ -238,7 +238,7 @@ async function check(name, fn) {
   /* ---------- 모션 체계 ---------- */
   const SRC = (() => { const fs = require('fs'), path = require('path'), dir = path.dirname(FILE), rd = f => fs.readFileSync(path.join(dir, f), 'utf8'); // 소스 문구 확인: 마크업, 스타일(<style>로 감싸서), 스크립트를 원래 한 파일의 순서로 잇는다
     const css = ['tokens', 'base', 'timer', 'guide', 'sheets', 'layout'].map(n => '<style>\n' + rd('src/styles/' + n + '.css') + '</style>');
-    const js = ['finder/data', 'cube/engine', 'cube/draw', 'sheets', 'finder/finder', 'cube/stage', 'guide/guide', 'timer/timer', 'main'].map(n => rd('src/' + n + '.js'));
+    const js = ['finder/data', 'cube/engine', 'cube/draw', 'sheets', 'finder/finder', 'cube/stage', 'guide/data', 'guide/guide', 'icons', 'timer/timer', 'main'].map(n => rd('src/' + n + '.js'));
     return [rd('index.html'), ...css, ...js].join('\n'); })();
   await check('모션: cubic-bezier는 :root 토큰 정의에만 있음(토큰 밖 0개), 토큰 4종과 길이 4종', async () => {
     const outside = (SRC.replace(/--ease-(out|spring|in|io):cubic-bezier\([^)]*\)/g, '').match(/cubic-bezier\(/g) || []).length;

@@ -4,7 +4,7 @@ import './styles/timer.css';
 import './styles/guide.css';
 import './styles/sheets.css';
 import './styles/layout.css';
-/* 모듈은 원래 한 파일의 줄 순서대로 실행되어야 한다. 그래서 모든 모듈은 바로 앞 모듈을 맨 먼저 가져온다(data, engine, draw, sheets, finder, stage, guide, timer, main) */
+/* 모듈은 원래 한 파일의 줄 순서대로 실행되어야 한다. 그래서 모든 모듈은 바로 앞 모듈을 맨 먼저 가져온다(data, engine, draw, sheets, finder, stage, guide, timer, main). 값만 있는 icons.js, guide/data.js는 순서와 상관없다 */
 import { Snd, T, newScramble, scrSet, syncTog, tBusy, tFit, tHome, tStageState, tStats } from './timer/timer.js';
 import { DATA } from './finder/data.js';
 import { draw } from './cube/draw.js';
@@ -12,6 +12,7 @@ import { $ } from './sheets.js';
 import { candBase, render, setFLast, setTab, tab } from './finder/finder.js';
 import { Stage } from './cube/stage.js';
 import { learnStop, renderLearn } from './guide/guide.js';
+import { THEME_ICON } from './icons.js';
 import './test-hooks.js';
 
 /* ---------- 화면 전환 (타이머 / 공식 찾기) ---------- */
@@ -37,10 +38,6 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.a
 document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.remove('touch');},true);
 
 /* 라이트, 다크, 기기 설정 따르기 전환 */
-const THEME_ICON={auto:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>',
-  light:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></g></svg>',
-  dark:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" fill="currentColor" transform="translate(.86 -.86)"/></svg>'};
-const THEME_LB={auto:'기기 설정을 따라요',light:'라이트 모드로 바꿨어요',dark:'다크 모드로 바꿨어요'};
 let theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{const t=localStorage.getItem('cube-theme');if(t==='light'||t==='dark')theme=t;}catch(e){}
 function applyTheme(){const r=document.documentElement;r.setAttribute('data-theme',theme);const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',theme==='dark'?'#0F1114':'#F6F5F2');
   document.querySelectorAll('.themebtn').forEach(b=>{b.innerHTML=THEME_ICON[theme];b.setAttribute('aria-label',theme==='dark'?'다크 모드. 누르면 라이트 모드로 바뀌어요':'라이트 모드. 누르면 다크 모드로 바뀌어요');});}

@@ -1,21 +1,16 @@
 import { $, dragToClose, giveBack, keepOpener, lockPage, sheetTop, smoothB, unlockPage } from '../sheets.js';
-import { DATA } from './data.js';
+import { DATA, EASY, EASY_PRE, EXPLAIN_TX, HELP, NOBR, OLL_LABEL, OLL_ORDER, PLL_LABEL, SIM_KO, SIM_KO2, TRIGGERS, XSTEPS } from './data.js';
 import { MOVES, ORI, apply, caseState, center, clone, fmt, invert, lookup, normalize, parse, simplify, solved } from '../cube/engine.js';
-import { COL, GL, GR, W, animIso, crossCol, crossLabel, crossView, cube3, draw, gridIcon, hlIcon, isoView, layerIcon, locIcon, stripIcon, svgOpen, topView } from '../cube/draw.js';
+import { COL, GL, GR, W, animIso, crossCol, crossLabel, crossView, cube3, draw, gridIcon, hlIcon, isoView, layerIcon, locIcon, stripIcon, topView } from '../cube/draw.js';
 import { Stage, makeStage } from '../cube/stage.js';
 import { LI, moveKo, tk } from '../guide/guide.js';
 import { T, closeHist, closeSplitPick, closeTHelp, toast } from '../timer/timer.js';
 import { view } from '../main.js';
+import { PLAY_ICON } from '../icons.js';
 
 /* ---------- 단계 설명: "○○은 어떤 단계인가요?" 판 ----------
    테두리 없이 면 하나. 단계 이름과 한 줄 뜻, 용어(색 점: 코너 분홍, 엣지 하늘, 슬롯과 들어갈 곳 보라), 1~4단계 칩(지금 단계 강조, 누르면 그 단계로) */
 const XDOT={c:'<i class="xdot" style="--c:var(--hl-c)"></i>',e:'<i class="xdot" style="--c:var(--hl-e)"></i>',s:'<i class="xdot sq" style="--c:var(--slot)"></i>',m:'<i class="xdot sq" style="--c:var(--muted)"></i>',p:'<i class="xdot pr"></i>',l:'<i class="xdot ly"></i>'};
-const XSTEPS=[['Cross','십자가'],['F2L','두 층'],['OLL','윗면'],['PLL','옆면']];
-const EXPLAIN_TX={
-  Cross:['십자가','흰 면을 바닥에 두고, 흰색 엣지 4개의 옆 색을 옆면 센터 색에 맞춰 흰 십자가를 만드는 단계예요.',[['e','엣지','두 가지 색이 붙은 조각이에요.\n센터와 센터 사이에 있어요.'],['m','센터','면 한가운데에 있는 조각이에요.\n움직이지 않아, 그 면의 색을 결정해요.'],['s','들어갈 곳','보라색으로 표시한 부분이\n엣지가 들어갈 곳이에요.'],['l','층','바닥(흰 면)부터 1층, 2층, 3층이에요.']]],
-  F2L:['First 2 Layers','흰 십자가를 맞춘 뒤, 페어 4개를 슬롯에 넣어 1층과 2층을 함께 맞추는 단계예요.',[['s','슬롯','코너 하나와 그 위 엣지 하나가\n들어갈 곳이에요.'],['c','코너','세 가지 색이 붙은 조각이에요.\n큐브의 여덟 모서리에 있어요.'],['e','엣지','두 가지 색이 붙은 조각이에요.\n센터와 센터 사이에 있어요.'],['p','페어','한 슬롯에 함께 들어갈\n코너와 엣지 한 쌍이에요.']]],
-  OLL:['Orientation of the Last Layer','3층 조각의 노란색 면이 모두 위쪽을 향하게 해, 윗면을 모두 노랗게 만드는 단계예요.',[]],
-  PLL:['Permutation of the Last Layer','윗면이 노란 상태에서 3층 조각들의 자리를 바꿔, 큐브를 완성하는 단계예요.',[]]};
 let aboutAnim=false; // 펼치거나 단계를 바꾼 그리기에서만 줄마다 차례로 올라온다
 function explainHTML(t){const [full,mean,terms]=EXPLAIN_TX[t];let d=0;const a=()=>` xa" style="--d:${d++}`;
   let h=`<div class="explain${aboutAnim?' xin':''}"><div class="xhd${a()}"><b>${t}</b><span>${full}</span></div><p class="mean${a()}">${mean}</p>`;
@@ -25,7 +20,6 @@ function explainHTML(t){const [full,mean,terms]=EXPLAIN_TX[t];let d=0;const a=()
 /* ---------- 질문 ---------- */
 const SHAPE_CELLS={dot:[4],L:[1,3,4],line:[3,4,5],cross:[1,3,4,5,7]};
 const CORNER_CELLS={0:[],1:[8],2:[6,8],4:[0,2,6,8]};
-const firstOf=(pool,key,v)=>pool.find(c=>c[key]===v);
 function steps(){
   const a=ans[tab];
   if(tab==='Cross'){const pick=(key,v,p)=>{const c=p.find(c=>c[key]===v);return c?draw('Cross',c.a,0):'';};
@@ -86,13 +80,11 @@ let tab='F2L',mode='ask',lastKey=null,dir='fade';const ans={Cross:{},F2L:{},OLL:
 try{const t=localStorage.getItem('cube-tab');if(t&&DATA[t])tab=t;}catch(e){}
 const nameOf=(t,c)=>t==='PLL'?c.n+' perm':t+' '+c.n;
 const chipsHTML=(alg,pre)=>{const toks=alg.split(' ').filter(Boolean);return `<span class="chips mono">${pre?`<span class="chg"><i class="ch pre ge">${pre}</i></span>`:''}${(toks.length?groupToks(toks):[]).map(g=>`<span class="chg">${g.map((t,i)=>`<i class="ch${i===g.length-1?' ge':''}">${t}</i>`).join('')}</span>`).join('')}</span>`;};
-const tokens=a=>a.split(' ').map(t=>`<span class="tk">${t}</span>`).join(' ');
 const AUF=["","U'","U2","U"];
 /* 방향 보정 동작(U, U2, U')을 공식 첫 동작과 합친다. 예: U' + U2 R ... → U R ... */
 function fullAlg(alg,t){return t?simplify(AUF[t]+' '+alg):alg;}
 
 /* 공식을 손동작 단위(트리거)로 묶는다. 자주 쓰는 짧은 묶음을 먼저 찾고, 나머지는 이어진 동작끼리 묶는다 */
-const TRIGGERS=["F R U R' U' F'","f R U R' U' f'","F' U' L' U L F","R U R' U'","U R U' R'","R' F R F'","F R' F' R","R U' R' U'","U' R U R'","L' U' L U","U L U' L'","R U2 R'","R' U2 R","R U R'","R U' R'","R' U R","R' U' R","L' U L","L' U' L","L U L'","L U' L'","F' U F","F' U' F","F U F'","F U' F'","r U R' U'","r U r'","r' U' r","r U' r'","r' U r","M' U M","M U M'","D R' U R","D' R U' R'"].map(t=>t.split(' '));
 function groupToks(toks){const out=[];let i=0,loose=[];const flush=()=>{if(loose.length){out.push(loose);loose=[];}};
   while(i<toks.length){let hit=null;for(const tr of TRIGGERS){if(tr.length<=toks.length-i&&tr.every((t,k)=>toks[i+k]===t)){hit=tr;break;}}
     if(hit){flush();out.push(toks.slice(i,i+hit.length));i+=hit.length;}else{loose.push(toks[i]);i++;if(loose.length>=4)flush();}}
@@ -101,7 +93,6 @@ function algHTML(alg,t){const base=alg.split(' ');const full=fullAlg(alg,t).spli
   let hl=-1;if(t){if(full.length===base.length+1)hl=0;else if(full.length===base.length&&full[0]!==base[0])hl=0;}
   const head=hl===0?[full[0]]:[];const rest=hl===0?full.slice(1):full;let k=0;const tk=x=>`<span class="tk${k===hl?' pre':''}">${x}</span>`,emit=g=>`<span class="grp">${g.map(x=>{const h=tk(x);k++;return h;}).join(' ')}</span>`;
   return (head.length?emit(head)+' ':'')+groupToks(rest).map(emit).join(' ');}
-function moveCount(alg,t){return parse(fullAlg(alg,t)).filter(q=>!'xyz'.includes(q[0])).length;}
 
 /* F2L은 공식 41개 × 3층 돌리기 4가지(=149가지 상황)를 실제 큐브 상태로 펼쳐, 질문의 답(페어 위치·코너 자리·흰색 면·엣지 자리)을 계산해 둔다 */
 let _f2l=null;
@@ -122,12 +113,7 @@ function turns(c){return (baseTurns(c)+(turn[tab+c.n]||0))%4;}
    남은 경우를 네 방향으로 돌린 상태까지 모두 후보로 두고, 옆면 윗줄을 묻는 질문으로 하나만 남긴다 */
 const SIDES=[['앞면',[[-1,1,1],[0,1,1],[1,1,1]],[0,0,1]],['오른쪽 면',[[1,1,1],[1,1,0],[1,1,-1]],[1,0,0]],['뒷면',[[1,1,-1],[0,1,-1],[-1,1,-1]],[0,0,-1]],['왼쪽 면',[[-1,1,-1],[-1,1,0],[-1,1,1]],[-1,0,0]]];
 function stripOf(st,sd){const at=lookup(st);const [,cells,n]=SIDES[sd];return cells.map(p=>at(p,n));}
-const OLL_LABEL={'000':'노란 칸 없음','100':'왼쪽 끝 칸','010':'가운데 엣지','001':'오른쪽 끝 칸','110':'왼쪽 두 칸','101':'양쪽 끝 칸','011':'오른쪽 두 칸','111':'세 칸 모두'};
-// 보기 순서: 없음 → 한 칸 → 두 칸 → 모두. (Object.keys는 '100' 같은 숫자 모양 키를 앞으로 보내 순서가 섞이므로 배열로 둔다)
-const OLL_ORDER=['000','100','010','001','110','101','011','111'];
-const PLL_LABEL={all:['세 칸이 같은 색',['R','R','R']],ends:['양쪽 끝 칸만 같은 색',['R','B','R']],left2:['왼쪽 두 칸이 같은 색',['R','R','B']],right2:['오른쪽 두 칸이 같은 색',['B','R','R']],none:['세 칸이 모두 다른 색',['R','B','F']]};
 function pllPat(a){const [x,y,z]=a;if(x===y&&y===z)return 'all';if(x===z)return 'ends';if(x===y)return 'left2';if(y===z)return 'right2';return 'none';}
-function ollStripIcon(code){return svgOpen('0 0 40 40')+[...code].map((b,i)=>`<rect x="${3+i*12}" y="14" width="10" height="12" rx="2" fill="${b==='1'?'var(--sY)':'var(--off)'}" stroke="var(--plastic)" stroke-width="1"/>`).join('')+'</svg>';}
 function ctxIcon(sd,cols){ // 위에서 본 윗면 그림에서 sd 옆면의 윗줄만 칠한다
   const g0=14.5,cell=22,gap=2.5,pos=i=>g0+i*(cell+gap),t=7.5,o1=3;let o='<svg viewBox="0 0 100 100" aria-hidden="true">';
   o+=`<rect x="${g0-2}" y="${g0-2}" width="${3*cell+2*gap+4}" height="${3*cell+2*gap+4}" rx="4" fill="var(--plastic)" opacity=".35"/>`;
@@ -208,7 +194,6 @@ function finderStage(){if(fLast===null||view!=='finder'||$('sheetwrap').classLis
   Stage.play(path,Math.min(80,1600/Math.max(1,path.length))).then(ok=>{if(ok&&live())go();});}
 /* ---------- 렌더 ---------- */
 /* 줄바꿈: 떨어지면 안 되는 구절(조사, 괄호, 단위가 붙은 말)을 줄바꿈 없는 묶음으로 감싼다. 글자는 그대로 */
-const NOBR=['들어갈 곳으로 내려가요','십자가에 가까워져요','할 수는 없어요','그 면의 색을 결정해요','2층으로 내리고','이미 넣은 코너를','앞면을 돌린 다음','코너를 앞면에 싣고','두 개,','세 칸)을','세 칸)','어느 쪽을','같은 색인 곳은','마주 봤을 때','끝 두 칸의','두 칸','옆면 센터 색에','1층과 2층을','오른쪽 면 색이에요','사용할 수 있어요','2는 방향과','보이는 칸의','오른쪽 칸만'];
 const NOBR_RE=new RegExp(NOBR.map(x=>x.replace(/[()]/g,'\\$&')).join('|'),'g');
 function nobr(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('svg,.nb,.stage,.mono,button.mv')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];let n;while((n=w.nextNode()))if(n.data.search(NOBR_RE)>=0)ns.push(n);
   for(const t of ns){const f=document.createDocumentFragment();let i=0;t.data.replace(NOBR_RE,(m,o)=>{if(o>i)f.appendChild(document.createTextNode(t.data.slice(i,o)));const sp=document.createElement('span');sp.className='nb';sp.textContent=m;f.appendChild(sp);i=o+m.length;return m;});if(i<t.data.length)f.appendChild(document.createTextNode(t.data.slice(i)));t.replaceWith(f);}}
@@ -303,7 +288,7 @@ function renderSheet(){
   $('rotate').hidden=tab==='Cross';$('sh-rot').hidden=tab==='Cross';
   $('sh-easy').innerHTML=tab==='Cross'?'':easyHTML(caseState(cur.a,r),tab);
   const others=(cur.alts||[]).filter(a=>a!==cur.a);
-  $('sh-alts').innerHTML=others.length?`<div class="alts"><div class="easy-h"><b>다른 공식</b><span>본인 손에 맞는 공식으로 변경해 사용할 수 있어요</span></div>${others.map(a=>`<div class="altrow"><div>${chipsHTML(a)}</div><div class="altbtns"><button class="altsim" data-altsim="${a}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>시뮬레이션</button><button class="altuse" data-altuse="${a}">이 공식 사용</button></div></div>`).join('')}</div>`:'';
+  $('sh-alts').innerHTML=others.length?`<div class="alts"><div class="easy-h"><b>다른 공식</b><span>본인 손에 맞는 공식으로 변경해 사용할 수 있어요</span></div>${others.map(a=>`<div class="altrow"><div>${chipsHTML(a)}</div><div class="altbtns"><button class="altsim" data-altsim="${a}">${PLAY_ICON}시뮬레이션</button><button class="altuse" data-altuse="${a}">이 공식 사용</button></div></div>`).join('')}</div>`:'';
   if(fin&&!sim.on){Stage.show(st,finderTint(tab,st));Stage.view(...fView(st));}
   if(!sim.on)$('simbtn').querySelector('span').textContent=simLabel();
   nobr($('sheetwrap').querySelector('.sheet'));
@@ -325,16 +310,11 @@ let rotBusy=false;$('rotate').onclick=()=>{const c=simCube();if(rotBusy||!c||!cu
 /* ---------- 주요 공식으로 맞추기: 적은 수의 공식만으로 맞추는 순서 ----------
    OLL은 공식 4개, PLL은 공식 3개만으로 모든 경우를 맞출 수 있다.
    완성 상태에서 거꾸로 넓혀 가며 경우마다 "남은 단계 수"를 계산하고, 한 단계씩 줄어드는 순서를 선택한다. */
-const EASY={
-  OLL:[{id:'ea',name:'엣지 공식 1',alg:"F R U R' U' F'"},{id:'eb',name:'엣지 공식 2',alg:"f R U R' U' f'"},{id:'su',name:'수네',alg:"R U R' U R U2 R'"},{id:'as',name:'안티 수네',alg:"R U2 R' U' R U' R'"}],
-  F2L:[{id:'r1',name:'R 공식 1',alg:"R U R'"},{id:'r2',name:'R 공식 2',alg:"R U' R'"},{id:'r3',name:'R 공식 3',alg:"R U2 R'"},{id:'f1',name:'F 공식 1',alg:"F' U' F"},{id:'f2',name:'F 공식 2',alg:"F' U F"},{id:'f3',name:'F 공식 3',alg:"F' U2 F"}],
-  PLL:[{id:'t',name:'T 공식',alg:"R U R' U' R' F R2 U' R' U' R U R' F'"},{id:'ua',name:'Ua 공식',alg:"R U' R U R U R U' R' U' R2"},{id:'ub',name:'Ub 공식',alg:"R2 U R U R' U' R' U' R' U R'"}]};
 const PRE=['',"U","U2","U'"];
 function easySig(s,m){if(m==='F2L'){const P={};for(const q of s)(P[q.p.join()]=P[q.p.join()]||[]).push(q);const out=[];for(const k in P){const cs=P[k].map(q=>q.c).sort().join('');if(cs==='DFR'||cs==='FR')P[k].forEach(q=>out.push(q.c+q.p+'/'+q.n));}return out.sort().join(';');}
   const at=lookup(s);if(m==='OLL'){let o='';for(let z=-1;z<=1;z++)for(let x=-1;x<=1;x++)o+=at([x,1,z],[0,1,0])==='U'?1:0;for(let sd=0;sd<4;sd++)o+=stripOf(s,sd).map(c=>c==='U'?1:0).join('');return o;}
   const all=[0,1,2,3].flatMap(sd=>stripOf(s,sd));const mp={};let i=0;return all.map(c=>mp[c]??(mp[c]=i++)).join('');}
 function easyKey(s,m){const ks=[];for(let k=0;k<4;k++){const t=clone(s);if(k)apply(t,'U '.repeat(k));ks.push(easySig(t,m));}return ks.sort()[0];}
-const EASY_PRE={"F2L": [["D1,-1,1/0,-1,0;F1,-1,1/0,0,1;F1,0,1/0,0,1;R1,-1,1/1,0,0;R1,0,1/1,0,0", 0], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F0,1,1/0,1,0;R-1,1,-1/0,1,0;R0,1,1/0,0,1", 1], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F-1,1,0/0,1,0;R-1,1,-1/-1,0,0;R-1,1,0/-1,0,0", 1], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F1,1,0/1,0,0;R-1,1,-1/-1,0,0;R1,1,0/0,1,0", 1], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F0,1,-1/0,0,-1;R-1,1,-1/0,1,0;R0,1,-1/0,1,0", 1], ["D1,-1,1/1,0,0;F-1,1,0/0,1,0;F1,-1,1/0,-1,0;R-1,1,0/-1,0,0;R1,-1,1/0,0,1", 2], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F1,0,1/0,0,1;R-1,1,-1/0,1,0;R1,0,1/1,0,0", 2], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F1,1,0/0,1,0;R-1,1,-1/0,1,0;R1,1,0/1,0,0", 2], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F1,1,0/0,1,0;R-1,1,-1/0,0,-1;R1,1,0/1,0,0", 2], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F-1,1,0/0,1,0;R-1,1,-1/0,1,0;R-1,1,0/-1,0,0", 2], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F-1,1,0/0,1,0;R-1,1,-1/0,0,-1;R-1,1,0/-1,0,0", 2], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F1,0,1/1,0,0;R-1,1,-1/0,1,0;R1,0,1/0,0,1", 2], ["D1,-1,1/0,-1,0;F-1,1,0/0,1,0;F1,-1,1/0,0,1;R-1,1,0/-1,0,0;R1,-1,1/1,0,0", 2], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F0,1,-1/0,1,0;R-1,1,-1/-1,0,0;R0,1,-1/0,0,-1", 2], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F1,0,1/1,0,0;R-1,1,-1/0,0,-1;R1,0,1/0,0,1", 2], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F0,1,-1/0,1,0;R-1,1,-1/0,1,0;R0,1,-1/0,0,-1", 2], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F0,1,1/0,1,0;R-1,1,-1/-1,0,0;R0,1,1/0,0,1", 2], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F1,0,1/0,0,1;R-1,1,-1/-1,0,0;R1,0,1/1,0,0", 2], ["D1,-1,1/0,0,1;F-1,1,0/0,1,0;F1,-1,1/1,0,0;R-1,1,0/-1,0,0;R1,-1,1/0,-1,0", 2], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F1,1,0/0,1,0;R-1,1,-1/-1,0,0;R1,1,0/1,0,0", 2], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F0,1,1/0,1,0;R-1,1,-1/0,0,-1;R0,1,1/0,0,1", 2], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F0,1,1/0,0,1;R-1,1,-1/0,0,-1;R0,1,1/0,1,0", 2], ["D1,-1,1/0,-1,0;F-1,1,0/-1,0,0;F1,-1,1/0,0,1;R-1,1,0/0,1,0;R1,-1,1/1,0,0", 2], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F0,1,1/0,0,1;R-1,1,-1/-1,0,0;R0,1,1/0,1,0", 2], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F1,0,1/1,0,0;R-1,1,-1/-1,0,0;R1,0,1/0,0,1", 2], ["D1,-1,1/0,0,1;F-1,1,0/-1,0,0;F1,-1,1/1,0,0;R-1,1,0/0,1,0;R1,-1,1/0,-1,0", 2], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F-1,1,0/-1,0,0;R-1,1,-1/0,1,0;R-1,1,0/0,1,0", 2], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F-1,1,0/-1,0,0;R-1,1,-1/-1,0,0;R-1,1,0/0,1,0", 2], ["D-1,1,-1/0,0,-1;F-1,1,-1/0,1,0;F0,1,-1/0,0,-1;R-1,1,-1/-1,0,0;R0,1,-1/0,1,0", 2], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F0,1,-1/0,0,-1;R-1,1,-1/0,0,-1;R0,1,-1/0,1,0", 2], ["D1,-1,1/1,0,0;F-1,1,0/-1,0,0;F1,-1,1/0,-1,0;R-1,1,0/0,1,0;R1,-1,1/0,0,1", 2], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F1,1,0/1,0,0;R-1,1,-1/0,1,0;R1,1,0/0,1,0", 2], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F1,1,0/1,0,0;R-1,1,-1/0,0,-1;R1,1,0/0,1,0", 2], ["D-1,1,-1/-1,0,0;F-1,1,-1/0,0,-1;F0,1,1/0,0,1;R-1,1,-1/0,1,0;R0,1,1/0,1,0", 2], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F1,0,1/0,0,1;R-1,1,-1/0,0,-1;R1,0,1/1,0,0", 3], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F0,1,-1/0,1,0;R-1,1,-1/0,0,-1;R0,1,-1/0,0,-1", 3], ["D-1,1,-1/0,1,0;F-1,1,-1/-1,0,0;F-1,1,0/-1,0,0;R-1,1,-1/0,0,-1;R-1,1,0/0,1,0", 3], ["D1,-1,1/1,0,0;F1,-1,1/0,-1,0;F1,0,1/1,0,0;R1,-1,1/0,0,1;R1,0,1/0,0,1", 3], ["D1,-1,1/0,0,1;F1,-1,1/1,0,0;F1,0,1/1,0,0;R1,-1,1/0,-1,0;R1,0,1/0,0,1", 3], ["D1,-1,1/1,0,0;F1,-1,1/0,-1,0;F1,0,1/0,0,1;R1,-1,1/0,0,1;R1,0,1/1,0,0", 3], ["D1,-1,1/0,0,1;F1,-1,1/1,0,0;F1,0,1/0,0,1;R1,-1,1/0,-1,0;R1,0,1/1,0,0", 3], ["D1,-1,1/0,-1,0;F1,-1,1/0,0,1;F1,0,1/1,0,0;R1,-1,1/1,0,0;R1,0,1/0,0,1", 3]], "OLL": [["111111111000000000000", 0], ["001111001010000010101", 1], ["000110111000010111000", 1], ["010111011000001001001", 1], ["010111011100000100100", 1], ["000011010100101011010", 2], ["000011011000001011011", 2], ["101011111000000010010", 2], ["000110011100010110100", 2], ["010111010000100101001", 2], ["000010001010011011011", 2], ["000010001110010110110", 2], ["001110011000010010101", 2], ["001011110001000010110", 2], ["000011010001000110111", 2], ["001110110001010010100", 2], ["000011110000100110110", 2], ["000010000010110111011", 2], ["000110011000011011001", 2], ["000011011100000110110", 2], ["000111000011000110101", 2], ["101111101010000010000", 2], ["000111000010100111001", 2], ["001111100010100011000", 2], ["011010110000110001010", 2], ["000111101010000111000", 2], ["000111001010001011001", 2], ["000011010101001010110", 2], ["001110010001010011001", 2], ["010111010000101000101", 2], ["010111111000000101000", 2], ["011111110000100001000", 2], ["010111111000001000100", 2], ["000111100010100110100", 2], ["000011010000100111011", 2], ["000011111000000111010", 2], ["001011110000100011010", 2], ["000010101010010111010", 3], ["000111000010101010101", 3], ["000111001110000110100", 3], ["010011101010001000110", 3], ["000111000111000111000", 3], ["001111001110000011000", 3], ["001110110000110011000", 3], ["000111100011001011000", 3], ["000111101010001010100", 3], ["000011010101000111010", 3], ["000011110001001011010", 3], ["010011101010000101010", 3], ["001110010100110010100", 3], ["000010000010111010111", 3], ["000010101010011010110", 3], ["101010101010010010010", 3], ["001010100010110011010", 3], ["000110111000011010100", 3], ["000011010000101010111", 3], ["000011111000001010110", 3], ["001110011100010011000", 3]], "PLL": [["000111222333", 0], ["001230122313", 1], ["000121232313", 1], ["000121313232", 1], ["001230313122", 2], ["012103230321", 2], ["001212320133", 2], ["010102321233", 2], ["001210323132", 2], ["000112331223", 2], ["001232310123", 2], ["000122311233", 2], ["010231322103", 2], ["001210132323", 2], ["010233102321", 2], ["010101232323", 2], ["010232101323", 2], ["000123231312", 3], ["011233100322", 3], ["001233120312", 3], ["001213130322", 3], ["001223110332", 3]]};
 const EASYD={};for(const m in EASY_PRE)EASYD[m]=new Map(EASY_PRE[m]);
 function easyDepth(m){if(EASYD[m])return EASYD[m];const s0=solved();const d=new Map([[easyKey(s0,m),0]]);let fr=[s0];
   for(let lv=1;fr.length&&lv<8;lv++){const nx=[];for(const cur of fr)for(const A of EASY[m])for(const a of PRE){
@@ -354,7 +334,7 @@ function easyHTML(st,m){const p=easyPath(st,m);if(!p.steps.length)return '';cons
   let h=`<div class="easy"><div class="easy-h"><b>주요 공식으로 맞추기</b><span>${p.steps.length}번이면 끝나요</span></div><div class="easy-steps">`;
   p.steps.forEach((x,i)=>{h+=`<div class="es"><span class="es-fig">${fig(x.before)}</span><div class="es-t"><b>${i+1}. ${x.A.name}</b><div class="es-alg">${chipsHTML(x.A.alg,x.pre)}</div></div></div>`;});
   h+=`<div class="es done"><span class="es-fig">${fig(p.end)}</span><div class="es-t"><b>완성</b>${p.fin?`<div class="es-alg es-fin">${chipsHTML('',p.fin)}<span>돌려서 옆면을 맞춰요</span></div>`:''}</div></div></div>
-    <button class="btn easybtn" id="easysim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg><span>주요 공식 시뮬레이션 재생</span></button></div>`;
+    <button class="btn easybtn" id="easysim">${PLAY_ICON}<span>주요 공식 시뮬레이션 재생</span></button></div>`;
   return h;}
 /* ---------- 시뮬레이션: 공식의 동작을 하나씩 실제 큐브로 돌려 보여 준다 ----------
    공식 찾기에서는 위에 있는 큐브(Stage)를 돌린다. 시트는 아래로 비키고, 조작부(#simpanel)가 큐브 판 바로 아래에 붙어 자라난다.
@@ -370,12 +350,6 @@ function simSeq(){return parse(fullAlg(cur.a,r)).map(m=>fmt([m]));}
 function simShow(){const c=simCube();if(!c||!sim.st)return;c.show(sim.st);} // 시뮬레이션 중에는 처음(0번째)부터 평범한 색. 상태와 색을 한 번에(같은 프레임에) 바꿔, 회색이나 다른 색 배치가 한 프레임도 보이지 않게
 function simDur(tok){const {th}=moveInfo(tok);return (Math.abs(th)>2?480:440)/sim.speed;}
 /* 지금 동작을 말로: 가이드의 손동작 문장(moveKo)을 쓰고, 가이드에 없는 기호(두 줄, 가운데 줄, 큐브 전체 z, 앞으로 눕히기 x)만 따로 둔다 */
-const SIM_KO={r:['오른쪽의 두 줄을 함께 위로 올려요','오른쪽의 두 줄을 함께 아래로 내려요'],l:['왼쪽의 두 줄을 함께 아래로 내려요','왼쪽의 두 줄을 함께 위로 올려요'],
-  u:['위쪽의 두 줄을 함께 왼쪽으로 돌려요','위쪽의 두 줄을 함께 오른쪽으로 돌려요'],d:['아래쪽의 두 줄을 함께 오른쪽으로 돌려요','아래쪽의 두 줄을 함께 왼쪽으로 돌려요'],
-  f:['앞쪽의 두 줄을 함께 시계 방향으로 돌려요','앞쪽의 두 줄을 함께 시계 반대 방향으로 돌려요'],b:['뒤쪽의 두 줄을 함께 (뒤에서 봤을 때) 시계 방향으로 돌려요','뒤쪽의 두 줄을 함께 (뒤에서 봤을 때) 시계 반대 방향으로 돌려요'],
-  M:['세로의 가운데 줄을 아래로 내려요','세로의 가운데 줄을 위로 올려요'],E:['가로의 가운데 줄을 오른쪽으로 돌려요','가로의 가운데 줄을 왼쪽으로 돌려요'],S:['앞뒤의 가운데 줄을 시계 방향으로 돌려요','앞뒤의 가운데 줄을 시계 반대 방향으로 돌려요'],
-  x:['큐브를 통째로 뒤로 눕히면 앞면이 위로 가게 돼요','큐브를 통째로 앞으로 눕히면 윗면이 앞으로 가게 돼요'],z:['큐브를 통째로 시계 방향으로 돌리면 왼쪽 면이 위로 가게 돼요','큐브를 통째로 시계 반대 방향으로 돌리면 오른쪽 면이 위로 가게 돼요']};
-const SIM_KO2={r:'오른쪽의 두 줄을 함께 두 번 돌려요',l:'왼쪽의 두 줄을 함께 두 번 돌려요',u:'위쪽의 두 줄을 함께 두 번 돌려요',d:'아래쪽의 두 줄을 함께 두 번 돌려요',f:'앞쪽의 두 줄을 함께 두 번 돌려요',b:'뒤쪽의 두 줄을 함께 두 번 돌려요',M:'세로의 가운데 줄을 두 번 돌려요',E:'가로의 가운데 줄을 두 번 돌려요',S:'앞뒤의 가운데 줄을 두 번 돌려요',z:'큐브를 통째로 반 바퀴 돌려서 잡아요'};
 function simKo(t){const b=t[0];if(SIM_KO[b])return t.endsWith('2')?(SIM_KO2[b]||moveKo(t)):SIM_KO[b][t.endsWith("'")?1:0];return moveKo(t);}
 /* 동작마다 카메라: 오른쪽 면, 윗면, 앞면, 아랫면과 큐브 전체(x, y, z)는 그 상황의 기본 각도. 왼쪽 면은 왼쪽에서 본 각도.
    뒷면은 뒤로 돌아가지 않고 앞면을 앞에 둔 채 카메라를 위로(아래에서 보는 상황이면 더 아래로) 올려, 뒷면 층이 윗면과 오른쪽 면에서 도는 것이 보이게.
@@ -487,12 +461,6 @@ $('sm-end').onclick=()=>{if(sim.on)simClose();};
 function rotA(v,axis,th){const c=Math.cos(th),sn=Math.sin(th);let [x,y,z]=v;
   if(axis===0)return [x,y*c-z*sn,y*sn+z*c];if(axis===1)return [x*c+z*sn,y,-x*sn+z*c];return [x*c-y*sn,x*sn+y*c,z];}
 function moveInfo(tok){const [[b,n]]=parse(tok);const [axis,test,dir]=MOVES[b];const q=n===3?-1:n;return {axis,test,th:dir*q*Math.PI/2};}
-const HELP=[
-  ['한 면 돌리기','시계 방향은 그 면을 마주 봤을 때 기준이에요.',[['R','오른쪽 면'],['L','왼쪽 면'],['U','윗면'],['D','아랫면'],['F','앞면'],['B','뒷면']]],
-  ['기호 뒤에 붙는 표시','기호 뒤에 \'가 붙으면 반대 방향으로, 2가 붙으면 180° 돌려요. 2는 방향과 상관없어요.',[["R","시계 방향"],["R'","반대 방향"],["R2","180°"]]],
-  ['두 줄 함께 돌리기','소문자는 그 면과 바로 옆 가운데 줄을 함께 돌려요.',[['r','오른쪽 두 줄'],['l','왼쪽 두 줄'],['f','앞쪽 두 줄']]],
-  ['가운데 줄만 돌리기','',[['M','세로 가운데 줄'],['E','가로 가운데 줄'],['S','앞뒤 가운데 줄']]],
-  ['큐브 전체 돌려서 잡기','큐브 전체의 방향만 바꾸고, 조각의 배치는 그대로 둬요.',[['x','R 방향으로'],['y','U 방향으로'],['z','F 방향으로']]]];
 /* 기호 설명 시연 큐브: 위에 있는 큐브와 같은 모습의 작은 큐브 하나를 시트 위쪽에 붙여 두고, 기호를 누르면 그 동작을 돌렸다가 되돌린다.
    돌리는 층만 제 색으로, 나머지는 회색으로 칠한다. 왼쪽 면 동작은 왼쪽에서 본 각도로, 뒷면 동작은 앞면을 앞에 둔 채 카메라를 위로 올려
    뒷면 층이 윗면 맨 뒷줄과 오른쪽 면에서 도는 것이 보이게 한다(뒤로 돌아가 보면 앞면 동작과 똑같아 보인다). 아랫면은 기본 각도에서 아래층 옆면이 도는 것으로 보인다 */
@@ -529,4 +497,4 @@ function setAllMode(v){allMode=v;}
 function setShowAbout(v){showAbout=v;}
 function setShowNote(v){showNote=v;}
 
-export { EXPLAIN_TX, FVIEW, HelpCube, SIM_FN, SheetCube, aboutAnim, algHTML, allMode, ans, candBase, closeHelp, closeSheet, current, easyPath, easyTokens, f2lList, fLast, fReset, fSeq, finderPreview, finderTint, fullAlg, mode, moveInfo, nameOf, nobr, openHelp, openSheet, r, reduceM, render, renderSheet, rotA, setAboutAnim, setAllMode, setFLast, setMode, setR, setShowAbout, setShowNote, setTab, showAbout, showNote, sim, simClose, simDur, simKo, simNext, simOpen, simReset, simRest, stripOf, tab, turns };
+export { FVIEW, HelpCube, SIM_FN, SheetCube, aboutAnim, algHTML, allMode, ans, candBase, closeHelp, closeSheet, current, easyPath, easyTokens, f2lList, fLast, fReset, fSeq, finderPreview, finderTint, fullAlg, mode, moveInfo, nameOf, nobr, openHelp, openSheet, r, reduceM, render, renderSheet, rotA, setAboutAnim, setAllMode, setFLast, setMode, setR, setShowAbout, setShowNote, setTab, showAbout, showNote, sim, simClose, simDur, simKo, simNext, simOpen, simReset, simRest, stripOf, tab, turns };
