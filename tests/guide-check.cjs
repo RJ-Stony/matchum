@@ -1,6 +1,7 @@
 // tests/guide-check.cjs — 큐브 무대 개편 확인. 실행 명령은 계획 문서 참고.
 const puppeteer = require('puppeteer');
-const URL = 'file:///C:/Users/노준석/Desktop/match/index.html?v=' + Date.now();
+const FILE = process.env.APP_FILE || 'C:/Users/노준석/Desktop/match/index.html'; // 고치기 전 코드에 새 확인을 돌릴 때 APP_FILE로 바꾼다
+const URL = 'file:///' + FILE + '?v=' + Date.now();
 const SYM = /(^|[\s(])[RLUDFBxyz][2']?(?=[\s).,]|$)/m;
 const results = []; let page;
 async function check(name, fn) {
@@ -86,7 +87,7 @@ async function check(name, fn) {
     try {
       await page.evaluate(() => { showView('timer'); T.prac = null; T.state = 'run'; T.t0 = performance.now() - 5000; stopRun(); });
       await new Promise(r => setTimeout(r, 300));
-      await page.evaluate(() => { showView('learn'); }); await new Promise(r => setTimeout(r, 400)); // 가이드 첫 화면은 옅어지며 바뀐다(Task 16)
+      await page.evaluate(() => { showView('learn'); }); await page.waitForFunction(() => JSON.stringify(Stage.state()) === JSON.stringify(solved()), { timeout: 3000 }).catch(() => {}); await new Promise(r => setTimeout(r, 100)); // 가이드 첫 화면은 옅어지며(맞춘 큐브로) 바뀐다(Task 16). 헤드리스는 프레임이 느려 옅어짐이 0.6초 넘게 걸릴 때가 있어, 바뀐 뒤부터 잰다(Task 18)
       const before = await page.evaluate(() => JSON.stringify(Stage.state()));
       await new Promise(r => setTimeout(r, 1600));
       const after = await page.evaluate(() => JSON.stringify(Stage.state()));
@@ -229,7 +230,7 @@ async function check(name, fn) {
     return (a && b && c) || { a, b, c }; }));
 
   /* ---------- 모션 체계 ---------- */
-  const SRC = require('fs').readFileSync('C:/Users/노준석/Desktop/match/index.html', 'utf8');
+  const SRC = require('fs').readFileSync(FILE, 'utf8');
   await check('모션: cubic-bezier는 :root 토큰 정의에만 있음(토큰 밖 0개), 토큰 4종과 길이 4종', async () => {
     const outside = (SRC.replace(/--ease-(out|spring|in|io):cubic-bezier\([^)]*\)/g, '').match(/cubic-bezier\(/g) || []).length;
     const tok = await page.evaluate(() => { const c = getComputedStyle(document.documentElement); return ['--ease-out', '--ease-spring', '--ease-in', '--ease-io', '--dur-1', '--dur-2', '--dur-3', '--dur-4'].map(k => c.getPropertyValue(k).replace(/\s/g, '')); });
@@ -339,7 +340,7 @@ async function check(name, fn) {
     // (e) 끝까지 스크롤한 뒤 마지막 내용 아래쪽이 하단 메뉴 위쪽보다 24px 이상 위
     async clear(view) { const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); for (let i = 0; i < 3; i++) { window.scrollTo(0, 1e6); await raf(); } const nav = document.querySelector('.bnav').getBoundingClientRect(); let mb = -1e9, who = '';
       view.querySelectorAll('*').forEach(el => { if (el.children.length || !__L.vis(el) || el.closest('.stage')) return; const b = el.getBoundingClientRect().bottom; if (b > mb) { mb = b; who = el.className || el.tagName; } });
-      const gap = nav.top - mb; window.scrollTo(0, 0); return gap >= 24 ? null : who + ' ' + Math.round(gap); },
+      const gap = nav.top - mb, need = view.id === 'timerview' ? 12 : 24; window.scrollTo(0, 0); return gap >= need ? null : who + ' ' + Math.round(gap); }, // 타이머는 메뉴 위 12px(Task 18 2.3)
     hscroll() { const d = document.documentElement; return d.scrollWidth <= d.clientWidth ? null : d.scrollWidth + '>' + d.clientWidth; } }; });
 
   const layoutRun = () => page.evaluate(async () => {
@@ -545,12 +546,12 @@ async function check(name, fn) {
     showView('finder'); const r = {}; for (const t of ['Cross', 'F2L', 'OLL', 'PLL']) { tab = t; mode = 'ask'; render(); openSheet(DATA[t][0], null); await new Promise(z => setTimeout(z, 30));
       const f = document.getElementById('sh-fig'); if (f.offsetParent !== null && (f.querySelector('svg,.mstage,.stage'))) r[t] = 'fig'; closeSheet(); }
     tab = 'F2L'; render(); showView('timer'); return Object.keys(r).length === 0 || r; }));
-  await check('시뮬레이션(공식 찾기): 위에 있는 큐브를 돌림. 처음엔 공식 찾기 색, 한 걸음 뒤 상태가 맞고 평범한 색, 조작부 칩 강조, 이전으로 되돌림', () => page.evaluate(async () => {
+  await check('시뮬레이션(공식 찾기): 위에 있는 큐브를 돌림. 시작하는 순간부터 평범한 색(Task 18 4.6), 한 걸음 뒤 상태가 맞고 평범한 색, 조작부 칩 강조, 이전으로 되돌림', () => page.evaluate(async () => {
     const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, same = (a, b) => { const x = lookup(a), y = lookup(b); return solved().every(q => x(q.p, q.n) === y(q.p, q.n)); };
     const grey = () => [...Stage.el.querySelectorAll('.st-fc i')].some(i => /f2l-u|f2l-lo|--off/.test(i.style.background));
     showView('finder'); tab = 'F2L'; mode = 'ask'; render(); const c = DATA.F2L[5]; openSheet(c, null); await wait(30); const st0 = caseState(c.a, turns(c));
     r.label = document.getElementById('simbtn').textContent.trim() === '시뮬레이션 재생' && !document.getElementById('stageplay');
-    document.getElementById('simbtn').click(); sim.busy = true; await wait(300); sim.busy = false; r.tint0 = grey();
+    document.getElementById('simbtn').click(); sim.busy = true; await wait(300); sim.busy = false; r.tint0 = !grey();
     document.getElementById('sm-next').click(); await wait(80); const tok = sim.toks[0];
     r.state1 = same(Stage.state(), apply(clone(st0), tok)) && sim.i === 1; r.plain = !grey();
     const tks = document.querySelectorAll('#simpanel .smchips .ch'); r.cur = tks[1] && tks[1].classList.contains('cur') && tks[0].classList.contains('done');
@@ -768,7 +769,7 @@ async function check(name, fn) {
     try { await page.evaluate(() => { showView('timer'); T.prac = null; T.insp = false; T.split = false; T.state = 'idle'; tHint(); }); await new Promise(z => setTimeout(z, 1000));
       await hookStage();
       return await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), r = {}, Z = JSON.stringify(apply(solved(), 'z2'));
-        T.state = 'ready'; startRun(performance.now()); await wait(2600); const runTurns = __log.filter(x => x.k === 'turn' && x.ok).length; r.runSlow = runTurns >= 1 && runTurns <= 3 || runTurns;
+        T.state = 'ready'; startRun(performance.now()); await wait(2600); const runTurns = __log.filter(x => x.k === 'turn' && x.ok).length; r.runSlow = runTurns >= 10 || runTurns; // Task 18 3.1: 측정 중에는 쉬지 않고 돈다(이름은 예전 그대로)
         const old = T.scr; const t0 = performance.now(); stopRun(); T._justStopped = false; const neu = T.scr; r.newScr = old !== neu;
         r.text0 = document.getElementById('t-scr').getAttribute('aria-label') === '스크램블: ' + old; // 도착하는 동안 글자는 그대로
         await wait(3200); const L = __log.filter(x => x.at >= t0), turns = L.filter(x => x.k === 'turn' && x.ok);
@@ -836,7 +837,7 @@ async function check(name, fn) {
     r.opts = [...document.querySelectorAll('#spwrap .sprow')].map(b => b.querySelector('b').textContent + '|' + b.querySelector('.mono').textContent).join(',') === '모두|Cross / F2L / OLL / PLL,F2L까지|Cross+F2L / 나머지,OLL과 PLL을 한 번에 측정|Cross / F2L / OLL+PLL';
     r.sound = q('#sp-sound-l').textContent === '소리로 감지' && q('.spsw .tx span').textContent === '책상을 두드리거나 손가락을 튕기면 구간을 기록해요.' && q('#sp-sound-n').textContent === '처음 설정할 때 브라우저에서 마이크 사용을 확인해요.' && !q('#sp-sound').disabled;
     const md = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices'); Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true }); const on0 = Snd.on; Snd.on = true;
-    try { syncSplitPick(); r.noMic = q('#sp-sound').disabled && q('#sp-sound').getAttribute('aria-checked') === 'false' && q('#sp-sound-n').textContent === '이 브라우저에서는 마이크를 쓸 수 없어요.'; }
+    try { syncSplitPick(); r.noMic = q('#sp-sound').disabled && q('#sp-sound').getAttribute('aria-checked') === 'false' && q('#sp-sound-n').textContent === '이 브라우저에서는 마이크를 사용할 수 없어요.'; }
     finally { Snd.on = on0; if (md) Object.defineProperty(navigator, 'mediaDevices', md); else delete navigator.mediaDevices; syncSplitPick(); }
     r.sr = document.getElementById('t-split-d').textContent === '길게 누르면 기록할 구간을 선택할 수 있어요';
     closeSplitPick(); return Object.values(r).every(Boolean) || r; }));
@@ -846,7 +847,7 @@ async function check(name, fn) {
     T.solves.splice(n0); T.state = 'idle'; tSave(); tStats(); tResult(); tHint(); return Object.values(r).every(v => v === true) || r; }));
   await check('문구(B2, D, E): 앱에 지우기, 지워요, 지웠어요, 기록 보기, 구간 고르기, 소리로 표시, 남겨요, "터치했다 떼면"이 없음. 바뀐 문구가 있음', () => {
     const bad = ['지우기', '지워요', '지웠어요', '기록 보기', '구간 고르기', '소리로 표시', '남겨요', '터치했다 떼', '물어봐요'].filter(w => SRC.includes(w));
-    const need = ['모든 기록 삭제', '한 번 더 누르면 모든 기록을 삭제해요', '기록을 삭제했어요.', '모든 기록을 삭제했어요.', '마이크를 쓸 수 없어서 소리로 감지를 껐어요', "'화면을 터치하면 15초를 세요'", "lb:'구간 선택'", '기록 확인', '<h3 id="hist-title">기록 확인</h3>'].filter(w => !SRC.includes(w));
+    const need = ['모든 기록 삭제', '한 번 더 누르면 모든 기록을 삭제해요', '기록을 삭제했어요.', '모든 기록을 삭제했어요.', '마이크를 사용할 수 없어서 소리로 감지를 껐어요', "'화면을 터치하면 15초를 세요'", "lb:'구간 선택'", '기록 확인', '<h3 id="hist-title">기록 확인</h3>'].filter(w => !SRC.includes(w));
     const dots = (SRC.match(/·/g) || []).length; // 제목과 og 제목 둘, 기록 줄 구분 기호 하나, 주석
     return (bad.length === 0 && need.length === 0) || { bad, need, dots }; });
   await check('F 밝은 화면 색: 따뜻한 중립색 토큰, 어두운 화면 값은 그대로, --muted 대비 4.5 이상, 흰 면은 옅은 그림자(어두운 화면은 없음)', () => page.evaluate(() => {
@@ -1039,8 +1040,8 @@ async function check(name, fn) {
     r.sky = r.sky.length === 0 || r.sky; r.del = usesPink('.ha button.dl');
     r.noHlc = !document.querySelector('#learn .hl-c') && !css.includes('.hl-c');
     if (th0) root.setAttribute('data-theme', th0); else delete root.dataset.theme; return Object.values(r).every(v => v === true) || r; }));
-  await check('16-추가4 타이머: 사용법 시트 설명 문단은 keep-all과 균형 잡힌 줄바꿈, 기록 확인 시트 첫 칸 "최고 기록"', () => page.evaluate(async () => {
-    const r = {}; const cs = getComputedStyle(document.querySelector('#thelp-sheet .tvis .tx span')); r.wrap = cs.wordBreak === 'keep-all' && /balance|pretty/.test(cs.textWrap || cs.textWrapStyle);
+  await check('16-추가4 타이머: 사용법 시트 설명 문단은 keep-all, balance 없이 칸을 채우는 줄바꿈, 기록 확인 시트 첫 칸 "최고 기록"', () => page.evaluate(async () => {
+    const r = {}; const cs = getComputedStyle(document.querySelector('#thelp-sheet .tvis .tx span')); r.wrap = cs.wordBreak === 'keep-all' && !/balance/.test(cs.textWrap || cs.textWrapStyle); // Task 18 7절: 설명 문단은 balance 없이 칸을 채운다
     showView('timer'); T.solves = [{ t: 12000 }, { t: 11000 }]; openHist(); await new Promise(z => setTimeout(z, 30)); r.best = document.querySelector('#histwrap .hsum span').textContent === '최고 기록'; closeHist(); T.solves = []; tStats();
     return Object.values(r).every(Boolean) || r; }));
 
@@ -1069,7 +1070,7 @@ async function check(name, fn) {
     r.fit = innerHeight >= pr.bottom;
     const chips = [...P.querySelectorAll('.smchips .ch')]; r.chips = chips.length === sim.toks.length && chips[0].classList.contains('cur') && P.querySelector('.smchips').scrollHeight <= 44;
     r.say = document.getElementById('sm-say').textContent === simKo(sim.toks[0]);
-    const bs = [...P.querySelectorAll('.lbtns button')]; r.btns = bs.map(b => b.getAttribute('aria-label')).join('/') === '처음/이전/재생/다음' && bs.every(b => b.querySelector('svg') && !b.textContent.trim());
+    const bs = [...P.querySelectorAll('.lbtns button')]; r.btns = /^처음\/이전\/(재생|멈춤)\/다음$/.test(bs.map(b => b.getAttribute('aria-label')).join('/')) && bs.every(b => b.querySelector('svg') && !b.textContent.trim());
     document.getElementById('sm-next').click(); await wait(80); r.step = sim.i === 1 && chips[0].classList.contains('done') && chips[1].classList.contains('cur') && document.getElementById('sm-say').textContent === simKo(sim.toks[1]);
     r.sayR = simKo('R') === '오른쪽 면을 위로 올려요';
     document.getElementById('sm-end').click(); await wait(300);
@@ -1167,6 +1168,284 @@ async function check(name, fn) {
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     return Object.values(out).every(v => v === true) || out; });
 
+
+  /* ---------- Task 18: 타이머 폰 피드백 2차, 스크롤 끊김, 시트 스크롤 ---------- */
+  const wait18 = ms => new Promise(z => setTimeout(z, ms));
+  const V18 = async (w, h, force = true) => { await page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true }); if (force) await page.evaluate(() => window.appResize && appResize(true)); };
+  const back18 = async () => { await V18(390, 844); await page.evaluate(() => { delete document.documentElement.dataset.theme; if (window.applyTheme) applyTheme(); showView('timer'); if (T.prac) endPrac(); T.prac = null; T.split = false; T.insp = false; T.solves = []; T.state = 'idle'; tStats(); tResult(); tHint(); window.scrollTo(0, 0); }); };
+  const inject18 = () => page.evaluate(() => { window.__A = {
+    // 기준선: 요소 끝에 높이 0인 inline-block을 붙여 그 아래쪽(= 기준선)을 잰다
+    bl(el) { const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(p); const y = p.getBoundingClientRect().bottom; p.remove(); return y; },
+    // 글자 잉크의 위아래: 그 글꼴로 실제 글자 모양의 높이를 canvas로 재서 기준선에 붙인다
+    ink(el) { const cs = getComputedStyle(el), c = (__A.cv || (__A.cv = document.createElement('canvas'))).getContext('2d'); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = c.measureText(el.textContent.trim()); const b = __A.bl(el); return [b - m.actualBoundingBoxAscent, b + m.actualBoundingBoxDescent]; },
+    hit(a, b) { return a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5; },
+    vis(el) { if (!el.getClientRects().length) return false; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity === 0 || cs.display === 'none') return false; } return true; },
+    cube(C) { let l = 1e9, t = 1e9, r = -1e9, b = -1e9; C.el.querySelectorAll('.st-fc').forEach(f => { if (!f.querySelector('i')) return; const q = f.getBoundingClientRect(); if (!q.width) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); }); return { left: l, top: t, right: r, bottom: b }; },
+    leaves(root) { return [...root.querySelectorAll('*')].filter(e => !e.closest('.stage,.sr') && __A.vis(e) && (![...e.children].some(c => __A.vis(c)) || e.matches('button,.bpill,.newbest,.ttime'))); } }; });
+
+  await check('18-1 스크롤 끊김: 화면 높이만 바뀌면(주소창이 접히고 펴짐) 큐브 판 높이와 위치, 타이머 배치가 1px도 바뀌지 않음(가이드 첫 화면, 가이드 장면, 타이머, 공식 찾기). 너비가 바뀌면 다시 맞춤. dvh와 content-visibility:auto 없음', async () => {
+    const out = {}, snap = () => page.evaluate(() => { const r = Stage.el.getBoundingClientRect(); return [r.height, Math.round((r.top + scrollY) * 10) / 10, document.getElementById('timerview').offsetHeight, getComputedStyle(document.documentElement).getPropertyValue('--app-h')].join(); });
+    try {
+      for (const v of ['learn', 'scene', 'timer', 'finder']) { await V18(390, 764); await page.evaluate(v => { if (v === 'scene') { showView('learn'); learnStep = 1; learnScene = 0; renderLearn(); } else showView(v); window.scrollTo(0, 0); }, v); await wait18(80);
+        const a = await snap(); await V18(390, 844, false); await wait18(120); const b = await snap(); await V18(390, 724, false); await wait18(120); const c = await snap();
+        out[v] = (a === b && b === c) || [a, b, c]; }
+      await V18(390, 764); const w0 = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--app-h')); await V18(430, 764, false); await wait18(120);
+      out.width = await page.evaluate(() => APP.w === 430) || 'width change ignored';
+      out.css = await page.evaluate(() => { const bad = []; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules) { const t = r.cssText || ''; if (/\d(dvh|lvh)\b/.test(t)) bad.push(t.slice(0, 60)); if (/content-visibility:\s*auto/.test(t)) bad.push(t.slice(0, 60)); } } return bad.length === 0 || bad; });
+      out.w0 = !!w0; } finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-1 스크롤 끊김: 공식 찾기 전체 보기와 가이드 첫 화면을 손가락으로 스크롤하는 동안 다시 배치(layout)가 거의 없고, 스크롤 중 큐브 판이 1px도 움직이지 않음', async () => {
+    const cdp18 = await page.createCDPSession(); await cdp18.send('Performance.enable'); const out = {};
+    const L = async () => (await cdp18.send('Performance.getMetrics')).metrics.find(m => m.name === 'LayoutCount').value;
+    try {
+      for (const v of ['finder', 'learn']) { await V18(390, 764);
+        await page.evaluate(v => { showView(v); if (v === 'finder' && document.getElementById('allbtn').getAttribute('aria-pressed') !== 'true') document.getElementById('allbtn').click(); window.scrollTo(0, 0); }, v); await wait18(900);
+        await page.evaluate(() => { window.__sr = []; window.__on = true; const f = () => { if (!__on) return; const r = Stage.el.getBoundingClientRect(); __sr.push([r.height, r.top + scrollY].join()); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+        const l0 = await L(); await page.touchscreen.touchStart(195, 640); for (let i = 1; i <= 24; i++) { await page.touchscreen.touchMove(195, 640 - i * 18); if (i === 12) await V18(390, 844, false); } await page.touchscreen.touchEnd(); await wait18(400);
+        await page.touchscreen.touchStart(195, 200); for (let i = 1; i <= 24; i++) { await page.touchscreen.touchMove(195, 200 + i * 18); if (i === 12) await V18(390, 764, false); } await page.touchscreen.touchEnd(); await wait18(400);
+        const l1 = await L(); const r = await page.evaluate(() => { __on = false; return { moved: new Set(__sr).size, sy: scrollY }; });
+        out[v] = (l1 - l0 <= 6 && r.moved === 1) || { layouts: l1 - l0, stagePositions: r.moved }; } }
+    finally { await cdp18.detach(); await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-2.1 기록 줄 "최고 기록 x.xx · 기록 확인": 이름표와 숫자의 기준선 차이 1px 이하, 글자가 알약 세로 가운데(1px 이하), 같은 줄 높이. 360, 390, 430, 밝은/어두운 화면', async () => {
+    await inject18(); const out = {};
+    try { for (const w of [360, 390, 430]) { await V18(w, 800);
+      for (const th of ['light', 'dark']) out[w + th] = await page.evaluate(th => { document.documentElement.dataset.theme = th; showView('timer'); T.prac = null; T.solves = [{ t: 11400 }, { t: 13200 }]; T.state = 'idle'; tStats(); tResult(); tHint();
+        const b = document.getElementById('t-histbtn'), ps = [b.querySelector('.tbl'), b.querySelector('.tbv'), b.querySelector('.tsep'), b.lastElementChild], bls = ps.map(__A.bl);
+        const ink = [__A.ink(b.querySelector('.tbl')), __A.ink(b.querySelector('.tbv'))], top = Math.min(ink[0][0], ink[1][0]), bot = Math.max(ink[0][1], ink[1][1]), r = b.getBoundingClientRect();
+        const d = Math.max(...bls) - Math.min(...bls), c = Math.abs((top + bot) / 2 - (r.top + r.height / 2)), lh = new Set([...b.children].map(x => getComputedStyle(x).lineHeight)).size === 1;
+        return (d <= 1 && c <= 1 && lh) || { d: +d.toFixed(2), c: +c.toFixed(2), lh }; }, th); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-2.2 구간 결과: 막대는 비율대로(가장 짧은 구간도 6px 이상), 글자는 막대 아래 같은 너비 네 칸에 두고 칸마다 그 구간 색 점. Cross 30초와 나머지 0.1초, 그 반대에서 글자가 서로 겹치지 않음(360, 390, 430)', async () => {
+    await inject18(); const out = {};
+    try { for (const w of [360, 390, 430]) { await V18(w, 800);
+      out[w] = await page.evaluate(() => { const res = {};
+        for (const [k, sp, tot] of [['long-first', [30000, 30100, 30200], 30300], ['long-last', [100, 200, 300], 30300], ['f2l', [29900], 30000], ['ll', [100, 30000], 30100]]) {
+          T.prac = null; T.solves = [{ t: 99000 }]; T.split = true; T._ss = k === 'f2l' ? 'f2l' : k === 'll' ? 'll' : 'full'; T.splitSet = T._ss; T.state = 'run'; T.t0 = performance.now() - tot; T.splits = sp; stopRun(); T._justStopped = false;
+          const box = document.querySelector('#t-result .segs'), bars = [...box.querySelectorAll('.segbar i')], cells = [...box.querySelectorAll('.seglb>span')];
+          const txt = cells.flatMap((c, ci) => [...c.querySelectorAll('b,em')].map(e => { const r = document.createRange(); r.selectNodeContents(e); return [ci, r.getBoundingClientRect()]; }));
+          let hit = 0; for (let i = 0; i < txt.length; i++) for (let j = i + 1; j < txt.length; j++) if (txt[i][0] !== txt[j][0] && __A.hit(txt[i][1], txt[j][1])) hit++; // 다른 칸의 글자끼리
+          const ws = cells.map(c => Math.round(c.getBoundingClientRect().width)), dots = cells.map((c, i) => { const d = c.querySelector('.sd'); return d && getComputedStyle(d).backgroundColor === getComputedStyle(bars[i]).backgroundColor; });
+          const barTop = Math.max(...bars.map(b => b.getBoundingClientRect().bottom)), under = cells.every(c => c.getBoundingClientRect().top >= barTop);
+          res[k] = (hit === 0 && new Set(ws).size === 1 && bars.every(b => b.getBoundingClientRect().width >= 6 - .01) && dots.every(Boolean) && under && cells.length === bars.length) || { hit, ws, min: Math.min(...bars.map(b => b.getBoundingClientRect().width)), dots, under }; }
+        T.split = false; delete T._ss; T.splitSet = 'full'; return Object.values(res).every(v => v === true) || res; }); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-2.3 타이머 모든 상태(대기, 구간 결과, 새 최고 기록, +2/DNF, 연습 대기, 연습 결과)에서 어떤 요소도 하단 메뉴와 겹치지 않음: 모자라면 큐브 판을 먼저 줄이고(최소 높이까지), 그래도 넘치면 스크롤해서 맨 아래 내용이 메뉴 위 12px까지 올라옴. 360x640, 390x740, 390x844', async () => {
+    await inject18(); const out = {};
+    const ST = {
+      idle: () => { T.prac = null; T.solves = []; T.split = false; T.state = 'idle'; tStats(); tResult(); tHint(); },
+      split: () => { T.prac = null; T.solves = [{ t: 15000 }]; T.split = true; T._ss = 'full'; T.splitSet = 'full'; T.state = 'run'; T.t0 = performance.now() - 9870; T.splits = [1620, 5130, 7400]; stopRun(); T._justStopped = false; T.split = false; },
+      best: () => { T.prac = null; T.solves = [{ t: 15000 }]; T.state = 'run'; T.t0 = performance.now() - 9000; stopRun(); T._justStopped = false; },
+      pen: () => { T.prac = null; T.solves = [{ t: 15000 }]; T.state = 'run'; T.t0 = performance.now() - 16000; stopRun(); T._justStopped = false; document.querySelector('#t-result [data-pen="2"]').click(); },
+      prac: () => { T.solves = []; tStats(); startPrac('OLL'); T.prac.show = true; pracAlgUI(); tFit(); },
+      pracDone: () => { startPrac('PLL'); T.state = 'run'; T.t0 = performance.now() - 8000; stopRun(); T._justStopped = false; },
+      pracCross: () => { startPrac('Cross'); } };
+    try { for (const [w, h] of [[360, 640], [390, 740], [390, 844]]) { await V18(w, h);
+      for (const [k, fn] of Object.entries(ST)) { await page.evaluate(() => { showView('timer'); if (T.prac) endPrac(); window.scrollTo(0, 0); }); await page.evaluate(fn); await wait18(60);
+        out[w + 'x' + h + ' ' + k] = await page.evaluate(async () => { const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const tv = document.getElementById('timerview'), nav = () => document.querySelector('.bnav').getBoundingClientRect(), st = Stage.el.offsetHeight, fits = document.documentElement.scrollHeight <= innerHeight + .5;
+          const bad = []; const scan = tag => { const n = nav(); __A.leaves(tv).forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.bottom > n.top + .5 && r.top < n.bottom) bad.push(tag + ' ' + (e.className || e.tagName) + ' ' + Math.round(r.bottom - n.top)); }); };
+          if (fits) scan('top'); else { window.scrollTo(0, 1e6); await raf(); scan('bottom'); const n = nav(); const last = Math.max(...__A.leaves(tv).map(e => e.getBoundingClientRect().bottom)); if (n.top - last < 12 - .5) bad.push('gap ' + Math.round(n.top - last)); if (st > T_STAGE.min) bad.push('stage not shrunk ' + st); window.scrollTo(0, 0); }
+          return bad.length === 0 || bad.slice(0, 4); }); } } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-3.1 측정 중 큐브: 한 동작 180~220ms로 쉬지 않고 이어 돌고(튕김 없는 곡선), 같은 면을 연달아 돌리지 않고, 두 번 돌리기가 섞이고, 카메라는 한 바퀴 12~16초. 멈추면 실제 동작으로 1초 안에 맞춰짐(일반, 연습)', async () => {
+    await motionOn(); const out = {};
+    try { for (const prac of [false, true]) out[prac ? 'prac' : 'normal'] = await page.evaluate(async prac => {
+      const wait = ms => new Promise(z => setTimeout(z, ms)); showView('timer'); T.split = false; T.insp = false; if (prac) startPrac('F2L'); else { T.prac = null; T.state = 'idle'; tHint(); } await wait(1700);
+      const log = [], ot = Stage.turn, os = Stage.solving, ob = Stage.burst; let scatter = 0; Stage.turn = (t, ms, ez, sh) => { log.push([t, ms, ez, performance.now()]); return ot(t, ms, ez, sh); }; if (os) Stage.solving = on => { if (on) scatter++; return os(on); }; Stage.burst = (...a) => { scatter++; return ob(...a); };
+      const start = JSON.stringify(Stage.state()); T.state = 'ready'; release(performance.now()); await wait(200); const c0 = Stage._cam()[1], t0 = performance.now(); await wait(5200); const c1 = Stage._cam()[1], t1 = performance.now();
+      const L = log.splice(0); let same = 0; for (let i = 1; i < L.length; i++) if (L[i][0][0] === L[i - 1][0][0]) same++; const gap = Math.max(...L.slice(1).map((x, i) => x[3] - L[i][3] - L[i][1]));
+      const rand = prac ? L : L.slice(Math.max(0, L.length - 8)); const ts = performance.now(); press(performance.now()); T._justStopped = false;
+      const target = prac ? start : JSON.stringify(zState([])); let fin = -1; for (let i = 0; i < 70; i++) { await wait(20); if (JSON.stringify(Stage.state()) === target) { fin = performance.now() - ts; break; } }
+      Stage.turn = ot; if (os) Stage.solving = os; Stage.burst = ob; const secPerRev = 360 / ((c1 - c0) / ((t1 - t0) / 1000));
+      const r = { durs: L.every(x => x[1] >= 180 && x[1] <= 220), ease: L.every(x => x[2] !== 'back'), same: same === 0, halves: L.some(x => x[0].endsWith('2')), gap: gap < 40, cam: secPerRev >= 12 && secPerRev <= 16, fin: fin > 0 && fin <= 1000, noScatter: scatter === 0, n: L.length >= 20 };
+      if (prac) endPrac(); return Object.values(r).every(Boolean) || Object.assign(r, { fin: Math.round(fin), secPerRev: +secPerRev.toFixed(1), n: L.length, gapMs: Math.round(gap) }); }, prac); }
+    finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-3.2 구간 기록 측정 중 칩: 큐브 판과 칩 줄 사이 16px 이상, 칩은 같은 높이(36px 이상), 좌우 안쪽 여백 12px 이상, 칩 사이 8px, 360에서도 한 줄. 지금 구간만 하늘색 면, 끝난 구간은 옅게, 남은 구간은 테두리만', async () => {
+    const out = {};
+    try { for (const w of [360, 390, 430]) { await V18(w, 760);
+      for (const ss of ['full', 'll', 'f2l']) out[w + ss] = await page.evaluate(ss => { showView('timer'); T.prac = null; T.split = true; T._ss = ss; T.splitSet = ss; T.state = 'run'; T.t0 = performance.now() - 3000; T.splits = [1500]; tHint();
+        const sp = [...document.querySelectorAll('#t-stage span')], R = sp.map(s => s.getBoundingClientRect()), cs = sp.map(s => getComputedStyle(s)), st = Stage.el.getBoundingClientRect();
+        const tc = document.getElementById('tcore'), m = new DOMMatrix(getComputedStyle(tc).transform), lift = parseFloat(tc.style.getPropertyValue('--lift')) || 0, dy = lift - m.m42; // 올라가는 중이면 도착할 위치로
+        const tok = n => { const d = document.createElement('i'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+        const sky = tok('--hl-e').match(/\d+/g).slice(0, 3).join(), nowBg = cs[1].backgroundColor;
+        const r = { gap: R[0].top + dy - st.bottom >= 16, h: new Set(R.map(q => Math.round(q.height))).size === 1 && R[0].height >= 36, pad: cs.every(c => parseFloat(c.paddingLeft) >= 12 && parseFloat(c.paddingRight) >= 12),
+          between: R.slice(1).every((q, i) => Math.abs(q.left - R[i].right - 8) < .6), row: new Set(R.map(q => Math.round(q.top))).size === 1 && R[R.length - 1].right <= innerWidth - 16,
+          now: sp[1].className === 'now' && /color-mix|rgb/.test(nowBg) && nowBg !== 'rgba(0, 0, 0, 0)' && cs[1].boxShadow === 'none', done: sp[0].className === 'done' && +cs[0].opacity < 1, rest: sp.length < 3 || (cs[2].backgroundColor === 'rgba(0, 0, 0, 0)' && cs[2].boxShadow !== 'none') };
+        T.state = 'idle'; T.split = false; delete T._ss; T.splitSet = 'full'; tHint(); return Object.values(r).every(Boolean) || r; }, ss); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-4.1 연습 안내 줄: 번호 동그라미와 글자의 세로 가운데 차이 1px 이하, Cross 안내 한 줄은 판의 세로 가운데(1px 이하)', async () => {
+    await inject18(); const out = {};
+    try { for (const w of [360, 390, 430]) { await V18(w, 800);
+      out[w] = await page.evaluate(() => { const res = {}; showView('timer');
+        startPrac('OLL'); document.querySelectorAll('#scr-note>span').forEach((s, k) => { const i = s.querySelector('i').getBoundingClientRect(), rg = document.createRange(); rg.setStart(s.lastChild, 0); rg.setEnd(s.lastChild, 1); const q = rg.getClientRects()[0]; // 첫 글자(한글)의 글자 상자 가운데
+          const d = Math.abs((i.top + i.bottom) / 2 - (q.top + q.bottom) / 2); if (d > 1) res['n' + k] = +d.toFixed(2); });
+        endPrac(); startPrac('Cross'); const p = document.querySelector('.pracpanel').getBoundingClientRect(), n = document.getElementById('scr-note').getBoundingClientRect(), d = Math.abs((n.top + n.bottom) / 2 - (p.top + p.bottom) / 2); if (d > 1) res.cross = +d.toFixed(2);
+        endPrac(); return Object.keys(res).length === 0 || res; }); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-4.2 연습 상황 만들기 공식이 큐브와 겹치지 않음(두 줄이 되어도). 모든 연습 단계, 여러 상황, 360/390/430', async () => {
+    await inject18(); const out = {};
+    try { for (const w of [360, 390, 430]) { await V18(w, 800);
+      out[w] = await page.evaluate(() => { const bad = []; showView('timer');
+        for (const m of ['F2L', 'OLL', 'PLL', 'Cross']) { startPrac(m); for (let k = 0; k < 6; k++) { if (k) newPrac(true); const tx = document.getElementById('t-scr').getBoundingClientRect(), cb = __A.cube(Stage);
+            if (cb.bottom > tx.top - .5 && cb.top < tx.bottom) bad.push(m + ' ' + T.scr + ' ' + Math.round(cb.bottom - tx.top)); } endPrac(); }
+        for (let k = 0; k < 4; k++) { newScramble(); const tx = document.getElementById('t-scr').getBoundingClientRect(), cb = __A.cube(Stage); if (cb.bottom > tx.top - .5) bad.push('scr ' + Math.round(cb.bottom - tx.top)); }
+        return bad.length === 0 || bad.slice(0, 4); }); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-4.3 연습 모드 측정 중에는 숫자, 큐브, 필요한 글자만: 안내, 공식, 단추가 사라지고 숫자와 겹치는 보이는 요소가 없음(일반 측정과 같은 화면 정리)', async () => {
+    await inject18(); const out = {};
+    try { for (const [w, h] of [[360, 640], [390, 844]]) { await V18(w, h);
+      for (const m of ['OLL', 'Cross']) out[w + m] = await page.evaluate(m => { showView('timer'); startPrac(m); if (T.prac.cur) { T.prac.show = true; pracAlgUI(); } T.state = 'run'; T.t0 = performance.now() - 3000; tHint();
+        const t = document.getElementById('t-time').getBoundingClientRect(), tc = document.getElementById('tcore'), lift = parseFloat(tc.style.getPropertyValue('--lift')) || 0, m42 = new DOMMatrix(getComputedStyle(tc).transform).m42, dy = lift - m42;
+        const tt = { left: t.left, right: t.right, top: t.top + dy, bottom: t.bottom + dy }; const bad = [];
+        __A.leaves(document.getElementById('timerview')).forEach(e => { if (e.closest('#tcore')) return; const r = e.getBoundingClientRect(); if (__A.hit(r, tt)) bad.push(e.className || e.tagName); });
+        const pp = +getComputedStyle(document.querySelector('.pracpanel')).opacity === 0 && getComputedStyle(document.querySelector('.pracpanel')).pointerEvents === 'none';
+        T.state = 'idle'; tHint(); endPrac(); return (bad.length === 0 && pp) || { bad: bad.slice(0, 4), pp }; }, m); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-4.4 측정에서 분해(흩어짐) 모션을 쓰는 경로가 없음: 연습 측정도 실제 회전으로 돌고, 멈추면 실제 회전으로 그 상황으로 돌아옴. 분해는 하단 메뉴로 탭을 바꿀 때만', async () => {
+    await motionOn(); let r;
+    try { r = await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)); showView('timer'); startPrac('OLL'); await wait(300); const st0 = JSON.stringify(Stage.state());
+      let burst = 0, solv = 0, turns = 0; const ob = Stage.burst, os = Stage.solving, ot = Stage.turn; Stage.burst = (...a) => { burst++; return ob(...a); }; if (os) Stage.solving = on => { if (on) solv++; return os(on); }; Stage.turn = (...a) => { turns++; return ot(...a); };
+      T.state = 'ready'; release(performance.now()); await wait(1200); const ex = Stage._scatterMax ? Stage._scatterMax() : 0; press(performance.now()); T._justStopped = false; await wait(1100);
+      const back = JSON.stringify(Stage.state()) === st0; Stage.burst = ob; if (os) Stage.solving = os; Stage.turn = ot; endPrac();
+      const src = [tHint, stopRun, startRun, tRunCube].map(f => f.toString()).join(); return { noBurst: burst === 0 && solv === 0 && !/solving\(|burst\(/.test(src), turned: turns >= 5, back }; }); }
+    finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await back18(); }
+    return Object.values(r).every(Boolean) || r; });
+
+  await check('18-4.5 연습에서 "시뮬레이션으로 보기"를 누르면 중간 화면 없이 시뮬레이션이 재생되는 상태로 시트가 열림(누른 순간 시뮬레이션 켬, 재생 중, "시뮬레이션 종료" 단추)', () => page.evaluate(async () => {
+    showView('timer'); startPrac('OLL'); T.prac.show = true; pracAlgUI(); document.querySelector('[data-pa=sim]').click();
+    const r = { open: document.getElementById('sheetwrap').classList.contains('open'), on: sim.on, playing: sim.playing, ctl: !document.getElementById('simctl').hidden, label: document.querySelector('#simbtn span').textContent === '시뮬레이션 종료', pause: document.getElementById('sim-play').getAttribute('aria-label') === '일시정지' };
+    simReset(); closeSheet(); endPrac(); return Object.values(r).every(Boolean) || r; }));
+
+  await check('18-4.6 시뮬레이션 시작, 처음으로, 이전으로, 종료: 시작부터 0.6초 동안 그려진 모든 프레임의 스티커 색 배치가 "시작 전 그림" 또는 "시뮬레이션 색" 중 하나이고 회색 위주 프레임이 없음(공식 찾기, 타이머 연습, 주요 공식)', async () => {
+    await motionOn(); const out = {};
+    // 허용되는 프레임: 시트를 열었을 때의 처음 그림(공식 찾기 색, window.__start) 그대로이거나, 회색 칸이 하나도 없는 시뮬레이션 색. 그 밖(회색이 섞인 다른 배치)은 odd
+    const rec = (go, cube) => page.evaluate(async (go, cube) => { const C = eval(cube), sig = () => [...C.el.querySelectorAll('.st-fc i')].map(i => i.style.background).join('|'), gray = s => { const cs = s.split('|'); return cs.filter(c => /off|f2l/.test(c)).length / cs.length; };
+      const fr = []; let on = true; const f = () => { if (!on) return; fr.push(sig()); requestAnimationFrame(f); }; requestAnimationFrame(f); eval(go); await new Promise(z => setTimeout(z, 600)); on = false;
+      const odd = fr.filter(s => s !== window.__start && gray(s) > 0), g = fr.filter(s => s !== window.__start && gray(s) > .5);
+      return { frames: fr.length, odd: odd.length, gray: g.length, start: fr.filter(s => s === window.__start).length }; }, go, cube);
+    const start = cube => page.evaluate(cube => { const C = eval(cube); window.__start = [...C.el.querySelectorAll('.st-fc i')].map(i => i.style.background).join('|'); }, cube);
+    try {
+      await page.evaluate(() => { showView('finder'); tab = 'OLL'; mode = 'all'; render(); openSheet(DATA.OLL[5], null); }); await wait18(500); await start('Stage');
+      out.finderStart = await rec("document.getElementById('simbtn').click()", 'Stage'); await wait18(1200);
+      out.finderFirst = await rec("document.getElementById('sim-first').onclick()", 'Stage'); await wait18(300);
+      out.finderEnd = await rec("simClose()", 'Stage'); await page.evaluate(() => closeSheet()); await wait18(300);
+      await page.evaluate(() => { openSheet(DATA.OLL[5], null); }); await wait18(500); await start('Stage'); out.finderEasy = await rec("document.getElementById('easysim').click()", 'Stage'); await page.evaluate(() => { simReset(); closeSheet(); }); await wait18(300);
+      await page.evaluate(() => { showView('timer'); startPrac('OLL'); T.prac.show = true; pracAlgUI(); window.__start = ''; }); await wait18(300);
+      out.prac = await rec("document.querySelector('[data-pa=sim]').click()", 'SheetCube||Stage'); await wait18(900);
+      out.pracPrev = await rec("sim.busy=false;document.getElementById('sim-prev').onclick()", 'SheetCube'); await page.evaluate(() => { simReset(); renderSheet(); }); await wait18(200); await start('SheetCube');
+      out.pracEasy = await rec("document.getElementById('easysim').click()", 'SheetCube'); await page.evaluate(() => { simReset(); closeSheet(); endPrac(); });
+    } finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await back18(); }
+    const bad = Object.entries(out).filter(([, v]) => v.odd || v.gray || v.frames < 20); return bad.length === 0 || Object.fromEntries(bad); });
+
+  await check('18-4.7, 4.8 연습: 문구 "위 큐브의 아래쪽 순서대로 돌리면 연습할 상황이 만들어져요". 연습에 들어온 순간(멈춘 뒤 큐브가 도는 중이어도) 큐브가 그 연습 상황이 되고 그대로 머묾. 연습을 끄면 일반 스크램블 큐브로', async () => {
+    await motionOn(); let r;
+    try { r = await page.evaluate(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)), res = {}; showView('timer'); T.prac = null; T.split = false; T.state = 'idle'; tHint(); await wait(300);
+      T.state = 'run'; T.t0 = performance.now() - 5000; T._cur = T.scr.split(' '); stopRun(); T._justStopped = false; await wait(700); // 멈춘 뒤 맞춰지고 새 스크램블을 따라 도는 중
+      startPrac('OLL'); const want = JSON.stringify(normalize(apply(solved(), T.prac.cur.setup))); res.now = JSON.stringify(normalize(Stage.state())) === want; await wait(2200); res.stay = JSON.stringify(normalize(Stage.state())) === want;
+      res.text = [...document.querySelectorAll('#scr-note>span')].map(s => s.textContent).includes('2위 큐브의 아래쪽 순서대로 돌리면 연습할 상황이 만들어져요');
+      endPrac(); await wait(1600); res.back = JSON.stringify(Stage.state()) === JSON.stringify(zState(T.scr.split(' '))); return res; }); }
+    finally { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await back18(); }
+    return Object.values(r).every(Boolean) || r; });
+
+  await check('18-5 기록 확인 시트 줄: 순위, 기록, 날짜가 한 기준선(1px 이하), 최고 기록 알약과 메뉴 단추와 +2/DNF/삭제 알약은 기록 글자와 세로 가운데(1px 이하). 360, 390, 430, 밝은/어두운 화면', async () => {
+    await inject18(); const out = {};
+    try { for (const w of [360, 390, 430]) { await V18(w, 800);
+      for (const th of ['light', 'dark']) out[w + th] = await page.evaluate(async th => { document.documentElement.dataset.theme = th; showView('timer'); const now = Date.now();
+        T.solves = [{ t: 11400, at: now - 9e5 }, { t: 13200, pen: 2, at: now - 7e6 }, { t: 127440, pen: 2, at: now - 9e7 }, { t: 12100, pen: 'DNF', at: now - 4e5, sp: [1500, 6000, 9000], ss: 'full' }]; tStats(); openHist(); await new Promise(z => setTimeout(z, 30));
+        const bad = []; document.querySelectorAll('.hrw').forEach((rw, k) => { const q = s => rw.querySelector(s); const bls = ['.no', '.tm b', '.rt'].map(q).filter(Boolean).map(__A.bl); if (Math.max(...bls) - Math.min(...bls) > 1) bad.push(k + ' bl ' + (Math.max(...bls) - Math.min(...bls)).toFixed(2));
+          const tb = q('.tm b').getBoundingClientRect(), c = (tb.top + tb.bottom) / 2, mo = q('.hmo').getBoundingClientRect(); if (Math.abs((mo.top + mo.bottom) / 2 - c) > 1) bad.push(k + ' menu ' + ((mo.top + mo.bottom) / 2 - c).toFixed(2));
+          if (q('.bpill')) { const bp = q('.bpill').getBoundingClientRect(); if (Math.abs((bp.top + bp.bottom) / 2 - c) > 1) bad.push(k + ' best ' + ((bp.top + bp.bottom) / 2 - c).toFixed(2)); }
+          histMenuSet(+rw.dataset.i); q('.hpm').getBoundingClientRect(); const pm = [...q('.hpm').querySelectorAll('button')].map(b => b.getBoundingClientRect()); pm.forEach(p => { if (Math.abs((p.top + p.bottom) / 2 - c) > 1) bad.push(k + ' pill ' + ((p.top + p.bottom) / 2 - c).toFixed(2)); }); histMenuSet(-1); });
+        closeHist(); return bad.length === 0 || bad.slice(0, 5); }, th); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-6 마이크를 쓸 수 없을 때: "이 브라우저에서는 마이크를 사용할 수 없어요."를 분홍 글자(--pinkink), 작은 주의 아이콘, 굵기 600으로. 토스트는 "마이크를 사용할 수 없어서 소리로 감지를 껐어요"', () => page.evaluate(() => {
+    const md = Object.getOwnPropertyDescriptor(Navigator.prototype, 'mediaDevices'); const r = {};
+    try { Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true }); syncSplitPick(); const n = document.getElementById('sp-sound-n'), cs = getComputedStyle(n);
+      const d = document.createElement('i'); d.style.color = 'var(--pinkink)'; document.body.appendChild(d); const pink = getComputedStyle(d).color; d.remove();
+      r.text = n.textContent.trim() === '이 브라우저에서는 마이크를 사용할 수 없어요.'; r.pink = cs.color === pink; r.icon = !!n.querySelector('svg') && n.querySelector('svg').getBoundingClientRect().width <= 18; r.bold = cs.fontWeight === '600'; }
+    finally { delete navigator.mediaDevices; if (md) Object.defineProperty(Navigator.prototype, 'mediaDevices', md); syncSplitPick(); }
+    r.ok = document.getElementById('sp-sound-n').textContent === '처음 설정할 때 브라우저에서 마이크 사용을 확인해요.' || !window.isSecureContext;
+    const src = document.documentElement.outerHTML; r.toast = src.includes('마이크를 사용할 수 없어서 소리로 감지를 껐어요') && !src.includes('마이크를 쓸 수 없');
+    return Object.values(r).every(Boolean) || r; }));
+
+  await check('18-7 설명 문단에는 text-wrap:balance가 없음(용어 설명, 가이드 설명 문단): 줄이 칸 너비를 채우고 낱말 중간에서 끊기지 않음. 제목과 장면 문장은 그대로 balance', async () => {
+    const out = {};
+    try { for (const w of [360, 390, 430]) { await V18(w, 800);
+      out[w] = await page.evaluate(async () => { const bad = []; showView('timer'); openTHelp(); await new Promise(z => setTimeout(z, 30));
+        document.querySelectorAll('#thelp-sheet .tvis .tx span').forEach(s => { const cs = getComputedStyle(s); if (/balance/.test(cs.textWrap || cs.textWrapStyle)) bad.push('balance ' + s.textContent.slice(0, 10)); if (cs.wordBreak !== 'keep-all') bad.push('keep-all');
+          // 줄이 칸을 채움: 마지막 줄이 아닌 줄의 오른쪽 빈자리가 다음 줄 첫 낱말보다 작다
+          const rg = document.createRange(), tn = s.firstChild, ch = []; for (let i = 0; i < tn.length; i++) { rg.setStart(tn, i); rg.setEnd(tn, i + 1); const q = rg.getClientRects()[0]; if (q) ch.push([Math.round(q.top), q.right, tn.data[i]]); }
+          const lines = []; for (const c of ch) { const l = lines[lines.length - 1]; if (l && Math.abs(l.t - c[0]) < 4) { l.r = c[1]; l.s += c[2]; } else lines.push({ t: c[0], r: c[1], s: c[2] }); }
+          const box = s.getBoundingClientRect(); for (let i = 0; i + 1 < lines.length; i++) { const next = lines[i + 1].s.trim().split(/\s/)[0], fw = parseFloat(getComputedStyle(s).fontSize) * next.length; if (box.right - lines[i].r > fw + 2) bad.push('gap ' + s.textContent.slice(0, 12) + ' ' + Math.round(box.right - lines[i].r)); if (/\S$/.test(lines[i].s) && /^\S/.test(lines[i + 1].s) && !/[.,]$/.test(lines[i].s)) bad.push('mid-word ' + lines[i].s.slice(-4)); } });
+        closeTHelp(); const keep = ['h3', '.lstx', '.qtitle h2'].every(sel => { const e = document.querySelector(sel); return !e || /balance/.test(getComputedStyle(e).textWrap || getComputedStyle(e).textWrapStyle); });
+        const t = document.createElement('p'); t.className = 'ldesc'; document.body.appendChild(t); const ld = !/balance/.test(getComputedStyle(t).textWrap || ''); t.remove();
+        return (bad.length === 0 && keep && ld) || { bad: bad.slice(0, 5), keep, ld }; }); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-8 공식 찾기 F2L 답 카드 문구: "엣지의 색이 맞아요"(예전 "엣지 색이 맞는 방향이에요" 없음)', () => SRC.includes("'엣지의 색이 맞아요'") && !SRC.includes('엣지 색이 맞는 방향이에요') || 'text');
+
+  await check('18-9 시트 스크롤이 페이지로 새지 않음: 모든 시트가 공통 잠금(lockPage/unlockPage)을 쓰고, 끝까지 내린 뒤 위로 터치 스크롤하면 시트의 scrollTop만 줄고 window.scrollY와 body 위치는 그대로. 가림막과 머리에서 시작한 터치, 맨 위에서 더 당기는 터치는 막힘. html, body는 overscroll-behavior-y:none, 시트는 contain', async () => {
+    const out = {};
+    const SH = { thelp: ['', 'openTHelp()', 'closeTHelp()', '#thelp-sheet', 'timer'], hist: ['T.solves=Array.from({length:40},(_,i)=>({t:12000+i*37,at:Date.now()-i*6e5}));tStats()', 'openHist()', 'closeHist();T.solves=[];tStats()', '#hist-sheet', 'timer'],
+      sp: ['', 'openSplitPick()', 'closeSplitPick()', '#sp-sheet', 'timer'], finder: ["tab='OLL';mode='all';render()", 'openSheet(DATA.OLL[3],null)', 'closeSheet()', '#sheetwrap .sheet', 'finder'], help: ['', 'openHelp()', 'closeHelp()', '#help-sheet', 'finder'],
+      prac: ["startPrac('OLL');T.prac.show=true;pracAlgUI()", "document.querySelector('[data-pa=sim]').click();simReset();renderSheet()", 'closeSheet()', '#sheetwrap .sheet', 'timer'] };
+    try { await V18(390, 640);
+      for (const [k, [pre, open, close, sel, v]] of Object.entries(SH)) {
+        await page.evaluate((v, pre) => { showView(v); eval(pre); document.body.style.minHeight = '2400px'; window.scrollTo(0, 300); }, v, pre); const y0 = await page.evaluate(() => scrollY);
+        await page.evaluate(open); await wait18(450);
+        const s0 = await page.evaluate(sel => { const s = document.querySelector(sel); s.scrollTop = 1e6; return { top: s.scrollTop, max: s.scrollHeight - s.clientHeight, body: document.body.style.top, lock: document.body.classList.contains('lock') }; }, sel);
+        await page.touchscreen.touchStart(195, 520); for (let i = 1; i <= 8; i++) await page.touchscreen.touchMove(195, 520 + i * 12); await page.touchscreen.touchEnd(); await wait18(350);
+        const s1 = await page.evaluate(sel => ({ top: document.querySelector(sel).scrollTop, sy: scrollY, body: document.body.style.top }), sel);
+        // 가림막(시트 위쪽 빈 곳)에서 시작한 터치와 맨 위에서 더 당기는 터치: preventDefault 되는지 직접 본다
+        const pd = await page.evaluate(sel => { const s = document.querySelector(sel), fire = (el, y0, y1) => { const T0 = new Touch({ identifier: 9, target: el, clientX: 195, clientY: y0 }), T1 = new Touch({ identifier: 9, target: el, clientX: 195, clientY: y1 });
+            el.dispatchEvent(new TouchEvent('touchstart', { touches: [T0], targetTouches: [T0], changedTouches: [T0], bubbles: true, cancelable: true })); const e = new TouchEvent('touchmove', { touches: [T1], targetTouches: [T1], changedTouches: [T1], bubbles: true, cancelable: true }); el.dispatchEvent(e);
+            el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [T1], bubbles: true, cancelable: true })); return e.defaultPrevented; };
+          const scrim = s.parentElement.querySelector('.scrim'); const a = fire(scrim, 100, 160); const top = s.scrollTop; s.scrollTop = 0; const b = s.scrollHeight > s.clientHeight + 1 ? fire(s.querySelector('.sheet-head') || s, 300, 360) : true; s.scrollTop = top; return { scrim: a, topPull: b }; }, sel);
+        await page.evaluate(close); await wait18(350); const y1 = await page.evaluate(() => { const y = scrollY; document.body.style.minHeight = ''; return y; });
+        out[k] = (s0.lock && (s0.max <= 0 || (s0.top > 0 && s1.top < s0.top)) && s1.sy === 0 && s1.body === s0.body && pd.scrim && pd.topPull && y1 === y0) || { s0, s1, pd, y0, y1 }; } // 내용이 짧아 스크롤이 없는 시트는 페이지만 그대로인지 본다
+      await page.evaluate(() => { if (T.prac) endPrac(); });
+      out.src = await page.evaluate(() => { const bad = []; for (const f of [openSheet, closeSheet, openHelp, closeHelp, openHist, closeHist, openSplitPick, closeSplitPick, openTHelp, closeTHelp]) { const t = f.toString(); if (/classList\.(add|remove)\('lock'\)|style\.top=/.test(t)) bad.push(f.name); if (!/lockPage|unlockPage/.test(t)) bad.push(f.name + ' no lock'); } return bad.length === 0 || bad; });
+      out.css = await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY === 'none' && getComputedStyle(document.body).overscrollBehaviorY === 'none' && [...document.querySelectorAll('.sheet')].every(s => getComputedStyle(s).overscrollBehaviorY === 'contain') || 'overscroll');
+      out.wraps = await page.evaluate(() => [...document.querySelectorAll('[id$=wrap]')].map(w => w.id).sort().join() === 'helpwrap,histwrap,sheetwrap,spwrap,thelpwrap' || [...document.querySelectorAll('[id$=wrap]')].map(w => w.id)); }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
+
+  await check('18-10 타이머 시트 글줄: 사용법, 구간 선택, 기록 확인의 문단이 360, 390, 430에서 낱말 중간에 끊기지 않고 마지막 줄이 세 글자 이상', async () => {
+    const out = {};
+    try { for (const w of [360, 390, 430]) { await V18(w, 800);
+      out[w] = await page.evaluate(async () => { const bad = [], wait = ms => new Promise(z => setTimeout(z, ms));
+        const lines = el => { const ch = [], wk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; const rg = document.createRange(); while ((n = wk.nextNode())) for (let i = 0; i < n.length; i++) { rg.setStart(n, i); rg.setEnd(n, i + 1); const q = rg.getClientRects()[0]; ch.push([q && q.width ? q.top : null, n.data[i]]); }
+          const L = []; for (const [t, c] of ch) { const l = L[L.length - 1]; if (t === null || (l && Math.abs(l.t - t) <= 4)) { if (l) l.s += c; } else L.push({ t, s: c }); } return L.map(l => l.s); }; // 줄 끝 공백(너비 0)은 앞 줄에 붙인다
+        const scan = (root, tag) => root.querySelectorAll('.tvis .tx span, .demo-steps li, .sp-intro, .spsw .tx span, .spnote, .hempty, .hsl').forEach(e => { if (!e.getClientRects().length) return; const L = lines(e); if (L.length < 2) return;
+          if (L[L.length - 1].replace(/[.,?\s]/g, '').length < 3) bad.push(tag + ' last ' + e.textContent.slice(0, 14)); for (let i = 0; i + 1 < L.length; i++) if (/[가-힣A-Za-z0-9]$/.test(L[i]) && /^[가-힣A-Za-z0-9]/.test(L[i + 1])) bad.push(tag + ' mid ' + L[i].slice(-3) + '|' + L[i + 1].slice(0, 3)); });
+        showView('timer'); openTHelp(); await wait(20); scan(document.getElementById('thelpwrap'), 'help'); closeTHelp();
+        openSplitPick(); await wait(20); scan(document.getElementById('spwrap'), 'sp'); closeSplitPick();
+        T.solves = []; tStats(); openHist(); await wait(20); scan(document.getElementById('histwrap'), 'hist'); closeHist();
+        return bad.length === 0 || bad.slice(0, 5); }); } }
+    finally { await back18(); }
+    return Object.values(out).every(v => v === true) || out; });
 
   await check('페이지 오류 없음', () => errs.length === 0 || errs);
   await browser.close();
