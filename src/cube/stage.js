@@ -29,9 +29,10 @@ function makeStage(o={}){
   /* 자바스크립트로 그리는 곡선: back은 CSS의 --ease-spring(살짝 넘쳤다 돌아옴), io는 --ease-io(천천히-빠르게-천천히)와 같은 뜻이다. 층 회전과 흩어짐처럼 프레임마다 직접 계산해야 해서 따로 둔다 */
   const back=k=>1+2.5*Math.pow(k-1,3)+1.5*Math.pow(k-1,2),io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,out=k=>1-Math.pow(1-k,3),sine=k=>.5-.5*Math.cos(Math.PI*k); // out은 --ease-out(빠르게 와서 내려앉음), sine은 측정 중 쉬지 않고 이어 도는 회전(튕김 없이 부드럽게)
   /* 자동 맞춤: 지금 카메라 각도와 흩어진 정도로 큐브가 화면에 닿는 범위를 계산해, 무대 안(가장자리 여백 안)에 통째로 들어오게 줄이고 가운데로 옮긴다.
-     위아래로 가리는 면(--stage-res-t, --stage-res-b)은 비켜서 놓는다. 마운트와 창 크기가 바뀔 때 무대 크기를 다시 잰다 */
+     위아래로 가리는 면(--stage-res-t, --stage-res-b)을 피해서 놓는다. 마운트와 창 크기가 바뀔 때 무대 크기를 다시 잰다 */
   let MW=0,MH=0,MRT=0,MRB=0,MCY=0;
-  function measure(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const cs0=getComputedStyle(el);MW=w;MH=h;MRT=parseFloat(cs0.getPropertyValue('--stage-res-t'))||0;MRB=parseFloat(cs0.getPropertyValue('--stage-res-b'))||0;MCY=cam.offsetTop-h/2;}
+  function measure(to,rb){if(to&&MW&&MH){MCY=(MCY+MH/2)*to/MH-to/2;MH=to;if(rb!=null)MRB=rb;return;} // rb: 아래를 가리는 높이(--stage-res-b)를 새로 정했으면 그 값 // to: 판 높이가 바뀌는 중이면 레이아웃을 다시 읽지 않고 도착할 높이로 미리 맞춘다(카메라 높이는 판 높이의 비율)
+    const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const cs0=getComputedStyle(el);MW=w;MH=h;MRT=parseFloat(cs0.getPropertyValue('--stage-res-t'))||0;MRB=parseFloat(cs0.getPropertyValue('--stage-res-b'))||0;MCY=cam.offsetTop-h/2;}
   function fitCam(V,pts){if(!MW)measure();if(!MW)return [1,0];const m=.1*Math.min(MW,MH),hx=MW/2-m,top=-MH/2+m+MRT,bot=MH/2-m-MRB,mid=(top+bot)/2,hh=(bot-top)/2;let fit=1,dy=0;
     for(let it=0;it<5;it++){const s=cs*fit;let x1=0,y0=1e9,y1=-1e9,i0=1e9,i1=-1e9;const sx_=Math.sin(cx*Math.PI/180),cx_=Math.cos(cx*Math.PI/180);
       for(const [a,b,c,k] of pts){const u=mv(V,[a*s,b*s,c*s]),pf=900/Math.max(200,900-u[2]),rr=(.87*S+1)*s*pf,sx=Math.hypot(a,c)*s*pf+rr,yy=(u[1]+MCY+dy)*pf;x1=Math.max(x1,sx);y0=Math.min(y0,yy-rr);y1=Math.max(y1,yy+rr);
@@ -42,11 +43,11 @@ function makeStage(o={}){
     const V=mm(R3(0,cx*Math.PI/180),R3(1,cy*Math.PI/180));let mx=0;const pts=[];
     for(const q of cubies){let R=q.Q||I3;const t=q.Q?mv(q.Q,q.p):q.p;R=mm(q.spin,R);const k=(1.03+q.ex+q.lift)*S;mx=Math.max(mx,q.ex);pts.push([t[0]*k,-t[1]*k,t[2]*k,k]);
       const m=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)m.push((R[i][j]*(i===1?-1:1)*(j===1?-1:1)).toFixed(4));
-      q.c.style.transform=`matrix3d(${m[0]},${m[1]},${m[2]},0,${m[3]},${m[4]},${m[5]},0,${m[6]},${m[7]},${m[8]},0,${(t[0]*k).toFixed(2)},${(-t[1]*k).toFixed(2)},${(t[2]*k).toFixed(2)},1)`;
+      {const tf=`matrix3d(${m[0]},${m[1]},${m[2]},0,${m[3]},${m[4]},${m[5]},0,${m[6]},${m[7]},${m[8]},0,${(t[0]*k).toFixed(2)},${(-t[1]*k).toFixed(2)},${(t[2]*k).toFixed(2)},1)`;if(q.tf!==tf){q.tf=tf;q.c.style.transform=tf;}} // 바뀐 조각만 다시 쓴다(같은 값을 다시 쓰면 그 조각의 층을 다시 보낸다)
       for(const f of q.faces){const w=mv(R,f.n),v=mv(V,[w[0],-w[1],w[2]]);if(v[2]<-.15)continue; // 뒤를 보는 면은 보이지 않으니 건너뛴다(다시 앞으로 오면 값이 달라 새로 쓴다)
         const d=Math.max(0,v[0]*L[0]+v[1]*L[1]+v[2]*L[2]),br=(.42+.78*d+.25*Math.pow(d,12))*(1-q.sh),fl=`brightness(${(f.g?Math.min(1,br):f.w&&br<1?1-(1-br)*.2:br).toFixed(3)})`+(q.dim>.01?` grayscale(${q.dim.toFixed(2)})`:''),op=(1-.6*q.dim).toFixed(2);
         if(f.fl!==fl){f.fl=fl;f.d.style.filter=fl;nW++;}if(f.op!==op){f.op=op;f.d.style.opacity=op;nW++;}}}
-    {const [ft,fdy]=fitCam(V,pts);cam.style.transform=`translateY(${fdy.toFixed(2)}px) scale(${(cs*ft).toFixed(4)}) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;}
+    {const [ft,fdy]=fitCam(V,pts),ct=`translateY(${fdy.toFixed(2)}px) scale(${(cs*ft).toFixed(4)}) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;if(cam._t!==ct){cam._t=ct;cam.style.transform=ct;}}
     floor.style.transform=`scale(${(1+mx*.8).toFixed(3)},${(1+mx*.3).toFixed(3)})`;floor.style.opacity=(1-mx*.5).toFixed(2);}
   function paint(){const at=lookup(st);if(tint&&tint.prep)tint.prep(st); // 색칠 함수가 지금 상태로 다시 셈한다(돌리는 도중 조각 색이 엇갈리지 않게)
     for(const q of cubies)for(const f of q.faces)if(f.i){const c=at(q.p,f.n),bg=c?(tint?tint(q.p,f.n,c):COL[c]):'transparent',g=/f2l-|--off/.test(bg),w=bg===COL.D;f.i.style.background=bg;if(g!==!!f.g||w!==!!f.w){f.g=g;f.w=w;f.fl=null;}}} // 회색 칸(g)은 조명으로 밝아지지 않게(흰 스티커와 헷갈리지 않게), 흰 칸(w)은 그늘을 약하게(그늘진 면에서도 흰색으로 읽히게)
@@ -56,7 +57,7 @@ function makeStage(o={}){
     const f=now=>{if(g!==undefined&&g!==gen){tws--;res(false);return;}const k=Math.min(1,(now-t0)/ms);fn(k);render();if(k<1)requestAnimationFrame(f);else{tws--;res(true);}};requestAnimationFrame(f);});
   const endBurst=snap=>{if(home===null)return;bt++;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;if(snap)cy=home;home=null;}; // 흩어지는 중이면 멈추고 처음 각도로(snap) 또는 지금 각도에 둔다
   const sc=el.querySelector('.st-sc');let dr=null;
-  let vg=0; // 카메라 이동(view) 차례표: 손으로 끌기 시작하면 진행 중인 이동을 멈춘다(섞는 동안 도는 카메라와 다투지 않게)
+  let vg=0; // 카메라 이동(view) 차례표: 손으로 끌기 시작하면 진행 중인 이동을 멈춘다(섞는 동안 도는 카메라와 다투지 않게). 손가락이 닿아 있는 동안 시작된 이동도 카메라를 움직이지 않는다(시뮬레이션 재생 중 돌려 보기)
   sc.addEventListener('pointerdown',e=>{if(!dragOn)return;endBurst(false);vg++;dr=[e.clientX,e.clientY,cx,cy];try{sc.setPointerCapture(e.pointerId);}catch(_){}});
   sc.addEventListener('pointermove',e=>{if(!dr)return;cy=dr[3]+(e.clientX-dr[0])*.5;cx=Math.max(-80,Math.min(80,dr[2]-(e.clientY-dr[1])*.5));render();});
   const up=()=>{dr=null;};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
@@ -64,7 +65,7 @@ function makeStage(o={}){
   const setSt=(s,t,key)=>{cubies.forEach(q=>{q.dim=0;q.lift=0;q.sh=0;q.Q=null;});st=clone(s);tint=t||null;tkey=key||null;API.mark(null);paint();};
   const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[58,-38],HI:[-40,-38],FD:[24,-38],LD:[24,40],RR:[-16,-72],LB:[-30,135],BK:[-40,165],LU:[-36,40]}, // LU: 왼쪽 위(윗면, 앞면, 왼쪽 면) // LB: 왼쪽 면과 뒷면, 윗면이 함께(6단계 장면에서 옆을 보던 노란색). BK: 뒷면과 윗면(5단계 맞는 엣지) // RR: 빛이 왼쪽에서 와서 오른쪽 면이 늘 가장 어두우므로, 오른쪽 면이 가장 어둡지 않게 오른쪽으로 더 돌린 각도. FD, LD: 앞쪽 아래에서 오른쪽 면이나 왼쪽 면과 아랫면이 함께 보이게(주의 장면) // HI: 기본(RU)보다 조금 위. 윗면과 앞면, 오른쪽 면의 3층이 함께 보인다(PLL)
     mount(slot){if(slot&&el.parentNode!==slot)slot.appendChild(el);measure();render();},
-    measure(){measure();render();},
+    measure(to,rb){measure(to,rb);render();},
     show(s,t,key){gen++;fgen++;setSt(s,t,key);render();},
     /* 옅어지며 바꾸기: 카메라는 처음부터 ms 동안 새 각도로 돌고, 같은 시간 안에 큐브가 옅어졌다가 새 상태로 나타난다(흩어지지 않고, 도착한 뒤 더 움직이지 않는다) */
     async morph(s,t,c,ms=400){gen++;fgen++;const my=++swapTok;sc.getAnimations().forEach(a=>a.cancel());endBurst(false);
@@ -86,8 +87,8 @@ function makeStage(o={}){
       if(my!==swapTok)return false;API.show(s,t,key);if(c)API.view(c[0],c[1],0);
       sc.getAnimations().forEach(a=>a.cancel());try{await sc.animate([{opacity:0},{opacity:1}],{duration:130,easing:'ease-out'}).finished;}catch(_){}return my===swapTok;},
     /* 분홍 표시(주의 장면): [{p,n,x}] 자리 p의 n 쪽 스티커에 분홍 테두리, x면 ×도. null이면 모두 지운다 */
-    mark(L){for(const q of cubies)for(const f of q.faces)if(f.i)f.i.classList.remove('mk','mx','mh');
-      if(L)for(const m of L){const q=cubies.find(c=>c.p.join()===m.p.join()),f=q&&q.faces.find(f=>f.n.join()===m.n.join());if(f&&f.i){f.i.classList.add(m.h?'mh':'mk');if(m.x)f.i.classList.add('mx');}}}, // h: 조각이 있어야 했던 곳(분홍 점선)
+    mark(L){for(const q of cubies)for(const f of q.faces)if(f.i)f.i.classList.remove('mk','mx','mh','me');
+      if(L)for(const m of L){const q=cubies.find(c=>c.p.join()===m.p.join()),f=q&&q.faces.find(f=>f.n.join()===m.n.join());if(f&&f.i){f.i.classList.add(m.h?'mh':m.e?'me':'mk');if(m.x)f.i.classList.add('mx');}}}, // h: 조각이 있어야 했던 곳(분홍 점선), e: 말하는 칸(하늘색 테두리, 가이드의 동작 없는 구절)
     state:()=>clone(st),
     async turn(tok,ms=520,ez,sh){const g=gen;const {axis,test,th}=moveInfo(tok);const layer=cubies.filter(q=>test(q.p)),rest=sh?cubies.filter(q=>!test(q.p)):[];const e=ez==='out'?out:ez==='back'?back:ez==='sine'?sine:io; // 가이드와 공식 찾기는 튕김 없는 io(실제 큐브처럼), 타이머의 빠른 회전만 back
       // sh: 도는 동안만 나머지 층을 그만큼 어둡게(처음과 끝 20%에서 서서히). 도는 층이 살짝 또렷해 보인다
@@ -98,7 +99,7 @@ function makeStage(o={}){
     wash(){const w=el.querySelector('.st-wash');if(w&&!reduce())w.animate([{opacity:.14},{opacity:0}],{duration:1200,easing:'ease-out'});}, // 큐브 판 바탕에 하늘색(--hl-e 14%)이 옅게 번졌다 가라앉음
     spin(ms=700){const g=gen,c0=cy;return tween(ms,k=>{cy=c0+360*io(k);},g).then(ok=>{cy=c0;render();return ok;});}, // 통째로 한 바퀴(따라 하기를 끝낸 순간)
     view(x,y,ms=500){const g=gen,my=++vg,a=cx;let b=home!==null?home:cy;b=y+((((b-y)%360)+540)%360-180); // 흩어지는 중이면 돌아갈 각도(home)를 옮긴다. 흩어짐이 끝날 때 그 각도에 내려앉는다. 자동 회전으로 여러 바퀴 돈 각도는 가까운 쪽으로(반 바퀴 넘게 돌지 않게)
-      return tween(ms,k=>{if(my!==vg)return;const e=io(k);cx=a+(x-a)*e;const ny=b+(y-b)*e;if(home!==null)home=ny;else cy=ny;},g).then(ok=>ok&&my===vg);},
+      return tween(ms,k=>{if(my!==vg||dr)return;const e=io(k);cx=a+(x-a)*e;const ny=b+(y-b)*e;if(home!==null)home=ny;else cy=ny;},g).then(ok=>ok&&my===vg);},
     /* 흩어졌다 모이기. 카메라의 한 바퀴(dy)는 흩어지는 앞 절반에 끝내고, 조각이 모이는 뒤 절반에는 카메라가 이미 도착 각도(home, view가 옮김)에 있다.
        그래서 다 모인 순간이 곧 최종 모습이고, 프레임이 한동안 밀려도(느린 기기) 카메라는 절반 시점 뒤 첫 프레임에 이미 도착 각도다 */
     async burst(dy=360,ms=900){const my=++bt;if(home===null)home=cy;cubies.forEach(q=>{q.ax=unit();q.ex=0;q.spin=I3;});const nrm=v=>((v+180)%360+360)%360-180;

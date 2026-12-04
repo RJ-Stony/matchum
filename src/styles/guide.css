@@ -24,13 +24,13 @@
 .lstep.now{background:color-mix(in srgb,var(--hl-e) 16%,var(--surface))}
 #learn .lstep:not(:disabled):active{scale:.98}
 .lcont{width:100%;height:52px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;cursor:pointer}
-.lhint{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .lflow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 3px;margin:0 0 var(--gap-m);font-size:12.5px;font-weight:600}
 .lflow span{padding:5px 10px;border-radius:999px;background:var(--surface);box-shadow:var(--card-sh);white-space:nowrap}
 .lflow i{font-style:normal;color:var(--muted);font-weight:500}
 .lcases{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.lcase{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 6px;cursor:pointer;display:grid;grid-template-rows:72px 1fr;justify-items:center;gap:4px;color:var(--ink);font-size:12px;font-weight:600;line-height:1.35;text-align:center}
-.lcase svg{width:72px;height:72px;display:block}.lcase span{align-self:start} /* 그림은 같은 높이에, 이름은 남은 칸의 세로 가운데에(한 줄과 두 줄 이름이 섞여도 한 줄의 카드끼리 맞음) */
+.lcase{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 6px 0;cursor:pointer;display:grid;grid-template-rows:72px 1fr;justify-items:center;gap:0;color:var(--ink);font-size:12px;font-weight:600;line-height:1.35;text-align:center}
+.lcase svg{width:72px;height:72px;display:block}.lcase span{align-self:center;padding:6px 0} /* 그림은 같은 높이에, 이름은 그림 아래 남는 칸(카드 아래 끝까지)의 세로와 가로 가운데에 */
+.lcases:has(.bare){grid-template-columns:repeat(4,minmax(0,1fr))}.lcase.bare{grid-template-rows:auto;padding:6px;min-height:44px;align-items:center}.lcase.bare svg{width:100%;max-width:64px;height:auto;aspect-ratio:1} /* 6단계: 글자 없이 그림만, 한 줄에 네 개 */
 .lcase[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .lplay{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;margin:12px 0 0}
 .lplay .ldesc{font-size:14px;line-height:1.6;margin:0 0 6px}
@@ -62,23 +62,21 @@
 .ldone.in>.ldck,.ldone.in>.ldt,.ldone.in>.ldsub{animation:rise var(--dur-3) var(--ease-out) .2s backwards}.ldone.in .ldck path{animation:hdraw .4s var(--ease-out) .3s backwards} /* 아래에서 8px 올라오고, 체크는 선이 그려지듯 0.4초 */
 .lnext{display:flex;gap:8px;margin:14px 0 0}.lnext button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
 .lscene{background:var(--surface);border-radius:18px;padding:14px;animation:rise var(--dur-2) var(--ease-out)}
-.lstx{font-size:17px;line-height:1.65;margin:2px 2px 14px;min-height:3.3em}
+.lstx{font-size:17px;line-height:1.65;margin:2px 2px 14px;min-height:3.3em}.lstx:not(.lwarn){display:flex;align-items:center}.lstx .lsi{flex:1 1 auto;min-width:0} /* 두 줄 자리를 잡아 두어(줄 수가 달라도 아래 단추가 움직이지 않게) 한 줄 글은 그 자리의 세로 가운데에 */
 .hl{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--hl-e) 50%,transparent) 58%) no-repeat 0 0/0 100%;color:inherit;transition:background-size var(--dur-4) var(--ease-out)}
 .hl.on{background-size:100% 100%}
 .lprev{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:6px 12px 6px 6px;margin:0 0 10px;font-size:13px;color:var(--muted)}
 .lpvfig svg{width:64px;height:64px;display:block}
-.lkey{min-height:120px;display:flex;align-items:center;padding:0 6px}.lkey p{margin:0;font-size:20px;font-weight:700;line-height:1.6}
+.lkey{min-height:120px;display:flex;align-items:center}.lkey .lstx{margin:0 2px;flex:1} /* 핵심 문장: 글꼴, 굵기, 줄 높이, 정렬은 장면 글(.lstx)과 같다 */
 .ldots{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
 .ldots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width var(--dur-2) var(--ease-out),background-color var(--dur-2) var(--ease-out)}
 .ldots i.on{width:18px;background:var(--ink)}
 .lsbtns{display:flex;gap:6px}.lsbtns button{flex:1;height:46px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
 .lsbtns{align-items:center;justify-content:space-between}.lsbtns .lsic{flex:none;width:44px;height:44px;border-radius:50%;background:transparent;display:grid;place-items:center;padding:0}.lsbtns .lsic svg{width:20px;height:20px} /* 이전, 다음: 따라 하기 단추 줄과 같은 44px 면 없는 화살표 */
 .lsbtns .lsag{display:inline-flex;align-items:center;justify-content:center;gap:6px}.lsbtns .lsag svg{width:17px;height:17px}
-@property --hsc{syntax:'<color>';inherits:false;initial-value:transparent}
 .lph .hl{transition:background-size var(--dur-3) var(--ease-out)} /* 구절이 차례로 나오는 장면: 글자는 처음부터 모두 또렷하고, 구절의 동작이 시작될 때 형광펜이 왼쪽에서 오른쪽으로(--dur-3) */
-.hl.hs{--hsc:color-mix(in srgb,var(--hl-e) 25%,transparent);background-image:linear-gradient(transparent 58%,var(--hsc) 58%);transition:background-size var(--dur-3) var(--ease-out),--hsc var(--dur-2) var(--ease-out)}.hl.hs.gone{--hsc:transparent}@media (prefers-reduced-motion: reduce){.lph .hl,.hl.hs{transition:none}} /* 굵지 않은 구절: 동작이 도는 동안만 옅은 형광펜(절반 진하기), 끝나면 --dur-2로 사라짐 */
 .lstx b{font-weight:700}.lwarn .wk{color:var(--pinkink);font-weight:700} /* 주의 장면의 핵심 구절: 굵은 분홍 글자(형광펜 없음) */
-.st-fc i.mk{box-shadow:0 0 0 3px var(--hl-c)}.st-fc i.mh{outline:4px dashed #8E1F58;outline-offset:-3px} /* 주의 장면: 잘못 놓이는 스티커에 분홍 테두리 */
+.st-fc i.mk{box-shadow:0 0 0 3px var(--hl-c)}.st-fc i.me{box-shadow:0 0 0 3px var(--hl-e)}.st-fc i.mh{outline:4px dashed #8E1F58;outline-offset:-3px} /* 주의 장면: 잘못 놓이는 스티커에 분홍 테두리. me: 동작 없는 구절이 말하는 칸에 하늘색 테두리 */
 .st-fc i.mx::before,.st-fc i.mx::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:5px;margin:-2.5px 0 0 -13px;border-radius:3px;background:var(--hl-c);box-shadow:0 0 0 1.5px var(--stage-plastic);rotate:45deg}
 .st-fc i.mx::after{rotate:-45deg}
 .lsbtns button.pr{background:var(--ink);color:var(--bg)}.lsbtns button:disabled{opacity:.4;cursor:default}
@@ -87,4 +85,6 @@
 .lwarn{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--hl-c) 14%,var(--surface));border-radius:14px;padding:12px 14px} /* 주의 장면: 분홍(주의해서 볼 곳) */
 .lwarn .wi{flex:none;width:22px;height:22px;border-radius:50%;background:var(--hl-c);color:var(--accent-ink);font-size:14px;font-weight:800;display:grid;place-items:center;margin-top:2px}
 .larrow svg{width:120px;height:120px;display:block;margin:0 auto 12px}
-@media (prefers-reduced-motion: reduce){.hl{transition:none}}
+@media (prefers-reduced-motion: reduce){.hl,.lph .hl{transition:none}}
+
+#learnview.lfollow>.stage-slot{position:sticky;top:0;z-index:4;background:var(--bg)} /* 따라 하기: 큐브 판은 화면 위에 붙고, 순서 칩과 상황 카드는 그 아래로 지나간다 */

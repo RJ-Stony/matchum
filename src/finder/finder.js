@@ -183,19 +183,15 @@ let fLast=null; // null이면 아직 공식 찾기 화면을 연 적 없음(첫 
 function caseSeq(alg,r){const inv=invert(alg),s=apply(solved(),inv);const o=ORI.find(o=>{const t=apply(clone(s),o);return center(t,'U')==='U'&&center(t,'F')==='F';})||'';return (inv+' '+o+' '+'U '.repeat(r||0)).trim();}
 let fSeq=null,fReset=false; // fSeq: 무대가 가고 있는(또는 도착한) 경우의 동작. fReset: 처음부터, 단계 탭 바꾸기 때만 옅어지며 바꾸기(morph)
 function finderStage(){if(fLast===null||view!=='finder'||$('sheetwrap').classList.contains('open'))return;const c=finderPreview();if(!c)return;const k=tab+c.n+turns(c);if(k===fLast)return;const first=!fLast;fLast=k;
-  const live=()=>fLast===k&&view==='finder'&&!$('sheetwrap').classList.contains('open');
   const st=caseState(c.a,turns(c)),seq=caseSeq(c.a,turns(c)),prev=fSeq,reset=fReset;fSeq=seq;fReset=false;
   const go=()=>{Stage.show(st,finderTint(tab,st));Stage.view(...fView(st),400);}; // 하단 메뉴로 올 때 흩어짐의 앞 절반(0.45초) 안에 도착 각도로
   if(first||prev===null){go();return;}
   if(reset){Stage.morph(st,finderTint(tab,st),fView(st),400);return;} // 단계 탭 바꾸기, 처음부터: 흩어지지 않고 옅어지며 바뀌고, 카메라는 같은 시간에 새 각도로(--dur-3)
-  /* 답을 고를 때마다: 지금 보이는 경우에서 새 경우로 실제로 돌려서 간다. 길면 바로 바꾸고 살짝 나타나게 */
-  const path=tk(simplify(invert(prev)+' '+seq));const from=apply(solved(),prev);Stage.show(from,finderTint(tab,from));
-  if(path.length>24){go();const sc=Stage.el;sc.classList.remove('swap');void sc.offsetWidth;sc.classList.add('swap');return;}
-  Stage.play(path,Math.min(80,1600/Math.max(1,path.length))).then(ok=>{if(ok&&live())go();});}
+  Stage.morph(st,finderTint(tab,st),fView(st),240);} // 답을 고를 때마다: 섞거나 푸는 회전 없이, 지금 모습에서 새 경우로 0.24초 동안 옅어졌다 나타나며 바로 바뀐다(카메라도 같은 시간에)
 /* ---------- 렌더 ---------- */
 /* 줄바꿈: 떨어지면 안 되는 구절(조사, 괄호, 단위가 붙은 말)을 줄바꿈 없는 묶음으로 감싼다. 글자는 그대로 */
 const NOBR_RE=new RegExp(NOBR.map(x=>x.replace(/[()]/g,'\\$&')).join('|'),'g');
-function nobr(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('svg,.nb,.stage,.mono,button.mv')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];let n;while((n=w.nextNode()))if(n.data.search(NOBR_RE)>=0)ns.push(n);
+function nobr(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('svg,.nb,.stage,.mono,button.mv,.lstx,.ldesc')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];let n;while((n=w.nextNode()))if(n.data.search(NOBR_RE)>=0)ns.push(n);
   for(const t of ns){const f=document.createDocumentFragment();let i=0;t.data.replace(NOBR_RE,(m,o)=>{if(o>i)f.appendChild(document.createTextNode(t.data.slice(i,o)));const sp=document.createElement('span');sp.className='nb';sp.textContent=m;f.appendChild(sp);i=o+m.length;return m;});if(i<t.data.length)f.appendChild(document.createTextNode(t.data.slice(i)));t.replaceWith(f);}}
 function render(anim){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
@@ -374,7 +370,6 @@ function simUI(){const end=sim.i>=sim.toks.length;
   if(!simPanel())return;
   const chs=[...$('sm-chips').querySelectorAll('.ch')];chs.forEach((t,k)=>{t.classList.toggle('done',k<sim.i);t.classList.toggle('cur',k===sim.i&&!end);});
   const cc=chs[Math.min(sim.i,chs.length-1)],box=$('sm-chips');if(cc&&box.scrollWidth>box.clientWidth)box.scrollLeft=Math.max(0,cc.offsetLeft-box.offsetLeft-box.clientWidth/2+cc.offsetWidth/2);
-  const say=end?'완성':simKo(sim.toks[sim.i]);if($('sm-say').textContent!==say)$('sm-say').textContent=say;
   if(sim.groups){let k=0,nm='';for(const g of sim.groups){const n=(g.pre?1:0)+g.toks.length;if(sim.i<k+n||(end&&g===sim.groups[sim.groups.length-1])){nm=g.name;break;}k+=n;}$('sm-cap').textContent=end?'':nm;}else $('sm-cap').textContent='';
   const pl=$('sm-play');pl.innerHTML=sim.playing?LI.pause:end?LI.again:LI.play;pl.setAttribute('aria-label',sim.playing?'멈춤':end?'다시':'재생');
   $('sm-first').disabled=sim.i===0;$('sm-prev').disabled=sim.i===0;$('sm-next').disabled=end;}
@@ -388,15 +383,17 @@ function simPrev(){if(sim.closing||sim.busy||sim.i===0)return;const c=simCube();
   simAim(tok).then(()=>{if(!sim.on||sim.closing){sim.busy=false;return;}c.turn(invert(tok),simDur(tok),undefined,simPanel()?.09:0).then(()=>{sim.busy=false;if(!sim.on||sim.closing)return;simShow();simUI();simRest();});});}
 function simLoop(){if(!sim.playing||!sim.on)return;if(sim.i>=sim.toks.length){sim.playing=false;simUI();return;}
   simNext(()=>{if(sim.playing)setTimeout(simLoop,140/sim.speed);});}
-/* 조작부를 큐브 판 바로 아래에 둔다. 화면 아래로 넘치면 잠근 페이지를 그만큼 위로 올린다(큐브 판 위쪽이 화면 안에 남는 만큼만) */
 let simLockTop=null;
-function simPlace(){const p=$('simpanel'),b=document.body;let R=Stage.el.getBoundingClientRect();const H=p.offsetHeight,over=R.bottom+H+12-window.innerHeight;
-  if(over>0){if(simLockTop===null)simLockTop=b.style.top;const d=Math.min(over,Math.max(0,R.top-8));b.style.top=(parseFloat(b.style.top||'0')-d)+'px';R=Stage.el.getBoundingClientRect();}
+/* 시뮬레이션 중 큐브 판과 조작부는 한 덩어리로 화면 안에 둔다: 판 위가 화면 위 8px보다 위로 나갔거나(페이지를 내린 채 시작) 조작부 아래가 화면 아래를 넘으면 잠긴 페이지(body)를 그만큼 옮긴다 */
+function simPlace(){const p=$('simpanel'),b=document.body;let R=Stage.el.getBoundingClientRect();const H=p.offsetHeight,vh=window.innerHeight;
+  const to=Math.max(8,Math.min(R.top,vh-12-H-R.height)),d=R.top-to;
+  if(Math.abs(d)>.5){if(simLockTop===null)simLockTop=b.style.top;if(b.classList.contains('lock'))b.style.top=(parseFloat(b.style.top||'0')-d)+'px';else window.scrollBy(0,d);R=Stage.el.getBoundingClientRect();}
   // 조작부는 큐브 판 아래 1px에 겹쳐 둔다(소수점 위치에서 두 면 사이에 머리카락 같은 줄이 보이지 않게)
   p.style.setProperty('--px',R.left+'px');p.style.setProperty('--py',(R.bottom-1)+'px');p.style.setProperty('--pw',R.width+'px');
   const sc=$('scrim');[['--hx',R.left],['--hy',R.top],['--hw',R.width],['--hh',R.height]].forEach(([k,v])=>sc.style.setProperty(k,v+'px'));
   const x1=R.left,y1=R.top,x2=R.right,y2=R.bottom;sc.style.setProperty('--sclip',`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${x1}px ${y1}px,${x2}px ${y1}px,${x2}px ${y2}px,${x1}px ${y2}px,${x1}px ${y1}px)`);}
 let simFoldT=0;
+addEventListener('scroll',()=>{if($('simpanel').classList.contains('on'))simPlace();},{passive:true}); // 잠기지 않은 페이지가 움직여도 판과 조작부를 함께 화면 안으로
 function simPanelOpen(){const p=$('simpanel');clearTimeout(simFoldT);sim.speed=1;
   if(!$('sm-btns').innerHTML)$('sm-btns').innerHTML=`<button class="lic" id="sm-first" aria-label="처음">${LI.first}</button><button class="lic" id="sm-prev" aria-label="이전">${LI.prev}</button><button class="lpl" id="sm-play" aria-label="재생">${LI.play}</button><button class="lic" id="sm-next" aria-label="다음">${LI.next}</button>`;
   let gi=0;const starts=new Set();if(sim.groups)for(const g of sim.groups){starts.add(gi);gi+=(g.pre?1:0)+g.toks.length;}
@@ -470,9 +467,14 @@ function buildHelp(){let h=`<div class="hdemo"><div id="hdcube"></div><p class="
   h+=`<div class="hlist"><div><span class="lic"><svg viewBox="0 0 28 20" aria-hidden="true"><text x="14" y="15" text-anchor="middle" font-size="13" font-weight="500" font-family="IBM Plex Mono,monospace" fill="var(--ink)">R U</text></svg></span><b>읽는 순서</b><span>왼쪽부터 하나씩 돌려요</span></div></div>`;
   for(const [t,d,items] of HELP){h+=`<div class="hsec"><h4>${t}</h4>${d?`<p>${d}</p>`:''}<div class="mvgrid">${items.map(([k,l])=>`<button class="mv" data-mv="${k}" data-l="${l}" aria-pressed="false" aria-label="${k} 돌려 보기, ${l}"><b>${k}</b><span>${l}</span></button>`).join('')}</div></div>`;}
   $('help-body').innerHTML=h;nobr($('help-body'));HelpCube=makeStage({cls:'mstage'});HelpCube.drag(true);HelpCube.mount($('hdcube'));HelpCube.view(...Stage.VIEWS.RU,0);}
+/* 잉크 가운데 맞춤: 한 줄에 놓인 기호와 설명은 글자 상자가 아니라 실제로 칠해진 잉크의 세로 가운데를 맞춘다(소문자 x, y처럼 낮거나 아래로 내려간 기호도 설명과 같은 높이에) */
+const inkCtx=document.createElement('canvas').getContext('2d');
+function inkOff(el){const cs=getComputedStyle(el),fz=parseFloat(cs.fontSize);inkCtx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const m=inkCtx.measureText(el.textContent),lh=parseFloat(cs.lineHeight)||fz*1.2,fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent;
+  return (lh-fa-fd)/2+fa-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2-lh/2;} // 글자 상자 가운데에서 잉크 가운데까지(아래가 +)
+function inkMid(row){const [a,b]=row.children;if(!a||!b)return;a.style.transform='';const d=inkOff(b)-inkOff(a);a.style.transform=Math.abs(d)>.2?'translateY('+d.toFixed(2)+'px)':'';}
 document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(!b||!HelpCube)return;const tok=b.dataset.mv,my=++helpTok,C=HelpCube,rd=reduceM();
   document.querySelectorAll('.mv[aria-pressed="true"]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
-  $('hdcap').innerHTML=`<b class="mono">${tok}</b><span>${b.dataset.l}</span>`;
+  $('hdcap').innerHTML=`<b class="mono">${tok}</b><span>${b.dataset.l}</span>`;inkMid($('hdcap'));
   const {test,th}=moveInfo(tok);C.show(solved(),(p,n,c)=>test(p)?COL[c]:'var(--f2l-u)');const v=HVIEW[tok[0]]||Stage.VIEWS.RU;
   const D=Math.abs(th)>2?480:460,live=()=>my===helpTok&&$('helpwrap').classList.contains('open');
   (async()=>{await C.view(v[0],v[1],rd?0:320);if(!live())return;if(!await C.turn(tok,D)||!live())return;await new Promise(z=>setTimeout(z,700));if(!live())return;
@@ -497,4 +499,4 @@ function setAllMode(v){allMode=v;}
 function setShowAbout(v){showAbout=v;}
 function setShowNote(v){showNote=v;}
 
-export { FVIEW, HelpCube, SIM_FN, SheetCube, aboutAnim, algHTML, allMode, ans, candBase, closeHelp, closeSheet, current, easyPath, easyTokens, f2lList, fLast, fReset, fSeq, finderPreview, finderTint, fullAlg, mode, moveInfo, nameOf, nobr, openHelp, openSheet, r, reduceM, render, renderSheet, rotA, setAboutAnim, setAllMode, setFLast, setMode, setR, setShowAbout, setShowNote, setTab, showAbout, showNote, sim, simClose, simDur, simKo, simNext, simOpen, simReset, simRest, stripOf, tab, turns };
+export { FVIEW, HelpCube, SIM_FN, SheetCube, aboutAnim, algHTML, allMode, ans, candBase, closeHelp, closeSheet, current, easyPath, easyTokens, f2lList, fLast, fReset, fSeq, finderPreview, finderTint, fullAlg, mode, moveInfo, nameOf, nobr, openHelp, openSheet, r, reduceM, render, renderSheet, rotA, setAboutAnim, setAllMode, setFLast, setMode, setR, setShowAbout, setShowNote, setTab, showAbout, showNote, sim, simClose, simDur, simKo, simNext, simOpen, simReset, simRest, simUI, stripOf, tab, turns };

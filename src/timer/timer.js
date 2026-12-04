@@ -159,17 +159,17 @@ function tFit(){const tv=$('timerview');if(view!=='timer'||tv.hidden||document.b
   const pa=tv.querySelector('.pa-card');if(pa)pa.style.maxHeight='';
   const max=T_STAGE.max(),min=T.prac?T_STAGE.pmin:T_STAGE.min,prev=tv.style.getPropertyValue('--stage-h');tv.classList.add('tmeasure'); // 내용의 원래 높이(늘이지 않은 높이)를 큐브 판이 가장 클 때로 잰다. 판 높이는 건드리지 않는다(바뀌는 중이어도)
   const cs=getComputedStyle(document.body),padB=parseFloat(cs.paddingBottom)||0,top=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0,sh=tv.querySelector('.stage'),d=(sh?sh.offsetHeight:max)-max+document.body.getBoundingClientRect().top-top; // d: 판이 가장 클 때 문서 좌표로 바꾸는 값
-  const over=tv.getBoundingClientRect().bottom-d-(APP.h-padB);
+  const over=tv.getBoundingClientRect().bottom-d-(APP.h-padB),txH=$('t-scr').offsetHeight,tvW=tv.clientWidth; // 스크램블 글자 높이도 지금(레이아웃이 깨끗할 때) 읽어 둔다
   const tOver=T.prac?$('t-time').getBoundingClientRect().bottom-d-(APP.h-padB+12-8):0; // 연습: 숫자는 처음 화면(스크롤 0)에서 하단 메뉴 8px 위까지
   const need=Math.max(over,tOver),h=need>.5?Math.max(min,Math.floor(max-need)):max;tv.classList.remove('tmeasure');tv.style.setProperty('--stage-h',h+'px');
   if(pa&&tOver-(max-h)>.5)pa.style.maxHeight=Math.max(40,Math.floor(pa.offsetHeight-(tOver-(max-h))))+'px'; // 판을 최소로 줄여도 숫자가 가려지면 펼친 공식 칸을 줄이고 안에서 스크롤
-  if(prev&&prev!==h+'px'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now(),el=Stage.el;let lh=-1;const f=()=>{if(view!=='timer')return;const h=el.clientHeight;if(h!==lh){lh=h;Stage.measure();}if(performance.now()-t0<660)requestAnimationFrame(f);};requestAnimationFrame(f);} // 큐브 판 높이가 바뀌는 동안(--dur-4) 큐브도 판에 맞춰 함께 줄어든다
-  else Stage.measure();tReserve();} // 연습을 켜고 끄면 카메라 높이(--stage-cam-top)도 바뀌므로 늘 다시 잰다
-/* 스크램블(상황 만들기) 글자는 큐브 판 아래쪽에 겹쳐 놓인다. 글자 줄 수만큼 큐브가 비켜 서게(--stage-res-b) 실제 글자 높이로 잡는다(두 줄이 되어도 겹치지 않게) */
-function tReserve(){const tv=$('timerview'),tx=$('t-scr');if(!tx.offsetHeight)return;const h=parseFloat(tv.style.getPropertyValue('--stage-h'))||T_STAGE.max(),m=.1*Math.min(tv.clientWidth-32,h); // 무대 자동 맞춤은 가장자리 여백 m을 따로 둔다
-  const v=Math.max(0,Math.ceil(tx.offsetHeight+12+8-m))+'px'; // 글자 위 8px 띄움
-  tv.style.setProperty('--stage-floor-b',Math.ceil(tx.offsetHeight+12+8)+'px'); // 큐브 바닥 그림자는 글자 위 8px부터(두 줄이어도 겹치지 않게)
-  if(tv.style.getPropertyValue('--stage-res-b')===v)return;tv.style.setProperty('--stage-res-b',v);if(view==='timer')Stage.measure();}
+  if(prev&&prev!==h+'px'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)Stage.measure(h); // 큐브 판 높이가 바뀌는 동안(--dur-4) 프레임마다 다시 재지 않는다: 레이아웃을 읽지 않고 도착할 높이로 한 번 맞춘다(누를 때 버벅이지 않게)
+  else Stage.measure();tReserve(txH,tvW);} // 연습을 켜고 끄면 카메라 높이(--stage-cam-top)도 바뀌므로 늘 다시 잰다
+/* 스크램블(상황 만들기) 글자는 큐브 판 아래쪽에 겹쳐 놓인다. 글자 줄 수만큼 큐브가 글자를 피해 서게(--stage-res-b) 실제 글자 높이로 잡는다(두 줄이 되어도 겹치지 않게) */
+function tReserve(txH,tvW){const tv=$('timerview'),tx=$('t-scr'),th=txH??tx.offsetHeight;if(!th)return;const h=parseFloat(tv.style.getPropertyValue('--stage-h'))||T_STAGE.max(),m=.1*Math.min((tvW??tv.clientWidth)-32,h); // 무대 자동 맞춤은 가장자리 여백 m을 따로 둔다
+  const v=Math.max(0,Math.ceil(th+12+8-m))+'px'; // 글자 위 8px 띄움
+  tv.style.setProperty('--stage-floor-b',Math.ceil(th+12+8)+'px'); // 큐브 바닥 그림자는 글자 위 8px부터(두 줄이어도 겹치지 않게)
+  if(tv.style.getPropertyValue('--stage-res-b')===v)return;tv.style.setProperty('--stage-res-b',v);if(view==='timer'){if(txH==null)Stage.measure();else Stage.measure(h,parseFloat(v));}}
 function liftCore(on,y0){const c=$('tcore');if(!c)return; // 실행 중에는 타이머를 화면 가운데로 올린다
   // 단계 상자가 생기거나 없어져 레이아웃이 바뀌어도, 지금 보이는 위치에서 이어서 움직이게 한다(튀지 않게)
   const tt=$('t-time').getBoundingClientRect();const m=getComputedStyle(c).transform;const ty=m&&m!=='none'?new DOMMatrix(m).m42:0;
@@ -189,8 +189,7 @@ function tResult0(){const box=$('t-result');
   let h=T._newBest&&sv===T.solves[T.solves.length-1]?'<span class="newbest">최고 기록</span>':'';
   const sg=segsOf(sv);if(sg){const seg=sg.map(x=>x.v);const tot=seg.reduce((a,b)=>a+b,0)||1;const slow=seg.indexOf(Math.max(...seg));
     const col=i=>i===slow?'var(--hl-e)':`color-mix(in srgb,var(--muted) ${[26,40,54,68][i]}%,transparent)`; // 구간마다 다른 옅은 회색, 가장 오래 걸린 구간만 하늘색
-    h+=`<div class="segs"><div class="segbar">${sg.map((x,i)=>`<i class="${i===slow?'o':''}" style="--c:${col(i)};flex-grow:${x.v};animation-delay:${i*70}ms"></i>`).join('')}</div>
-      <div class="seglb" style="--n:${sg.length}">${sg.map((x,i)=>`<span class="${i===slow?'o':''}" style="--c:${col(i)}"><i class="sd" aria-hidden="true"></i><b>${x.n}</b><em class="mono">${fmtT(x.v)}</em></span>`).join('')}</div></div>
+    h+=`<div class="segs">${sg.map((x,i)=>`<div class="sgc${i===slow?' o':''}" style="--c:${col(i)};flex-grow:${x.v}"><i style="animation-delay:${i*70}ms"></i><b>${x.n}</b><em class="mono">${fmtT(x.v)}</em></div>`).join('')}</div>
       `+(STAGE.includes(sg[slow].n)?`<button class="praccta" data-prac="${sg[slow].n}"><span><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</span><span class="go">연습하기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`:`<p class="slownote"><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</p>`);}
   h+=`<div class="ha"><button data-pen="2" aria-pressed="${sv.pen===2}">+2</button><button data-pen="DNF" aria-pressed="${sv.pen==='DNF'}">DNF</button><button class="dl" data-pen="del">삭제</button></div>`;
   box.innerHTML=h;}
@@ -254,11 +253,14 @@ function pracUI0(){const P=T.prac;$('pracbar').hidden=!P;document.body.classList
   else{$('scr-lb').textContent='상황 만들기';$('scr-note').hidden=false;$('scr-note').innerHTML='<span><i>1</i><span>맞춘 큐브를 노란 면이 위, <span class="nw">초록 면이 앞으로 오게 잡아요</span></span></span><span><i>2</i><span>위 큐브의 아래쪽 순서대로 돌리면 <span class="nw">연습할 상황이 만들어져요</span></span></span>';$('t-new').lastChild.textContent='다른 상황';$('t-new').setAttribute('aria-label','다른 상황');}}
 
 /* 연습: 만든 상황의 공식을 바로 볼 수 있게 한다. 한 번 펼치면 다음 상황에서도 펼친 채로 둔다 */
-function pracAlgUI(){const box=$('prac-alg');const P=T.prac;if(!P||!P.cur){box.hidden=true;box.innerHTML='';return;}box.hidden=false;const {c,k}=P.cur;const m=P.stage;
-  if(!P.show){box.innerHTML='<button class="pa-open" data-pa="show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></svg>이 상황의 공식 보기</button>';return;}
-  box.innerHTML=`<div class="pa-card"><div class="pa-head"><b>${nameOf(m,c)}</b><button class="pa-hide" data-pa="hide">숨기기</button></div>
+/* 펼친 공식 칸. 처음 한 번은 보이지 않게(거의 투명하게, 누를 수 없게) 미리 그려 두어, 처음 펼칠 때 글자와 그림을 새로 그리느라 버벅이지 않게 한다 */
+const paCard=(m,c,k)=>`<div class="pa-card"><div class="pa-head"><b>${nameOf(m,c)}</b><button class="pa-hide" data-pa="hide">숨기기</button></div>
     <div class="mono pa-alg">${algHTML(c.a,k)}</div>
-    <button class="pa-sim" data-pa="sim">${PLAY_ICON}시뮬레이션으로 보기</button></div>`;}
+    <button class="pa-sim" data-pa="sim">${PLAY_ICON}시뮬레이션으로 보기</button></div>`;
+function pracAlgUI(){const box=$('prac-alg');const P=T.prac;if(!P||!P.cur){box.hidden=true;box.innerHTML='';return;}box.hidden=false;const {c,k}=P.cur;const m=P.stage;
+  if(!P.show){box.innerHTML='<button class="pa-open" data-pa="show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></svg>이 상황의 공식 보기</button>';
+    if(!pracAlgUI.warm){pracAlgUI.warm=true;const w=document.createElement('div');w.className='pa-warm';w.setAttribute('aria-hidden','true');w.inert=true;w.innerHTML=paCard(m,c,k);box.appendChild(w);setTimeout(()=>w.remove(),400);}return;}
+  box.innerHTML=paCard(m,c,k);}
 $('prac-alg').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b||!T.prac)return;const a=b.dataset.pa;
   if(a==='show'||a==='hide'){T.prac.show=a==='show';pracAlgUI();tFit();return;}
   if(a==='sim'){const {c,k}=T.prac.cur;T._backToTimer={tab,mode};setTab(T.prac.stage);setMode('all');openSheet(c,null);setR(k);renderSheet();simOpen();}}); // 시트는 처음부터 시뮬레이션이 재생되는 모습으로 열린다(중간 화면 없이 한 번에)

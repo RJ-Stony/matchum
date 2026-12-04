@@ -40,7 +40,6 @@ body.running .scr-new{pointer-events:none}
 body.prac #timerview{--stage-cam-top:42%}
 .pracpanel .pracalg{margin-top:8px;padding-top:8px}
 .pracpanel .scr-note:has(+.pracalg[hidden]){margin-bottom:0} /* 공식 칸이 없으면(Cross) 안내 줄이 판의 세로 가운데 */
-.stage.swap .st-sc{animation:fadeIn var(--dur-2) var(--ease-out)} /* 공식 찾기: 돌려서 가기엔 먼 경우로 바꿀 때 */
 /* ---------- 배치: 여백, 간격, 글줄. 세 탭이 같은 규칙을 쓰도록 마지막에 모아 앞 규칙을 덮는다 ----------
    바깥 좌우 여백은 --gutter 하나, 판 사이 세로 간격은 --gap-s / --gap-m / --gap-l 세 단계만 쓴다.
    떠 있는 하단 메뉴(높이 54px, 아래 12px) 위로 마지막 내용이 늘 --gap-l 이상 떨어지게 body 아래 여백에 메뉴 높이와 안전 영역을 넣는다 */
@@ -80,7 +79,6 @@ body.trun #t-result{height:0;margin-top:0;overflow:hidden} /* 측정 중에는 �
 .lback svg{width:22px;height:22px}
 .lintro{margin:var(--gap-s) 0 var(--gap-m)}
 .lprin{margin:var(--gap-s) 0 0}
-.lhint{margin:var(--gap-s) 0 0}
 .lsub+.lprin{margin-top:14px}
 .lscene{padding:var(--gap-m)}
 .lstx{margin:0 2px var(--gap-m)}
@@ -92,15 +90,16 @@ body.trun #t-result{height:0;margin-top:0;overflow:hidden} /* 측정 중에는 �
 .larrow svg{margin:0 auto var(--gap-m)}
 /* 주의할 점: 아이콘 20px, 간격 8px, 아이콘은 첫 줄 높이 가운데. 문장은 16px(일반 장면 문장 17px)로 짧은 주의는 한 줄, 두 줄이면 고르게 */
 .lwarn{gap:var(--gap-s);padding:12px 14px 12px 12px}
-.lstx.lwarn{font-size:16px;text-wrap:balance}
+.lstx.lwarn{font-size:16px}
 .lwarn .wi{width:20px;height:20px;font-size:13px;margin-top:calc((16px * 1.65 - 20px) / 2)}
 /* 글줄: 본문은 끝줄에 한 낱말만 남지 않게(pretty), 장면 문장과 제목은 줄 길이를 고르게(balance). 버튼, 칩, 알약은 한 줄로 */
 p,li,.tx span,.hsec p,.note,.explain p,.reshint,.rotnote,.mapintro p,.lmove .tx{text-wrap:pretty}
-h1,h2,h3,h4,.lstx,.lkey p,.ltt,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance} /* 설명 문단(.ldesc, .lprev 문장, 용어 설명)에는 balance를 쓰지 않는다: 줄을 고르게 나누느라 오른쪽이 빈다 */
+h1,h2,h3,h4,.ltt,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance} /* 설명 문단(.ldesc, .lprev 문장, 용어 설명)에는 balance를 쓰지 않는다: 줄을 고르게 나누느라 오른쪽이 빈다 */
+.lstx,.ldesc{text-wrap:wrap} /* 장면 글과 상황 설명: 너비를 채우며 흐르고(keep-all), 문장 끝의 두 낱말만 묶는다(bindEnd). 줄을 고르게 나누거나(balance) 끝줄을 다듬는(pretty) 규칙은 앞줄을 짧게 만든다 */
 .lsbtns button,.lbtns button,.lnext button,.lcont,.lskip,.btn,.pen button,.ha button,.thist-btn,.hmore,.hclear,.restart,.altbtns button,.pa-open,.pa-sim,.pa-hide,.close,.linkbtn,.seg button,.bnav button,.hbtn,.lprog i,.bpill,.newbest,.again,.easybtn,.simbtn,.lstep,.pracbar button,.sbtn{white-space:nowrap}
 .lsbtns button,.lbtns button,.lnext button{padding:0 6px;min-width:0}
 .lsbtns button{flex:1 0 auto;padding:0 12px}
-@media (max-width:374px){.lsbtns button,.lbtns button,.lnext button{font-size:13px}.lstep{font-size:14px}.larrow svg{width:96px;height:96px}}
+@media (max-width:374px){.lscene{padding-left:12px;padding-right:12px}.lstx{margin-left:0;margin-right:0}.lsbtns button,.lbtns button,.lnext button{font-size:13px}.lstep{font-size:14px}.larrow svg{width:96px;height:96px}}
 /* ---------- 글꼴: 숫자와 기호는 IBM Plex Mono 한 체계(굵기 500, 큰 시간만 600). 한글은 IBM Plex Sans KR(고정폭 글꼴에 한글이 섞이면 Sans KR로 이어진다) ----------
    크기: 큰 시간(--m-xl) > 기록 시트 큰 숫자(--m-l) > 목록 숫자와 기록 줄 숫자(--m-m) > 스크램블(--m-s) > 공식 기호 칩(--m-xs) */
 .mono,.scr-txt,.thist-btn .tbest,.hsum b,.hrm .tm b,.mv b,.ch,.alg,.algbig,.pa-alg,.es-alg,.pc-alg,.corec .mono,.demo-time{font-family:var(--mono);font-weight:500}
