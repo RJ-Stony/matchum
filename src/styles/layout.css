@@ -1,0 +1,117 @@
+/* 판, 큐브 무대, 타이머 스크램블, 배치, 글꼴. 원래 한 파일의 순서를 그대로 지킨다(뒤의 규칙이 앞의 규칙을 이긴다) */
+/* ---------- 판: 상자 테두리 없이 면 색으로만 구분한다. 목록 행 사이 구분선(.hr, .tvis>div, .altrow)은 남긴다 ---------- */
+.mode,.tabs,.explain,.chip,.help,.note,.tile,.case,.nm span,.mini,.hbtn,.mv,.rotbadge span,.restart,.simbtn.on,.sbtn,.pracpanel,.pen button,.thist-btn,.easybtn,.seg,.corec,.layer,.demo,.hmore,.hclear,.lintro,.lcase,.lplay,.lbtns button,.praccase,.praccta,.altsim,.again,.lstep,.lnext button,.ha button,.tvis{border-color:transparent}
+header{border-bottom-color:transparent}
+/* 밝은 화면: 흰 면(--surface)이 밝은 바탕과 거의 같아, 테두리 대신 아주 옅은 그림자로 떼어 놓는다(어두운 화면은 --card-sh:none) */
+.tabs,.chip,.note,.tile,.case,.mini,.hbtn,.explain,.thist-btn,.easybtn,.corec,.layer,.demo,.spsw,.hsum div,.hchart,.lcase,.lplay,.lscene,.praccase,.praccta,.pracpanel,.again,.altsim,.lnext button,.pen button,.ha button:not([aria-pressed="true"]),.sbtn,.seg{box-shadow:var(--card-sh)}
+.pracpanel,.tile,.case,.explain,.note,.lplay,.lintro,.demo{border-radius:18px}
+.hbtn{border-radius:999px;background:var(--surface)}
+.again{background:var(--surface)}
+/* ---------- 큐브 무대 ---------- */
+.stage{position:relative;height:var(--stage-h,280px);border-radius:28px;overflow:hidden;background:var(--stage-bg);user-select:none;-webkit-user-select:none;margin:0 0 14px}
+.stage.drag{cursor:grab;touch-action:none} /* 돌려 보기가 켜진 동안 큐브 판에서 시작한 터치는 페이지를 스크롤하지 않는다 */
+.st-sc{position:absolute;inset:0;perspective:900px}
+.st-cam{position:absolute;left:50%;top:var(--stage-cam-top,47%);width:0;height:0;transform-style:preserve-3d}
+.st-cb{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.st-fc{position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:var(--stage-plastic);border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.st-fc i{position:absolute;inset:3px;border-radius:6px}
+.st-floor{position:absolute;left:50%;bottom:7%;width:200px;height:30px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,var(--stage-floor),transparent)}
+#timerview{--stage-h:300px;--stage-cam-top:35%;--stage-res-b:76px}
+/* 시트 안 작은 큐브: 무대와 같은 모습, 크기만 작다 */
+.mstage.drag{cursor:grab;touch-action:none} /* 시트 안 작은 큐브도 손가락으로 돌려 볼 수 있고, 그 터치는 시트를 스크롤하거나 끌어내리지 않는다 */
+.mstage{position:relative;height:var(--ms-h,200px);border-radius:22px;overflow:hidden;background:var(--stage-bg);user-select:none;-webkit-user-select:none}
+#sh-fig .mstage{--ms-h:200px;margin:2px 0 10px}
+#sh-fig[hidden]{display:none}#finder{--stage-h:220px}#learnview{--stage-h:280px}
+/* ---------- 타이머: 무대 안 스크램블 ---------- */
+:root{--stage-fade:#EFEEEA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--stage-fade:#0E1013}}
+:root[data-theme="dark"]{--stage-fade:#0E1013}
+.tslot{position:relative}
+.scr-ov{position:absolute;left:0;right:0;top:0;height:var(--stage-h);z-index:5;pointer-events:none;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 14px 18px}
+.scr-ov::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(to bottom,transparent,var(--stage-fade) 70%);z-index:-1}
+.scr-top{display:flex;align-items:center;justify-content:space-between}
+.scr-lb{font-size:12px;font-weight:700;color:var(--muted)}
+.scr-new{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink);cursor:pointer;font-size:0}
+.scr-new svg{width:16px;height:16px}
+.scr-txt{margin:0 -6px 0 -10px;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;line-height:1.65;color:var(--ink);opacity:.82}
+.scr-txt .sg{display:inline-block;white-space:nowrap;margin:0 .3em}
+.scr-txt{transition:opacity var(--dur-2) var(--ease-out)}.scr-txt.fade{opacity:0} /* 새 스크램블: 이전 글자가 옅어진 뒤 바뀐다 */
+.stk{font-style:normal;opacity:.28;transition:opacity var(--dur-2) var(--ease-out)}.stk.on{opacity:1}
+.pracpanel{display:none;background:var(--surface);border-radius:18px;padding:10px 14px;margin:0 0 8px} /* 작은 화면에서도 숫자가 처음 화면에 보이게 여백을 줄인다 */
+body.prac .pracpanel{display:block}
+body.running .scr-new{pointer-events:none}
+body.prac #timerview{--stage-cam-top:42%}
+.pracpanel .pracalg{margin-top:8px;padding-top:8px}
+.pracpanel .scr-note:has(+.pracalg[hidden]){margin-bottom:0} /* 공식 칸이 없으면(Cross) 안내 줄이 판의 세로 가운데 */
+.stage.swap .st-sc{animation:fadeIn var(--dur-2) var(--ease-out)} /* 공식 찾기: 돌려서 가기엔 먼 경우로 바꿀 때 */
+/* ---------- 배치: 여백, 간격, 글줄. 세 탭이 같은 규칙을 쓰도록 마지막에 모아 앞 규칙을 덮는다 ----------
+   바깥 좌우 여백은 --gutter 하나, 판 사이 세로 간격은 --gap-s / --gap-m / --gap-l 세 단계만 쓴다.
+   떠 있는 하단 메뉴(높이 54px, 아래 12px) 위로 마지막 내용이 늘 --gap-l 이상 떨어지게 body 아래 여백에 메뉴 높이와 안전 영역을 넣는다 */
+:root{--gutter:16px;--gap-s:8px;--gap-m:14px;--gap-l:24px;--nav-h:54px;--nav-clear:calc(var(--nav-h) + 12px + var(--gap-l) + var(--gap-s) + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--nav-clear)}
+header{padding:12px var(--gutter) var(--gap-m)}
+.top{margin:0 0 var(--gap-m);min-height:36px}
+#learnview .top{margin:0}
+main{padding:var(--gap-m) var(--gutter) 0}
+#main{padding-top:0}
+#learn{padding:0 var(--gutter)}
+#timerview{padding:12px var(--gutter) 0;min-height:calc(var(--app-h,100svh) - var(--nav-clear-t) - env(safe-area-inset-top,0px))}
+/* 타이머는 맨 아래 내용이 하단 메뉴 위 12px까지 올라오면 된다(아래 여백 = 메뉴 아래 띄움 12px + 메뉴 높이 + 12px + 안전 영역). 화면 높이는 --app-h(처음 한 번과 너비가 바뀔 때만 잰 값)라 주소창이 접혀도 배치가 바뀌지 않는다 */
+:root{--nav-clear-t:calc(12px + var(--nav-h) + 12px + env(safe-area-inset-bottom,0px))}
+body:has(#timerview:not([hidden])){padding-bottom:var(--nav-clear-t)}
+body.running:has(#timerview:not([hidden])){padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))} /* 측정 중에는 하단 메뉴가 숨으므로 그 자리를 비워 두지 않는다: 문서가 화면 높이를 넘지 않게 */
+.thead{margin:0 0 var(--gap-m);min-height:36px}
+#finder>.stage-slot,#learnview>.stage-slot{max-width:560px;margin:0 auto;padding:0 var(--gutter)}
+.stage{margin:0 0 var(--gap-m)}
+#learnview{--stage-h:clamp(250px,calc(var(--app-h,100svh) - 500px),340px)} /* dvh는 스크롤하며 주소창이 접힐 때마다 바뀌어 큐브 판이 다시 그려진다. 처음 잰 높이(--app-h)를 쓴다 */
+/* 타이머 스크램블: 390px 이상에서는 두 줄(5수 묶음 셋 + 둘), 좁은 화면에서는 세 줄까지. 줄 수만큼 큐브 아래 자리를 비워 둔다 */
+.scr-ov{padding:12px 12px 12px var(--gutter)}
+.scr-txt{margin:0 -4px 0 -8px;font-size:12px;line-height:1.7}
+.scr-txt .sg{margin:0 .15em}
+#timerview{--stage-h:256px;--stage-res-b:38px}
+#timerview .st-floor{bottom:var(--stage-floor-b,7%)}
+#timerview .stage,#timerview .scr-ov{transition:height var(--dur-4) var(--ease-out),border-radius var(--dur-3) var(--ease-out)} /* 숫자를 옮기는 모션(.tcore, --dur-4)과 같은 시간과 곡선: 판이 줄고 느는 동안 숫자가 한 방향으로만 움직인다 */
+body.trun #t-result{height:0;margin-top:0;overflow:hidden} /* 측정 중에는 결과(이미 옅어짐)가 자리를 차지하지 않는다: 문서가 화면 높이를 넘지 않게 */
+.tstage.steps{transition:opacity var(--dur-2) var(--ease-out)}.tstage.steps.pre{opacity:0;transition:none} /* 구간 칩은 누를 때부터 자리를 잡아 두고(보이지 않게), 측정이 시작되면 그 자리에서 옅음에서 또렷함으로만 */
+#timerview.pdone .pracpanel{display:none}#timerview.pdone .tresult{margin-top:6px;gap:6px}#timerview.pdone .praccase{padding:8px;grid-template-columns:52px 1fr}#timerview.pdone .praccase svg{width:52px;height:52px}#timerview.pdone .tpad{margin:4px 0} /* 연습 결과: 방금 상황 카드가 안내와 공식을 대신한다 */
+.pa-card{overflow:auto;overscroll-behavior:contain} /* 화면에 맞춰 큐브 판이 줄고 늘 때 */
+#timerview.tmeasure{min-height:0} /* tFit이 내용의 원래 높이를 잴 때만 */
+@media (max-width:389px){#timerview{--stage-h:276px;--stage-res-b:70px}}
+/* 가이드 머리: 첫 화면은 "가이드"만, 단계 화면은 뒤로 단추(누르는 영역 44px)와 "N단계 - 이름"을 한 줄에 */
+.lhd{display:flex;align-items:center;justify-content:flex-start;gap:2px;min-width:0}
+.lhd h1{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lhd h1.st{font-size:clamp(16px,4.6vw,19px)}
+.lback{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;margin:-4px 0 -4px -12px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
+.lback svg{width:22px;height:22px}
+.lintro{margin:var(--gap-s) 0 var(--gap-m)}
+.lprin{margin:var(--gap-s) 0 0}
+.lhint{margin:var(--gap-s) 0 0}
+.lsub+.lprin{margin-top:14px}
+.lscene{padding:var(--gap-m)}
+.lstx{margin:0 2px var(--gap-m)}
+.ldots{margin:0 0 var(--gap-m)}
+.lskip{margin:var(--gap-s) auto 0}
+.lprev{margin:0 0 var(--gap-m)}
+.lplay{margin:var(--gap-m) 0 0}
+.lnext{margin:var(--gap-m) 0 0}
+.larrow svg{margin:0 auto var(--gap-m)}
+/* 주의할 점: 아이콘 20px, 간격 8px, 아이콘은 첫 줄 높이 가운데. 문장은 16px(일반 장면 문장 17px)로 짧은 주의는 한 줄, 두 줄이면 고르게 */
+.lwarn{gap:var(--gap-s);padding:12px 14px 12px 12px}
+.lstx.lwarn{font-size:16px;text-wrap:balance}
+.lwarn .wi{width:20px;height:20px;font-size:13px;margin-top:calc((16px * 1.65 - 20px) / 2)}
+/* 글줄: 본문은 끝줄에 한 낱말만 남지 않게(pretty), 장면 문장과 제목은 줄 길이를 고르게(balance). 버튼, 칩, 알약은 한 줄로 */
+p,li,.tx span,.hsec p,.note,.explain p,.reshint,.rotnote,.mapintro p,.lmove .tx{text-wrap:pretty}
+h1,h2,h3,h4,.lstx,.lkey p,.ltt,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance} /* 설명 문단(.ldesc, .lprev 문장, 용어 설명)에는 balance를 쓰지 않는다: 줄을 고르게 나누느라 오른쪽이 빈다 */
+.lsbtns button,.lbtns button,.lnext button,.lcont,.lskip,.btn,.pen button,.ha button,.thist-btn,.hmore,.hclear,.restart,.altbtns button,.pa-open,.pa-sim,.pa-hide,.close,.linkbtn,.seg button,.bnav button,.hbtn,.lprog i,.bpill,.newbest,.again,.easybtn,.simbtn,.lstep,.pracbar button,.sbtn{white-space:nowrap}
+.lsbtns button,.lbtns button,.lnext button{padding:0 6px;min-width:0}
+.lsbtns button{flex:1 0 auto;padding:0 12px}
+@media (max-width:374px){.lsbtns button,.lbtns button,.lnext button{font-size:13px}.lstep{font-size:14px}.larrow svg{width:96px;height:96px}}
+/* ---------- 글꼴: 숫자와 기호는 IBM Plex Mono 한 체계(굵기 500, 큰 시간만 600). 한글은 IBM Plex Sans KR(고정폭 글꼴에 한글이 섞이면 Sans KR로 이어진다) ----------
+   크기: 큰 시간(--m-xl) > 기록 시트 큰 숫자(--m-l) > 목록 숫자와 기록 줄 숫자(--m-m) > 스크램블(--m-s) > 공식 기호 칩(--m-xs) */
+:root{--mono:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,Menlo,Consolas,monospace;--m-xl:clamp(56px,20vw,96px);--m-l:22px;--m-m:16px;--m-s:12.5px;--m-xs:12px}
+.mono,.scr-txt,.thist-btn .tbest,.hsum b,.hrm .tm b,.mv b,.ch,.alg,.algbig,.pa-alg,.es-alg,.pc-alg,.corec .mono,.demo-time{font-family:var(--mono);font-weight:500}
+.ttime{font-size:var(--m-xl);font-weight:600}
+.hsum b{font-size:var(--m-l)}
+.hrm .tm b,.thist-btn .tbest{font-size:var(--m-m)}
+.scr-txt{font-size:var(--m-s)}
+.ch{font-size:var(--m-xs)}

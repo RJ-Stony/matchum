@@ -1,7 +1,12 @@
 // tests/guide-check.cjs — 큐브 무대 개편 확인. 실행 명령은 계획 문서 참고.
 const puppeteer = require('puppeteer');
 const FILE = process.env.APP_FILE || 'C:/Users/노준석/Desktop/match/index.html'; // 고치기 전 코드에 새 확인을 돌릴 때 APP_FILE로 바꾼다
-const URL = 'file:///' + FILE + '?v=' + Date.now();
+// 모듈은 file://로 열리지 않으므로 npm run build로 만든 dist를 127.0.0.1의 임의 포트로 직접 서빙해 연다
+const ROOT = require('path').join(require('path').dirname(FILE), 'dist');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const server = require('http').createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = require('path').join(ROOT, p);
+  require('fs').readFile(f, (e, b) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'content-type': TYPES[require('path').extname(f)] || 'application/octet-stream' }); s.end(b); }); });
+let URL;
 const SYM = /(^|[\s(])[RLUDFBxyz][2']?(?=[\s).,]|$)/m;
 const results = []; let page;
 async function check(name, fn) {
@@ -10,6 +15,7 @@ async function check(name, fn) {
   catch (e) { results.push([false, name, e.message]); }
 }
 (async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r)); URL = 'http://127.0.0.1:' + server.address().port + '/?v=' + Date.now();
   const browser = await puppeteer.launch({ headless: true, defaultViewport: { width: 390, height: 844, isMobile: true, hasTouch: true } });
   page = await browser.newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message));
@@ -230,7 +236,10 @@ async function check(name, fn) {
     return (a && b && c) || { a, b, c }; }));
 
   /* ---------- 모션 체계 ---------- */
-  const SRC = require('fs').readFileSync(FILE, 'utf8');
+  const SRC = (() => { const fs = require('fs'), path = require('path'), dir = path.dirname(FILE), rd = f => fs.readFileSync(path.join(dir, f), 'utf8'); // 소스 문구 확인: 마크업, 스타일(<style>로 감싸서), 스크립트를 원래 한 파일의 순서로 잇는다
+    const css = ['tokens', 'base', 'timer', 'guide', 'sheets', 'layout'].map(n => '<style>\n' + rd('src/styles/' + n + '.css') + '</style>');
+    const js = ['finder/data', 'cube/engine', 'cube/draw', 'sheets', 'finder/finder', 'cube/stage', 'guide/guide', 'timer/timer', 'main'].map(n => rd('src/' + n + '.js'));
+    return [rd('index.html'), ...css, ...js].join('\n'); })();
   await check('모션: cubic-bezier는 :root 토큰 정의에만 있음(토큰 밖 0개), 토큰 4종과 길이 4종', async () => {
     const outside = (SRC.replace(/--ease-(out|spring|in|io):cubic-bezier\([^)]*\)/g, '').match(/cubic-bezier\(/g) || []).length;
     const tok = await page.evaluate(() => { const c = getComputedStyle(document.documentElement); return ['--ease-out', '--ease-spring', '--ease-in', '--ease-io', '--dur-1', '--dur-2', '--dur-3', '--dur-4'].map(k => c.getPropertyValue(k).replace(/\s/g, '')); });
@@ -747,7 +756,7 @@ async function check(name, fn) {
     const r = { dead: dead.length === 0 || dead, key: !rest.includes('key="${i}"'), anim: !/const LP=\{[^}]*anim/.test(rest), focus: !/Stage\.view\(\.\.\.Stage\.VIEWS\[s\.side\]\);Stage\.focus\(null,0\)/.test(rest) };
     return Object.values(r).every(v => v === true) || r; });
   await check('manifest 설명이 meta description과 같은 세 기능(타이머, 원리로 배우는 가이드, 공식 찾기)', () => {
-    const m = JSON.parse(require('fs').readFileSync('C:/Users/노준석/Desktop/match/manifest.webmanifest', 'utf8')).description; return ['타이머', '원리로 배우는 가이드', '공식 찾기'].every(w => m.includes(w)) || m; });
+    const m = JSON.parse(require('fs').readFileSync('C:/Users/노준석/Desktop/match/public/manifest.webmanifest', 'utf8')).description; return ['타이머', '원리로 배우는 가이드', '공식 찾기'].every(w => m.includes(w)) || m; });
   await check('따라 하기 색(Task 16 0절): 재생 단추와 연습 따라 하기 단추는 잉크, 지금 동작은 하늘색(옅은 --hl-e 바탕, --ink 글자), 쨍한 초록 없음(밝은 화면, 어두운 화면)', () => page.evaluate(async () => {
     const wait = ms => new Promise(z => setTimeout(z, ms)), tok = n => { const d = document.createElement('i'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, out = {}, th0 = document.documentElement.getAttribute('data-theme');
     for (const th of ['light', 'dark']) { document.documentElement.dataset.theme = th; const r = {}, ink = tok('--ink'), pinkink = tok('--ink'), green = tok('--sG'), pinkBg = (() => { const d = document.createElement('i'); d.style.background = 'color-mix(in srgb,var(--hl-e) 34%,transparent)'; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })();
@@ -1121,9 +1130,9 @@ async function check(name, fn) {
     const sc = C.el.querySelector('.st-sc'), b = sc.getBoundingClientRect(), mk = (ty, dy = 0) => { const tc = new Touch({ identifier: 3, target: sc, clientX: b.left + 40, clientY: b.top + 40 + dy }); return new TouchEvent(ty, { bubbles: true, cancelable: true, touches: [tc], targetTouches: [tc], changedTouches: [tc] }); };
     r.ta = getComputedStyle(C.el).touchAction === 'none'; sc.dispatchEvent(mk('touchstart')); const mv = mk('touchmove', 40); sc.dispatchEvent(mv); r.prevent = mv.defaultPrevented && !document.getElementById('help-sheet').style.transform; sc.dispatchEvent(mk('touchend', 40));
     closeHelp(); showView('timer'); return Object.values(r).every(v => v === true) || r; }));
-  await check('17-5 회전 느낌: 시뮬레이션 한 동작 440~480ms(튕김 없는 io), 윗면 돌리기 420ms', () => page.evaluate(async () => {
-    const r = {}; for (const t of ['R', "R'", 'R2', 'U', 'x', 'M2']) r[t] = simDur(t) >= 420 && simDur(t) <= 480; r.src = /c\.turn\('U',420\)/.test(document.documentElement.innerHTML);
-    return Object.values(r).every(Boolean) || r; }));
+  await check('17-5 회전 느낌: 시뮬레이션 한 동작 440~480ms(튕김 없는 io), 윗면 돌리기 420ms', () => page.evaluate(async src => {
+    const r = {}; for (const t of ['R', "R'", 'R2', 'U', 'x', 'M2']) r[t] = simDur(t) >= 420 && simDur(t) <= 480; r.src = /c\.turn\('U',420\)/.test(src); // 소스 문구는 SRC(src 파일)에서
+    return Object.values(r).every(Boolean) || r; }, SRC));
   await check('17-7 들어갈 곳: 십자가는 네 곳을 보라색으로(지금 엣지가 들어갈 곳 하나는 진하게, 나머지 셋은 45%), 설명 문장', () => page.evaluate(async () => {
     const r = {}, HOME = ['0,-1,1', '1,-1,0', '0,-1,-1', '-1,-1,0'];
     for (const c of DATA.Cross) { const st = caseState(c.a, 0), f = crossCol(st), at = lookup(st), byP = {}; st.forEach(q => (byP[q.p.join()] = byP[q.p.join()] || []).push(q));
@@ -1387,15 +1396,15 @@ async function check(name, fn) {
     finally { await back18(); }
     return Object.values(out).every(v => v === true) || out; });
 
-  await check('18-6 마이크를 쓸 수 없을 때: "이 브라우저에서는 마이크를 사용할 수 없어요."를 분홍 글자(--pinkink), 작은 주의 아이콘, 굵기 600으로. 토스트는 "마이크를 사용할 수 없어서 소리로 감지를 껐어요"', () => page.evaluate(() => {
+  await check('18-6 마이크를 쓸 수 없을 때: "이 브라우저에서는 마이크를 사용할 수 없어요."를 분홍 글자(--pinkink), 작은 주의 아이콘, 굵기 600으로. 토스트는 "마이크를 사용할 수 없어서 소리로 감지를 껐어요"', () => page.evaluate(SRC => {
     const md = Object.getOwnPropertyDescriptor(Navigator.prototype, 'mediaDevices'); const r = {};
     try { Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true }); syncSplitPick(); const n = document.getElementById('sp-sound-n'), cs = getComputedStyle(n);
       const d = document.createElement('i'); d.style.color = 'var(--pinkink)'; document.body.appendChild(d); const pink = getComputedStyle(d).color; d.remove();
       r.text = n.textContent.trim() === '이 브라우저에서는 마이크를 사용할 수 없어요.'; r.pink = cs.color === pink; r.icon = !!n.querySelector('svg') && n.querySelector('svg').getBoundingClientRect().width <= 18; r.bold = cs.fontWeight === '600'; }
     finally { delete navigator.mediaDevices; if (md) Object.defineProperty(Navigator.prototype, 'mediaDevices', md); syncSplitPick(); }
     r.ok = document.getElementById('sp-sound-n').textContent === '처음 설정할 때 브라우저에서 마이크 사용을 확인해요.' || !window.isSecureContext;
-    const src = document.documentElement.outerHTML; r.toast = src.includes('마이크를 사용할 수 없어서 소리로 감지를 껐어요') && !src.includes('마이크를 쓸 수 없');
-    return Object.values(r).every(Boolean) || r; }));
+    const src = SRC; r.toast = src.includes('마이크를 사용할 수 없어서 소리로 감지를 껐어요') && !src.includes('마이크를 쓸 수 없'); // 소스 문구는 SRC(src 파일)에서
+    return Object.values(r).every(Boolean) || r; }, SRC));
 
   await check('18-7 설명 문단에는 text-wrap:balance가 없음(용어 설명, 가이드 설명 문단): 줄이 칸 너비를 채우고 낱말 중간에서 끊기지 않음. 제목과 장면 문장은 그대로 balance', async () => {
     const out = {};

@@ -1,0 +1,22 @@
+/* 색, 시간, 그림자 변수(:root)와 어두운 화면. 원래 한 파일의 순서를 그대로 지킨다(뒤의 규칙이 앞의 규칙을 이긴다) */
+:root{--mark:#ff2d87;--hl-c:#EC7FB0;--hl-e:#58B2E8;--pinkink:#A8316F;--hlink:#1D6496; /* 강조색은 하늘(--hl-e) 하나, 하늘 글자는 --hlink. 분홍(--hl-c, --pinkink)은 주의와 삭제에만. 공식 찾기 그림의 코너/엣지 구분 색은 그대로 */
+  --bg:#F6F5F2;--surface:#FFFFFF;--ink:#16191E;--muted:#5D6570;--line:#DEDCD7;--soft:#ECEBE7;--sheet:#F6F5F2;--card-sh:0 1px 2px rgba(20,25,30,.05);--nav-ind:#F6F5F2;--stage-end:#EFEEEA;--stage-bg:radial-gradient(120% 80% at 50% 30%,#FFFFFF 0,var(--stage-end) 72%);--stage-floor:rgba(20,25,30,.24);--stage-plastic:#15181C;
+  --accent:#FFD500;--accent-ink:#16191E;--slot:#8B5CF6;--off:#59606B;--f2l-u:#A9AFB8;--f2l-lo:#8E949E;--plastic:#1D2127;
+  --ease-out:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.3,1.4,.5,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-io:cubic-bezier(.65,0,.35,1);
+  --press:scale var(--dur-2) var(--ease-spring); /* 눌렀다 뗄 때 스프링으로 돌아옴 */
+  --dur-1:.16s;--dur-2:.26s;--dur-3:.4s;--dur-4:.6s; /* 모션 토큰: 들어오기와 위치 이동 / 눌러서 켜짐(스프링) / 나가기 / 화면 전환 */
+  --scrim:rgba(17,20,25,.3); /* 시트 가림막: 모든 시트가 같은 색 하나를 쓴다. 머리와 하단 메뉴 위로 옅게 덮는다 */
+  --sY:#FFD500;--sW:#FFFFFF;--sG:#009B48;--sB:#0046AD;--sO:#FF5800;--sR:#C41E3A;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--hlink:#8DCDF4;--stage-end:#0E1013;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,var(--stage-end) 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
+    --off:#8C939E;--f2l-u:#9AA1AB;--f2l-lo:#7F8691;--plastic:#6A717B;--card-sh:none;--nav-ind:#EEF1F4;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1114;--surface:#1A1D22;--ink:#EEF1F4;--muted:#9AA3AE;--line:#2C313A;--soft:#22262C;--sheet:#1F2329;--pinkink:#F2A6CB;--hlink:#8DCDF4;--stage-end:#0E1013;--stage-bg:radial-gradient(120% 70% at 50% 28%,#2A2F37 0,#15181C 55%,var(--stage-end) 100%);--stage-floor:rgba(0,0,0,.55);--stage-plastic:#0B0C0E;--scrim:rgba(0,0,0,.5);
+  --off:#8C939E;--f2l-u:#9AA1AB;--f2l-lo:#7F8691;--plastic:#6A717B;--card-sh:none;--nav-ind:#EEF1F4;color-scheme:dark;
+}
