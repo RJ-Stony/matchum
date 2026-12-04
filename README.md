@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.svg" width="88" alt="맞춤법 로고">
+  <img src="public/icon.svg" width="88" alt="맞춤법 로고">
 </p>
 
 <h1 align="center">맞춤법</h1>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="og.png" width="640" alt="맞춤법: 큐브에도 맞춤법이 있다">
+  <img src="public/og.png" width="640" alt="맞춤법: 큐브에도 맞춤법이 있다">
 </p>
 
 ## 무엇을 하나요
@@ -52,27 +52,21 @@
 
 ## 구성
 
-빌드 과정 없는 정적 페이지입니다.
+Vite로 빌드하는 정적 페이지입니다.
 
 ```
-index.html             앱 전체 (HTML, CSS, JS 한 파일)
-manifest.webmanifest   홈 화면 추가용 웹앱 정보
-icon.svg               로고 / 파비콘
-icon-192.png, icon-512.png, apple-touch-icon.png   홈 화면 아이콘
-og.png                 링크 공유 썸네일 (1200×630)
+index.html             마크업
+src/                   스크립트(main.js에서 시작)와 스타일(src/styles)
+public/                웹앱 정보(manifest.webmanifest), 로고와 홈 화면 아이콘, 링크 공유 썸네일(빌드 결과에 그대로 복사)
+tests/guide-check.cjs  화면과 동작 확인(빌드 결과 dist를 열어 확인)
 ```
 
 - 외부 요청은 Google Fonts(글꼴)뿐입니다.
 - 기록, 설정, 골라 둔 공식은 브라우저 localStorage에만 저장되고 서버로 보내지 않습니다. 브라우저 데이터를 지우면 기록도 함께 지워집니다.
 
-## 로컬에서 실행
+## 개발과 빌드
 
-`index.html`을 브라우저로 열면 바로 동작합니다. 홈 화면 추가(manifest)까지 확인하려면 간단한 서버로 여세요.
-
-```bash
-python -m http.server 8000
-```
-
-## 배포
-
-GitHub Pages로 배포합니다. `main` 브랜치 루트(`/`)를 그대로 서비스하므로, `main`에 푸시하면 1~2분 뒤 사이트에 반영됩니다.
+`npm install` 다음 `npm run dev`로 개발 서버를 엽니다.
+`npm run build`는 배포할 파일을 `dist/`에 만들고, `npm run preview`로 그 결과를 열어 봅니다.
+`npm test`는 빌드한 뒤 확인 스크립트를 실행합니다(puppeteer가 필요합니다).
+`main`에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 빌드해 GitHub Pages로 배포합니다.
