@@ -532,6 +532,7 @@ html{background:var(--bg)}
 .lbtns .lic svg{width:20px;height:20px}
 .lbtns .lpl{display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--hl-e);color:var(--accent-ink);cursor:pointer} /* 재생: 가운데 큰 하늘색 동그라미, 아이콘은 진한 글자색(두 화면 모두) */
 .lbtns .lpl svg{width:22px;height:22px}
+.lbtns .lic:first-child{width:36px;height:36px}.lbtns .lic:first-child svg{width:16px;height:16px}.lbtns::after{content:"";width:36px} /* 처음은 조금 작게, 오른쪽에 같은 너비 빈칸을 두어 재생이 한가운데 */
 .lbtns button:disabled{opacity:.35;cursor:default}
 .lnext{display:flex;gap:8px;margin:14px 0 0}.lnext button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
 .lscene{background:var(--surface);border-radius:18px;padding:14px;animation:rise var(--dur-2) var(--ease-out)}
@@ -1286,7 +1287,7 @@ function f2lAns(st){const byP={};for(const q of st)(byP[q.p.join()]=byP[q.p.join
   const cpos=cSlot?undefined:(C.p[2]===1?'F':'B')+(C.p[0]===1?'R':'L');
   const epos=eSlot?undefined:N([E.p[0],0,E.p[2]]);
   const wd=N(C.qs.find(q=>q.c==='D').n);
-  const diff=eSlot?(E.qs.find(q=>q.n[2]===1).c==='F'?'엣지 색이 맞는 방향이에요':'엣지 색이 반대 방향이에요'):(E.qs.find(q=>q.n[1]===1).c==='F'?'엣지의 위쪽 색 면이 앞면 색이에요':'엣지의 위쪽 색 면이 오른쪽 면 색이에요');
+  const diff=eSlot?(E.qs.find(q=>q.n[2]===1).c==='F'?'엣지 색이 맞는 방향이에요':'엣지의 색이 반대가 되어요'):(E.qs.find(q=>q.n[1]===1).c==='F'?'엣지의 위쪽 색 면이 앞면 색이에요':'엣지의 위쪽 색 면이 오른쪽 면 색이에요');
   return {loc,cpos,epos,wd,diff};}
 function f2lList(){if(!_f2l){_f2l=[];for(const c of DATA.F2L)for(const k of (c.loc==='D'?[0]:[0,1,2,3]))_f2l.push({...c,...f2lAns(caseState(c.a,k)),_k:k});}return _f2l;}
 function pool(upTo){const st=steps();return (tab==='F2L'?f2lList():DATA[tab]).filter(c=>st.every((s,i)=>i>=upTo||s.nofilter||ans[tab][s.key]===undefined||c[s.key]===ans[tab][s.key]));}
@@ -1529,12 +1530,12 @@ function simSeq(){return parse(fullAlg(cur.a,r)).map(m=>fmt([m]));}
 function simShow(){const c=simCube();if(!c||!sim.st)return;if(sim.i===0)c.show(sim.st,finderTint(tab,sim.st));else c.show(sim.st);}
 function simDur(tok){const {th}=moveInfo(tok);return (Math.abs(th)>2?480:440)/sim.speed;}
 /* 지금 동작을 말로: 가이드의 손동작 문장(moveKo)을 쓰고, 가이드에 없는 기호(두 줄, 가운데 줄, 큐브 전체 z, 앞으로 눕히기 x)만 따로 둔다 */
-const SIM_KO={r:['오른쪽 두 줄을 함께 위로 올려요','오른쪽 두 줄을 함께 아래로 내려요'],l:['왼쪽 두 줄을 함께 아래로 내려요','왼쪽 두 줄을 함께 위로 올려요'],
-  u:['위쪽 두 줄을 함께 왼쪽으로 돌려요','위쪽 두 줄을 함께 오른쪽으로 돌려요'],d:['아래쪽 두 줄을 함께 오른쪽으로 돌려요','아래쪽 두 줄을 함께 왼쪽으로 돌려요'],
-  f:['앞쪽 두 줄을 함께 시계 방향으로 돌려요','앞쪽 두 줄을 함께 시계 반대 방향으로 돌려요'],b:['뒤쪽 두 줄을 함께 (뒤에서 봤을 때) 시계 방향으로 돌려요','뒤쪽 두 줄을 함께 (뒤에서 봤을 때) 시계 반대 방향으로 돌려요'],
-  M:['세로 가운데 줄을 아래로 내려요','세로 가운데 줄을 위로 올려요'],E:['가로 가운데 줄을 오른쪽으로 돌려요','가로 가운데 줄을 왼쪽으로 돌려요'],S:['앞뒤 가운데 줄을 시계 방향으로 돌려요','앞뒤 가운데 줄을 시계 반대 방향으로 돌려요'],
-  x:['큐브를 통째로 뒤로 눕혀서 잡아요. 앞면이 위로 와요','큐브를 나 쪽으로 눕혀서 잡아요. 윗면이 나를 봐요'],z:['큐브를 통째로 시계 방향으로 돌려서 잡아요. 왼쪽 면이 위로 와요','큐브를 통째로 시계 반대 방향으로 돌려서 잡아요. 오른쪽 면이 위로 와요']};
-const SIM_KO2={r:'오른쪽 두 줄을 함께 두 번 돌려요',l:'왼쪽 두 줄을 함께 두 번 돌려요',u:'위쪽 두 줄을 함께 두 번 돌려요',d:'아래쪽 두 줄을 함께 두 번 돌려요',f:'앞쪽 두 줄을 함께 두 번 돌려요',b:'뒤쪽 두 줄을 함께 두 번 돌려요',M:'세로 가운데 줄을 두 번 돌려요',E:'가로 가운데 줄을 두 번 돌려요',S:'앞뒤 가운데 줄을 두 번 돌려요',z:'큐브를 통째로 반 바퀴 돌려서 잡아요'};
+const SIM_KO={r:['오른쪽의 두 줄을 함께 위로 올려요','오른쪽의 두 줄을 함께 아래로 내려요'],l:['왼쪽의 두 줄을 함께 아래로 내려요','왼쪽의 두 줄을 함께 위로 올려요'],
+  u:['위쪽의 두 줄을 함께 왼쪽으로 돌려요','위쪽의 두 줄을 함께 오른쪽으로 돌려요'],d:['아래쪽의 두 줄을 함께 오른쪽으로 돌려요','아래쪽의 두 줄을 함께 왼쪽으로 돌려요'],
+  f:['앞쪽의 두 줄을 함께 시계 방향으로 돌려요','앞쪽의 두 줄을 함께 시계 반대 방향으로 돌려요'],b:['뒤쪽의 두 줄을 함께 (뒤에서 봤을 때) 시계 방향으로 돌려요','뒤쪽의 두 줄을 함께 (뒤에서 봤을 때) 시계 반대 방향으로 돌려요'],
+  M:['세로의 가운데 줄을 아래로 내려요','세로의 가운데 줄을 위로 올려요'],E:['가로의 가운데 줄을 오른쪽으로 돌려요','가로의 가운데 줄을 왼쪽으로 돌려요'],S:['앞뒤의 가운데 줄을 시계 방향으로 돌려요','앞뒤의 가운데 줄을 시계 반대 방향으로 돌려요'],
+  x:['큐브를 통째로 뒤로 눕히면 앞면이 위로 가게 돼요','큐브를 통째로 앞으로 눕히면 윗면이 앞으로 가게 돼요'],z:['큐브를 통째로 시계 방향으로 돌리면 왼쪽 면이 위로 가게 돼요','큐브를 통째로 시계 반대 방향으로 돌리면 오른쪽 면이 위로 가게 돼요']};
+const SIM_KO2={r:'오른쪽의 두 줄을 함께 두 번 돌려요',l:'왼쪽의 두 줄을 함께 두 번 돌려요',u:'위쪽의 두 줄을 함께 두 번 돌려요',d:'아래쪽의 두 줄을 함께 두 번 돌려요',f:'앞쪽의 두 줄을 함께 두 번 돌려요',b:'뒤쪽의 두 줄을 함께 두 번 돌려요',M:'세로의 가운데 줄을 두 번 돌려요',E:'가로의 가운데 줄을 두 번 돌려요',S:'앞뒤의 가운데 줄을 두 번 돌려요',z:'큐브를 통째로 반 바퀴 돌려서 잡아요'};
 function simKo(t){const b=t[0];if(SIM_KO[b])return t.endsWith('2')?(SIM_KO2[b]||moveKo(t)):SIM_KO[b][t.endsWith("'")?1:0];return moveKo(t);}
 /* 동작마다 카메라: 오른쪽 면, 윗면, 앞면, 아랫면과 큐브 전체(x, y, z)는 그 상황의 기본 각도. 왼쪽 면은 왼쪽에서 본 각도.
    뒷면은 뒤로 돌아가지 않고 앞면을 앞에 둔 채 카메라를 위로(아래에서 보는 상황이면 더 아래로) 올려, 뒷면 층이 윗면과 오른쪽 면에서 도는 것이 보이게.
