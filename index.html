@@ -540,7 +540,9 @@ html{background:var(--bg)}
 .lbtns .lpl svg{width:22px;height:22px}
 .lbtns .lic:first-child{width:36px;height:36px}.lbtns .lic:first-child svg{width:16px;height:16px}.lbtns::after{content:"";width:36px} /* 처음은 조금 작게, 오른쪽에 같은 너비 빈칸을 두어 재생이 한가운데 */
 .lbtns button:disabled{opacity:.35;cursor:default}
-.lplay.done .lmove,.lplay.done .lprog,.lplay.done .lbtns,.lplay.done+.lskip{display:none} /* 끝낸 모습: 체크와 완료, 다음 할 일만 */
+.lplay.done .lmove,.lplay.done .lprog,.lplay.done .lbtns,.lplay.done .ldesc,.lplay.done+.lskip{display:none}
+.lpick{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out)}.lpick>div{min-height:0;overflow:hidden;margin:0 -6px;padding:0 6px 6px}
+.lpick.shut{grid-template-rows:0fr;opacity:0}.lpick.shut>div{padding-bottom:0}.lpick.shut+.lplay{margin-top:0} /* 끝내면 순서 칩과 상황 카드를 접는다(--dur-2) */ /* 끝낸 모습: 체크와 완료, 다음 할 일만 */
 .ldone{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 0}
 .ldck{width:56px;height:56px;border-radius:50%;background:var(--hl-e);color:var(--accent-ink);display:grid;place-items:center}
 .ldck svg{width:30px;height:30px}.ldck path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
@@ -563,8 +565,9 @@ html{background:var(--bg)}
 .lsbtns{display:flex;gap:6px}.lsbtns button{flex:1;height:46px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
 .lsbtns{align-items:center;justify-content:space-between}.lsbtns .lsic{flex:none;width:44px;height:44px;border-radius:50%;background:transparent;display:grid;place-items:center;padding:0}.lsbtns .lsic svg{width:20px;height:20px} /* 이전, 다음: 따라 하기 단추 줄과 같은 44px 면 없는 화살표 */
 .lsbtns .lsag{display:inline-flex;align-items:center;justify-content:center;gap:6px}.lsbtns .lsag svg{width:17px;height:17px}
-.lph{color:var(--ink);transition:color var(--dur-2) var(--ease-out)}.lph.wait{color:color-mix(in srgb,var(--ink) 25%,transparent)} /* 차례가 오지 않은 구절은 자리만 차지하고 옅게. opacity가 아니라 글자 색으로 옅게 한다(줄 안 글자에 opacity를 걸면 폰에서 또렷해지는 순간 색이 튀었다) */
-.lstx b{font-weight:700}.lwarn .wk{color:var(--pinkink);font-weight:700} /* 주의 장면의 핵심 구절: 굵은 분홍 글자(형광펜 없음) */
+@property --hsc{syntax:'<color>';inherits:false;initial-value:transparent}
+.lph .hl{transition:background-size var(--dur-3) var(--ease-out)} /* 구절이 차례로 나오는 장면: 글자는 처음부터 모두 또렷하고, 구절의 동작이 시작될 때 형광펜이 왼쪽에서 오른쪽으로(--dur-3) */
+.hl.hs{--hsc:color-mix(in srgb,var(--hl-e) 25%,transparent);background-image:linear-gradient(transparent 58%,var(--hsc) 58%);transition:background-size var(--dur-3) var(--ease-out),--hsc var(--dur-2) var(--ease-out)}.hl.hs.gone{--hsc:transparent}@media (prefers-reduced-motion: reduce){.lph .hl,.hl.hs{transition:none}} /* 굵지 않은 구절: 동작이 도는 동안만 옅은 형광펜(절반 진하기), 끝나면 --dur-2로 사라짐 */.lstx b{font-weight:700}.lwarn .wk{color:var(--pinkink);font-weight:700} /* 주의 장면의 핵심 구절: 굵은 분홍 글자(형광펜 없음) */
 .st-fc i.mk{box-shadow:0 0 0 3px var(--hl-c)}.st-fc i.mh{outline:4px dashed var(--hl-c);outline-offset:-3px} /* 주의 장면: 잘못 놓이는 스티커에 분홍 테두리 */
 .st-fc i.mx::before,.st-fc i.mx::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:5px;margin:-2.5px 0 0 -13px;border-radius:3px;background:var(--hl-c);box-shadow:0 0 0 1.5px var(--stage-plastic);rotate:45deg}
 .st-fc i.mx::after{rotate:-45deg}
@@ -1272,7 +1275,7 @@ function steps(){
   if(tab==='OLL')return [
     {key:'shape',short:'모양',title:'노란 면은 어떤 모양을 하고 있나요?',note:'윗면의 구석 칸은 빼고, 센터와 그 위, 아래, 왼쪽, 오른쪽 칸만 봐요.',
      opts:()=>[['dot','점 모양이에요'],['L','ㄱ자 모양이에요'],['line','일자 모양이에요'],['cross','십자가 모양이에요']].map(([v,l])=>({v,l,icon:gridIcon(SHAPE_CELLS[v])}))},
-    {key:'corners',short:'구석',title:'구석이 노란 칸은 몇 개인가요?',note:'구석 칸은 윗면의 네 귀퉁이 칸이에요.',
+    {key:'corners',short:'구석',title:'구석이 노란 칸은 몇 개인가요?',note:'구석 칸은 윗면의 네 모서리 칸이에요.',
      opts:()=>[0,1,2,4].map(v=>({v,l:v+'개',icon:gridIcon([...SHAPE_CELLS[a.shape||'dot'],...CORNER_CELLS[v]])}))}];
   return [
     {key:'hl',short:'양쪽 끝',title:'양쪽 끝 칸이 같은 색인 곳은 몇 군데인가요?',note:'윗면 둘레의 네 옆면에서, 3층 세 칸 중 양쪽 끝 두 칸의 색을 비교해요. 가운데 엣지는 상관 없어요. 그림에서 분홍 테두리가 양쪽 끝 칸 색이 같은 곳이에요.',
@@ -1780,12 +1783,12 @@ function makeStage(o={}){
       const m=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)m.push((R[i][j]*(i===1?-1:1)*(j===1?-1:1)).toFixed(4));
       q.c.style.transform=`matrix3d(${m[0]},${m[1]},${m[2]},0,${m[3]},${m[4]},${m[5]},0,${m[6]},${m[7]},${m[8]},0,${(t[0]*k).toFixed(2)},${(-t[1]*k).toFixed(2)},${(t[2]*k).toFixed(2)},1)`;
       for(const f of q.faces){const w=mv(R,f.n),v=mv(V,[w[0],-w[1],w[2]]);if(v[2]<-.15)continue; // 뒤를 보는 면은 보이지 않으니 건너뛴다(다시 앞으로 오면 값이 달라 새로 쓴다)
-        const d=Math.max(0,v[0]*L[0]+v[1]*L[1]+v[2]*L[2]),br=(.42+.78*d+.25*Math.pow(d,12))*(1-q.sh),fl=`brightness(${(f.g?Math.min(1,br):br).toFixed(3)})`+(q.dim>.01?` grayscale(${q.dim.toFixed(2)})`:''),op=(1-.6*q.dim).toFixed(2);
+        const d=Math.max(0,v[0]*L[0]+v[1]*L[1]+v[2]*L[2]),br=(.42+.78*d+.25*Math.pow(d,12))*(1-q.sh),fl=`brightness(${(f.g?Math.min(1,br):f.w&&br<1?1-(1-br)*.45:br).toFixed(3)})`+(q.dim>.01?` grayscale(${q.dim.toFixed(2)})`:''),op=(1-.6*q.dim).toFixed(2);
         if(f.fl!==fl){f.fl=fl;f.d.style.filter=fl;nW++;}if(f.op!==op){f.op=op;f.d.style.opacity=op;nW++;}}}
     {const [ft,fdy]=fitCam(V,pts);cam.style.transform=`translateY(${fdy.toFixed(2)}px) scale(${(cs*ft).toFixed(4)}) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;}
     floor.style.transform=`scale(${(1+mx*.8).toFixed(3)},${(1+mx*.3).toFixed(3)})`;floor.style.opacity=(1-mx*.5).toFixed(2);}
   function paint(){const at=lookup(st);if(tint&&tint.prep)tint.prep(st); // 색칠 함수가 지금 상태로 다시 셈한다(돌리는 도중 조각 색이 엇갈리지 않게)
-    for(const q of cubies)for(const f of q.faces)if(f.i){const c=at(q.p,f.n),bg=c?(tint?tint(q.p,f.n,c):COL[c]):'transparent',g=/f2l-|--off/.test(bg);f.i.style.background=bg;if(g!==!!f.g){f.g=g;f.fl=null;}}} // 회색 칸(g)은 조명으로 밝아지지 않게(흰 스티커와 헷갈리지 않게)
+    for(const q of cubies)for(const f of q.faces)if(f.i){const c=at(q.p,f.n),bg=c?(tint?tint(q.p,f.n,c):COL[c]):'transparent',g=/f2l-|--off/.test(bg),w=bg===COL.D;f.i.style.background=bg;if(g!==!!f.g||w!==!!f.w){f.g=g;f.w=w;f.fl=null;}}} // 회색 칸(g)은 조명으로 밝아지지 않게(흰 스티커와 헷갈리지 않게), 흰 칸(w)은 그늘을 약하게(그늘진 면에서도 흰색으로 읽히게)
   let fgen=0;
   let tws=0; // 지금 도는 tween 수: 자동 회전은 tween이 이미 그리는 프레임에는 따로 그리지 않는다(한 프레임에 두 번 그리지 않게)
   const tween=(ms,fn,g)=>new Promise(res=>{if(reduce()||!ms){fn(1);render();res(true);return;}const t0=performance.now();tws++;
@@ -1798,7 +1801,7 @@ function makeStage(o={}){
   const up=()=>{dr=null;};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
   let tch=false;sc.addEventListener('touchstart',()=>{tch=dragOn;},{passive:true});sc.addEventListener('touchmove',e=>{if(tch&&e.cancelable)e.preventDefault();},{passive:false}); // iOS Safari는 touch-action만으로는 스크롤을 다 막지 못한다
   const setSt=(s,t,key)=>{cubies.forEach(q=>{q.dim=0;q.lift=0;q.sh=0;q.Q=null;});st=clone(s);tint=t||null;tkey=key||null;API.mark(null);paint();};
-  const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[58,-38],HI:[-40,-38],FD:[24,-38],LD:[24,40]}, // FD, LD: 앞쪽 아래에서 오른쪽 면이나 왼쪽 면과 아랫면이 함께 보이게(주의 장면) // HI: 기본(RU)보다 조금 위. 윗면과 앞면, 오른쪽 면의 3층이 함께 보인다(PLL)
+  const API={el,VIEWS:{RU:[-26,-38],R:[-12,-46],L:[-12,46],TOP:[-62,-30],DOWN:[58,-38],HI:[-40,-38],FD:[24,-38],LD:[24,40],RR:[-16,-72]}, // RR: 빛이 왼쪽에서 와서 오른쪽 면이 늘 가장 어두우므로, 오른쪽 면이 가장 어둡지 않게 오른쪽으로 더 돌린 각도. FD, LD: 앞쪽 아래에서 오른쪽 면이나 왼쪽 면과 아랫면이 함께 보이게(주의 장면) // HI: 기본(RU)보다 조금 위. 윗면과 앞면, 오른쪽 면의 3층이 함께 보인다(PLL)
     mount(slot){if(slot&&el.parentNode!==slot)slot.appendChild(el);measure();render();},
     measure(){measure();render();},
     show(s,t,key){gen++;fgen++;setSt(s,t,key);render();},
@@ -1851,6 +1854,7 @@ function makeStage(o={}){
     fit(dy,k){sc.style.transition=reduce()?'none':'transform var(--dur-2) var(--ease-out)';sc.style.transform=(dy||k!==1)?`translateY(${dy}px) scale(${k})`:'';}, // 시트가 아래를 덮을 때 큐브를 보이는 영역 안으로 옮기고 줄인다
     drag(on){dragOn=on;el.classList.toggle('drag',on);},
     _cam:()=>[cx,cy],
+    _face(p,n){const q=cubies.find(c=>c.p.join()===p.join()),f=q&&q.faces.find(f=>f.n.join()===n.join());return f&&f.i?{i:f.i,d:f.d}:null;}, // 확인용: 자리 p의 n 쪽 스티커
     _writes:()=>nW,
     _scatter(e,c){cubies.forEach(q=>{q.ax=unit();q.ex=e*(.7+.6*Math.abs(q.ax[1]));q.spin=RA(q.ax,2.3);});cs=c;render();}, // 확인용: 흩어진 정도를 직접 정한다
     _rest(){cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;render();},
@@ -1913,7 +1917,7 @@ function moveKo(t){const b=t[0];if(t.endsWith('2'))return b==='y'?'큐브를 통
 let learnStep=null,learnCase=0,learnLast=0,learnMax=0;
 try{learnLast=+localStorage.getItem('cube-learn')||0;learnMax=+localStorage.getItem('cube-learn-max')||0;}catch(e){}
 learnMax=Math.max(learnMax,learnLast);
-const LP={toks:[],grp:[],i:0,st:null,start:null,timer:0,playing:false};
+const LP={toks:[],grp:[],i:0,st:null,start:null,timer:0,playing:false,pick:false}; // pick: 끝낸 뒤 "다른 상황"으로 상황 카드를 다시 펼침
 function learnToks(c){const toks=[],grp=[];c.g.forEach(([t,m],gi)=>m.split(' ').filter(Boolean).forEach(x=>{toks.push(x);grp.push(gi);}));return {toks,grp};}
 function learnStart(c){const {toks}=learnToks(c);return apply(solved(),invert(toks.join(' ')));} // 돌려 잡기가 섞인 경우가 있어 방향을 바꾸지 않는다
 /* 단계마다 지금 중요한 조각만 색을 보여 주고 나머지는 회색으로. prep(state)로 지금 상태를 다시 읽는다(위에 있는 큐브는 칠할 때마다 부른다) */
@@ -1955,29 +1959,31 @@ const SC={
     {full:'U U F2',m:'U',t:'맞춰야 할 엣지를 찾았다면,\n먼저 **들어갈 곳의 가까이로** 가져와요.',side:'RU'},
     {full:'U U F2',pre:'U',m:'U F2',mp:['U','F2'],t:'흰색과 초록색에 해당하는 엣지는\n**초록색 센터와 색을 맞추고**| 내려요.',side:'RU'},
     {full:"U' R' F R",m:'',t:'**흰색이 옆면에 놓인** 엣지는\n그대로 내려도 흰색이 옆면에 남아요.',warn:true,side:'FD',bad:{c:'DF',f:'D',w:['F2']}},
-    {full:"U' R' F R",pre:"U'",m:"R' F R",mp:["R'",'F','R'],t:'그래서 **2층으로 내리고,**| **돌려서 넣고,**| **되돌려요.**',side:'R'}],
+    {full:"U' R' F R",m:"U' R' F R",mp:["U' R'",'F','R'],t:'그래서 **2층으로 내리고,**| **돌려서 넣고,**| **되돌려요.**',side:'R'}],
  2:[{full:"F R' F' R",m:'F',t:'코너의 흰색이 오른쪽 면에 놓였을 때\n앞면을 돌리면 **코너가 들어갈 곳으로 내려가요.**',side:'R'},
     {full:"F R' F' R",pre:'F',m:'',t:'그런데 그 면의 **흰색 엣지가 밀려나요.**',warn:true,side:'LD',bad:{c:'DF',f:'D',w:['F'],back:true}},
     {full:"F R' F' R",pre:'F',m:"R' F' R",mp:["R'","F'",'R'],t:'앞면을 그냥 되돌리면 코너도 함께 나와요.\n그래서 코너를 **오른쪽 면으로 치워 두고,**| **엣지를 되돌린 다음,**| **코너도 되돌려요.**',side:'R'},
     {full:C2U,m:'',t:'흰색이 윗면에 놓이면,\n어느 쪽으로 내려도\n**아랫면으로 가지 않아요.**',warn:true,side:'RU',bad:{c:'DFR',f:'D',w:["R'",'F'],cam:'FD'}},
-    {full:C2U,m:"U' F' U2 F",mp:["U' F' U2",'F'],t:'윗면만 돌려서는 흰색이 계속 윗면에 남아요.\n그래서 코너를 **앞면에 실은 다음,**| 앞면을 되돌리면 **흰색이 오른쪽 면에 놓여요.**',side:'RU'}],
+    {full:C2U,m:"U'",t:'윗면만 돌려서는\n**흰색이 계속 윗면에 남아요.**',side:'RU'},
+    {full:C2U,pre:"U'",m:"F' U2 F",mp:["F' U2",'F'],t:'그래서 코너를 **앞면에 실은 다음,**|\n앞면을 되돌리면\n**흰색이 오른쪽 면에 놓여요.**',side:'RU',endSide:'RR'}],
  3:[{full:F2,m:'',t:'2층 자리로는\n**엣지만 따로 내려보낼 길이 없어요.**',side:'RU',cue:{k:2,c:'U',not:true}},
     {full:F2,m:"U R U' R'",mp:['U','R',"U' R'"],t:'그래서 엣지를 잠깐 비켜 두고,| **이미 넣은 코너를 꺼내**| 엣지와 **붙여 둬요.**',side:'RU'},
     {full:F2,pre:"U R U' R'",m:"F R' F' R",t:'2단계와 같은 동작으로 **엣지도 따라 들어가요.**',side:'RU'}],
  4:[{full:LA[4]+' '+LA[4],m:LA[4],t:'윗면이 점, 일자, ㄱ자 모양이면\n**같은 동작으로 한 단계씩** 십자가에 가까워져요.',side:'TOP'},
     {full:LA[4],m:'',t:'노란색 엣지 **하나만**\n노란색이 윗면에 놓이도록 할 수는 없어요.',warn:true,side:'TOP',bad:{k:2,f:'U',x:false}},
-    {full:LA[4],m:"F U R U' R'",mp:['F',"U R U' R'"],t:'앞면을 돌리면 **앞쪽 엣지가 2층으로 내려가요.**|\n그사이 윗면과 오른쪽 면을 돌렸다 되돌려\n**오른쪽 엣지를 대신 2층에 넣어 둬요.**',side:'RU'},
+    {full:LA[4],m:"F U R U' R'",mp:['F',"U R U' R'"],t:'앞면을 돌려 **앞쪽 엣지를 내리고,**|\n그사이 **오른쪽 엣지를\n대신 2층에 넣어 둬요.**',side:'RU'},
     {full:LA[4],pre:"F U R U' R'",m:"F'",t:'되돌리면 **노란색 엣지 두 개의\n노란색이 함께 윗면으로 올라와요.**',side:'TOP'},
     {full:LA[4],m:'',t:'ㄱ자를 뒤쪽과 왼쪽에 두는 건,\n**노란색이 올라오는 두 엣지가\n앞쪽과 오른쪽이라서**예요.',side:'TOP',cue:{k:2,c:'U'}}],
  5:[{full:LA[5],m:"R'",t:'오른쪽 면을 내리면\n노란색 엣지 하나가 **2층으로 잠깐 내려가요.**',side:'RU'},
     {full:LA[5],pre:"R'",m:"U' R U' R'",mp:["U'","R U' R'"],t:'내려가 있는 동안 **윗면을 돌려 두면,**|\n올렸다 다시 내릴 때마다\n**다른 노란색 엣지가 내려가요.**',side:'RU'},
     {full:LA[5],pre:"R' U' R U' R'",m:'U2 R',t:'그래서 한 번씩 내려갔던\n**노란색 엣지 셋만 한 칸씩** 자리를 바꿔요.',side:'TOP',arrows:'e'}],
  6:[{full:LA[6],m:"R'",t:'오른쪽 면을 내려 **앞면의 오른쪽 코너를\n아래로 치워 두면,**\n그 자리에 다른 코너를 넣을 수 있어요.',side:'RU'},
-    {full:LA[6],pre:"R'",m:"F' L' F R F' L F",mp:["F' L' F",'R',"F' L F"],t:'앞면과 왼쪽 면을 돌려\n**다른 코너를 그 자리에 넣고,**|\n치워 둔 코너를 되돌린 다음,|\n**앞면과 왼쪽 면도 되돌려요.**',side:'RU'},
-    {full:LA[6],m:LA[6],t:'치워 둔 사이 다른 코너가 그 자리를 거쳐 가서,\n되돌아올 때 **코너들의 노란색이\n다른 면으로 옮겨 가요.**\n뒷면의 왼쪽 코너만 그대로예요.',side:'TOP'}],
+    {full:LA[6],pre:"R'",m:"F' L' F R F' L F",mp:["F' L' F",'R',"F' L F"],t:'**다른 코너를 그 자리에 넣고,**|\n치워 둔 코너를 되돌린 다음,|\n**앞면과 왼쪽 면도 되돌려요.**',side:'RU'},
+    {full:LA[6],m:LA[6],t:'되돌아올 때 **코너들의 노란색이\n다른 면으로 옮겨 가요.**\n뒷면의 왼쪽 코너만 그대로예요.',side:'TOP'}],
  7:[{full:F7S,m:"x' R2",mp:["x'",'R2'],t:'큐브를 눕혀서 잡고\n|오른쪽 면을 두 번 돌리면,\n**바꿀 코너들이 한쪽에 모여요.**',side:'RU'},
-    {full:F7S,pre:"x' R2",m:"U2 R D R' U2 R D' R'",mp:['U2',"R D R'",'U2',"R D' R'"],t:'윗면을 두 번 돌려 **코너 하나를 치워 두고,**|\n그 자리에 **아래 코너를 넣어요.**|\n윗면을 되돌린 다음|\n**넣은 동작도 되돌리면,**\n치워 둔 사이 바뀐 코너 셋만 자리를 바꿔요.',side:'RU'},
-    {full:F7S,pre:"x' R2 U2 R D R' U2 R D' R'",m:'R2 x',mp:['R2','x'],t:'처음에 두 번 돌린\n오른쪽 면을 되돌리고|\n세워서 잡으면 **노란색 코너 셋만** 자리를 바꿔요.',side:'RU',arrows:'c'}]};
+    {full:F7S,pre:"x' R2",m:"U2 R D R'",mp:['U2',"R D R'"],t:'윗면을 두 번 돌려 **코너 하나를 치워 두고,**|\n그 자리에 **아래 코너를 넣어요.**',side:'RU'},
+    {full:F7S,pre:"x' R2 U2 R D R'",m:"U2 R D' R'",mp:['U2',"R D' R'"],t:'윗면을 되돌린 다음| **넣은 동작도 되돌리면,**\n치워 둔 사이 바뀐 코너 셋만 자리를 바꿔요.',side:'RU'},
+    {full:F7S,pre:"x' R2 U2 R D R' U2 R D' R'",m:'R2 x',mp:['R2','x'],t:'오른쪽 면을 다시 두 번 돌리고|\n세워서 잡으면\n**노란색 코너 셋만** 자리를 바꿔요.',side:'RU',arrows:'c'}]};
 const SC_PREV={3:[2,'2단계에서 코너를 넣던 동작이에요'],7:[6,'6단계에서 노란색 코너를 윗면으로 올리던 동작이에요']};
 const KEY_LINE='움직인 건 꼭 되돌려요. 되돌리기 전에 하나만 바꿔 두면, 바꾼 곳만 달라져요.',KEY_AFTER=4;
 const tk=a=>a.split(' ').filter(Boolean);
@@ -1986,7 +1992,7 @@ function restOf(s){return tk(s.full).slice(tk(s.pre||'').length+tk(s.m).length).
 function scPhrases(s){return s.t.split('|');}
 /* 문장 그리기: **구절** = 굵은 글자 + 하늘색 형광펜(주의 장면은 굵은 분홍 글자), \n = 줄바꿈, | = 구절 나눔(구절마다 동작이 있으면 차례가 오기 전까지 옅게) */
 function scText(s){const ps=scPhrases(s),seq=!!(s.mp&&ps.length>1);
-  return ps.map((p,i)=>`<span class="lph${seq?' wait':''}" data-i="${i}">${p.replace(/\*\*([\s\S]+?)\*\*/g,s.warn?'<b class="wk">$1</b>':'<mark class="hl"><b>$1</b></mark>').replace(/\n/g,'<br>')}</span>`).join('');}
+  return ps.map((p,i)=>`<span class="lph" data-i="${i}">${(seq&&!p.includes('**')?'<mark class="hl hs">'+p+'</mark>':p).replace(/\*\*([\s\S]+?)\*\*/g,s.warn?'<b class="wk">$1</b>':'<mark class="hl"><b>$1</b></mark>').replace(/\n/g,'<br>')}</span>`).join('');}
 function scTint(s,st){return s.plain?null:learnTint(learnStep,st);}
 function learnSceneCount(step){return SC[step].length+(step===KEY_AFTER?1:0);}
 let learnScene=0,miniStop=null;
@@ -2031,12 +2037,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    again(다시 확인)이면 처음 모습부터 다시 */
 async function scPlay(again){const s=SC[learnStep]?.[learnScene];if(!s)return;const my=++scTok,live=()=>my===scTok&&view==='learn'&&SC[learnStep]?.[learnScene]===s;
   const st=scStart(s),end=apply(clone(st),s.m),ph=[...document.querySelectorAll('.lscene .lph')],marks=el=>[...(el||document.querySelector('.lscene')||document).querySelectorAll('.hl')];
-  const fin=()=>{ph.forEach(p=>p.classList.remove('wait'));marks().forEach(m=>m.classList.add('on'));if(s.arrows&&$('larrow'))$('larrow').innerHTML=swapArrows(apply(solved(),invert(s.full)),solved(),s.arrows);
+  const fin=()=>{marks().forEach(m=>m.classList.toggle('on',!m.classList.contains('hs')));if(s.arrows&&$('larrow'))$('larrow').innerHTML=swapArrows(apply(solved(),invert(s.full)),solved(),s.arrows);
     if(s.focus)Stage.focus(SC_FOCUS[s.focus]);else if(s.cue)Stage.focus(scCue(s.cue,Stage.state()),500,0);};
-  marks().forEach(m=>m.classList.remove('on'));Stage.mark(null);
-  if(reduceM()){const b=s.bad;let fs=end;if(b&&b.c&&!b.back)fs=apply(clone(st),b.w[0]);Stage.show(fs,scTint(s,fs),'s'+learnStep+(s.plain?'p':''));Stage.view(...Stage.VIEWS[b&&b.c&&b.cam||s.side],0);
+  marks().forEach(m=>m.classList.remove('on','gone'));Stage.mark(null);
+  if(reduceM()){const b=s.bad;let fs=end;if(b&&b.c&&!b.back)fs=apply(clone(st),b.w[0]);Stage.show(fs,scTint(s,fs),'s'+learnStep+(s.plain?'p':''));Stage.view(...Stage.VIEWS[b&&b.c&&b.cam||s.endSide||s.side],0);
     if(b)Stage.mark(b.c?warnMarks(b,fs,true):scBad(b,end).all);fin();return;}
-  if(again)ph.forEach((p,i)=>p.classList.toggle('wait',!!(s.mp&&ph.length>1)));
   const faded=await Stage.swap(st,scTint(s,st),'s'+learnStep+(s.plain?'p':''),Stage.VIEWS[s.side],again);if(!live())return;
   await wait(faded?260:420);if(!live())return;
   if(s.focus){fin();return;}
@@ -2053,9 +2058,10 @@ async function scPlay(again){const s=SC[learnStep]?.[learnScene];if(!s)return;co
       Stage.mark(null);const back=[Stage.turn(invert(w),460)];if(b.cam)back.push(Stage.view(...Stage.VIEWS[s.side],460));if((await Promise.all(back)).includes(false)||!live())return;
       if(i<b.w.length-1){await wait(360);if(!live())return;}}
     {const q=pieceAt(Stage.state(),b.c);Stage.mark(q.s.map(z=>({p:q.p,n:z.n})));}return;}
-  if(s.mp&&ph.length>1){for(let i=0;i<ph.length;i++){ph[i].classList.remove('wait');await wait(260);if(!live())return;
-      if(!await Stage.play(tk(s.mp[i]),460)||!live())return;marks(ph[i]).forEach(m=>m.classList.add('on'));if(i<ph.length-1){await wait(260);if(!live())return;}}}
+  if(s.mp&&ph.length>1){for(let i=0;i<ph.length;i++){const ms=marks(ph[i]);ms.forEach(m=>m.classList.add('on')); // 구절의 동작이 시작될 때 그 구절에 형광펜
+      if(!await Stage.play(tk(s.mp[i]),460)||!live())return;ms.filter(m=>m.classList.contains('hs')).forEach(m=>m.classList.add('gone'));if(i<ph.length-1){await wait(260);if(!live())return;}}}
   else if(!await Stage.play(tk(s.m),460)||!live())return;
+  if(s.endSide&&!await Stage.view(...Stage.VIEWS[s.endSide],500)||!live())return; // 문장이 말하는 면이 그늘지지 않게 끝 각도로
   fin();}
 /* 가이드 첫 화면 등장: 원리 이름이 어절마다 하나씩 나타나고, 그때마다 위에 있는 큐브가 그 낱말에 맞는 짧은 동작을 한 뒤 형광펜이 칠해진다.
    치워 두고 = 오른쪽 면 내리기(R'), 넣고 = 앞면 돌리기(F), 되돌리기 = 오른쪽 면 올리고 앞면 되돌리기(R F'). 끝나면 거꾸로 빠르게 돌려 처음 상태로.
@@ -2101,7 +2107,7 @@ function renderLearn(){learnStop();const m=$('learn');let h='';
     m.innerHTML=h;if(pv&&learnScene===0)miniStop=miniLoop($('lpvfig'),pv[0]);
     if(key){Stage.swap(solved(),learnTint(learnStep,solved()),'s'+learnStep,Stage.VIEWS.RU);}else scPlay();return;}
   const c=S.cases[Math.min(learnCase,S.cases.length-1)];
-  h+=`<p class="lflow" aria-label="순서: ${S.flow.join(', ')}">${S.flow.map(x=>`<span>${x}</span>`).join('<i aria-hidden="true">›</i>')}</p><div class="lcases">${S.cases.map((x,i)=>`<button class="lcase" style="--d:${i}" data-lcase="${i}" aria-pressed="${i===learnCase}">${learnCaseFig(learnStep,x)}<span>${x.l}</span></button>`).join('')}</div>`;
+  h+=`<div class="lpick" id="lpick"><div><p class="lflow" aria-label="순서: ${S.flow.join(', ')}">${S.flow.map(x=>`<span>${x}</span>`).join('<i aria-hidden="true">›</i>')}</p><div class="lcases">${S.cases.map((x,i)=>`<button class="lcase" style="--d:${i}" data-lcase="${i}" aria-pressed="${i===learnCase}">${learnCaseFig(learnStep,x)}<span>${x.l}</span></button>`).join('')}</div></div></div>`; // 순서 칩과 상황 카드: 따라 하기를 끝내면 접혀 완료 카드가 큐브 판 바로 아래에 온다
   h+=`<div class="lplay">${c.d?`<p class="ldesc">${c.d}</p>`:''}<div class="lmove" id="lmove"></div><div class="lprog" id="lprog"></div>
     <div class="lbtns"><button class="lic" id="lfirst" aria-label="처음">${LI.first}</button><button class="lic" id="lprev" aria-label="이전">${LI.prev}</button><button class="lpl" id="lplaybtn" aria-label="재생">${LI.play}</button><button class="lic" id="lnextm" aria-label="다음">${LI.next}</button></div><div class="ldone" id="ldone" hidden></div></div>`;
   h+=`<button class="lskip" id="lwhyagain">원리 다시 확인</button>`;
@@ -2109,7 +2115,7 @@ function renderLearn(){learnStop();const m=$('learn');let h='';
   m.innerHTML=h;const t=learnToks(c);LP.toks=t.toks;LP.grp=t.grp;LP.c=c;LP.start=learnStart(c);const cam=Stage.VIEWS[S.top?'TOP':learnSide(c.side||'RU')];learnSeek(0,cam);}
 const learnSide=s=>({R:'R',L:'L',RU:'RU'})[s]||'RU';
 function learnSeek(i,cam){learnStop();LP.i=i;LP.st=apply(clone(LP.start),LP.toks.slice(0,i).join(' '));if(cam)Stage.swap(LP.st,learnTint(learnStep,LP.st),'f'+learnStep,cam);else Stage.show(LP.st,learnTint(learnStep,LP.st));learnDraw();}
-function learnDraw(){const c=LP.c,i=LP.i,done=i>=LP.toks.length,dn=$('ldone');dn.parentElement.classList.toggle('done',done);dn.hidden=!done;
+function learnDraw(){const c=LP.c,i=LP.i,done=i>=LP.toks.length,dn=$('ldone');dn.parentElement.classList.toggle('done',done);dn.hidden=!done;if(!done)LP.pick=false;$('lpick').classList.toggle('shut',done&&!LP.pick);
   if(!done)dn.innerHTML='';else if(!dn.childElementCount)dn.innerHTML=`<span class="ldck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.8 3.8L17.8 8.6" pathLength="1"/></svg></span><b class="ldt">완료</b><span class="ldsub">${LEARN[learnStep-1].name}</span>
     <div class="ldbtns">${learnStep<7?`<button class="pr" data-lstep="${learnStep+1}">다음 단계</button>`:'<button class="pr" data-lstep="0">처음으로</button>'}<button id="ldother">다른 상황</button></div><button class="lskip" id="ldwhy">원리 다시 확인</button>`; // 끝낸 모습: 체크, 완료, 그 단계가 이룬 것, 다음 할 일
   $('lmove').innerHTML=done?'<span class="tx">완료</span>':`<span class="ph">${i+1} / ${LP.toks.length}</span><span class="tx">${moveKo(LP.toks[i])}</span>`;
@@ -2132,7 +2138,7 @@ $('learn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.id==='lsprev'){learnScene=Math.max(0,learnScene-1);renderLearn();return;}
   if(b.id==='lsagain'){scPlay(true);return;}
   if(b.id==='lwhyagain'||b.id==='ldwhy'){learnScene=0;renderLearn();window.scrollTo(0,0);return;}
-  if(b.id==='ldother'){const c=document.querySelector('.lcases');if(c)window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-80),behavior:reduceM()?'auto':'smooth'});return;}
+  if(b.id==='ldother'){LP.pick=true;$('lpick').classList.remove('shut');return;} // 접어 둔 상황 카드를 다시 펼친다
   if(b.dataset.lcase!==undefined){learnCase=+b.dataset.lcase;const y=window.scrollY;renderLearn();window.scrollTo(0,y);return;}
   if(b.id==='lfirst')learnSeek(0);else if(b.id==='lprev'){learnStop();if(LP.i>0)learnSeek(LP.i-1);}else if(b.id==='lnextm'){learnStop();learnStepOnce();}else if(b.id==='lplaybtn')learnPlay();});
 $('lhd').addEventListener('click',e=>{if(e.target.closest('#lback')){learnStep=null;renderLearn();window.scrollTo(0,0);}}); // 머리의 뒤로 단추: 단계 목록으로
