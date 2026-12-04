@@ -256,7 +256,7 @@ main{padding:16px 16px 64px}
 :root{padding-bottom:0}
 body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 /* 타이머 */
-#timerview{max-width:560px;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column;min-height:calc(100dvh - 68px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px))}
+#timerview{max-width:560px;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column}
 .thead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
 .thead h1{font-size:19px;font-weight:700;margin:0;white-space:nowrap}
 .hbtn.tog[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -281,7 +281,8 @@ body.running .tpad{touch-action:none}
 .thist{margin-top:10px;transition:opacity var(--dur-2) var(--ease-out)}
 .thist-btn{width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:40px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 /* 기록 줄: "최고 기록 11.40 · 기록 확인 (14)". 라벨, 숫자, 가운뎃점, 버튼 글자가 한 기준선에 놓인다. 숫자는 평범한 글자이고, 값이 바뀔 때만 아래에서 6px 올라오며 바뀐다 */
-.thist-btn{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;gap:0 6px;background:var(--surface);color:var(--muted)}
+.thist-btn{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;gap:0 6px;background:var(--surface);color:var(--muted);line-height:20px}
+.thist-btn>*{line-height:20px} /* 한글 이름표와 숫자(고정폭 글꼴)가 같은 줄 높이로 한 기준선에 놓이고, 알약 안에서 세로 가운데 */
 .thist-btn .tbl{color:var(--muted)}
 .thist-btn .tbest{color:var(--ink);font-variant-numeric:tabular-nums}
 .thist-btn .tbv{display:inline-block;transition:translate var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
@@ -377,6 +378,8 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .sw[aria-checked="true"] i{transform:translateX(20px);background:var(--bg)}
 .sw:disabled{opacity:.4;cursor:default}
 .spnote{margin:0 4px;font-size:12px;color:var(--muted);line-height:1.5}
+.spnote.warn{display:flex;align-items:center;gap:6px;color:var(--pinkink);font-weight:600} /* 마이크를 사용할 수 없음: 주의(분홍 글자와 작은 주의 아이콘) */
+.spnote.warn svg{flex:none;width:15px;height:15px}
 #t-split{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .hsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px}
 .hsum div{background:var(--surface);border-radius:18px;padding:12px 14px}.hsum span{display:block;font-size:11px;font-weight:600;color:var(--muted)}.hsum b{display:block;margin-top:2px;font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -397,11 +400,12 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .hrecs{display:grid}
 .hrw{border-bottom:1px solid var(--line)}.hrw:last-child{border-bottom:0}
 .hrl{position:relative;display:flex;align-items:center}
-.hrm{flex:1;min-width:0;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;min-height:52px;padding:6px 2px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.hrm .no{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.hrm .tm{display:flex;align-items:center;gap:8px;min-width:0}
+.hrm{flex:1;min-width:0;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;align-content:center;min-height:52px;padding:6px 2px;border:0;background:transparent;color:var(--ink);font:inherit;line-height:20px;text-align:left;cursor:pointer} /* 순위, 기록, 최고 기록 알약, 날짜가 한 기준선에 놓이고 줄 가운데에 온다 */
+.hrm .no{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hrm .tm{display:flex;align-items:baseline;gap:8px;min-width:0}
 .hrm .tm b{font-family:"IBM Plex Mono",monospace;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
-.hrm .rt{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.hrm .rt{display:flex;align-items:baseline;gap:8px;font-size:12px;line-height:14px;color:var(--muted);white-space:nowrap} /* 작은 글자의 줄 높이를 기록 숫자(20px)보다 작게: 줄 가운데가 곧 기록 숫자의 가운데 */
+.hrm .bpill{align-self:center} /* 알약은 기록 숫자와 세로 가운데 */
 .hrm .rt,.hrm .bpill{transition:opacity var(--dur-2) var(--ease-out)}
 .hrw.menu .hrm .rt,.hrw.menu .hrm .bpill{opacity:0}
 /* 줄 메뉴 알약: 줄 높이를 바꾸지 않게 줄 위에 겹쳐 오른쪽에서 8px 미끄러져 들어온다 */
@@ -413,7 +417,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .hmo .mo{font-style:normal;font-size:16px;line-height:1;letter-spacing:1px}
 .hmo .mx{width:18px;height:18px;opacity:0;rotate:-45deg}
 .hrw.menu .hmo .mo{opacity:0;rotate:45deg}.hrw.menu .hmo .mx{opacity:1;rotate:0deg}
-.bpill{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--hl-e) 30%,var(--surface));border-radius:999px;padding:2px 9px}
+.bpill{font-style:normal;font-size:11px;font-weight:700;line-height:16px;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--hl-e) 30%,var(--surface));border-radius:999px;padding:2px 9px}
 .hx{overflow:hidden;padding:5px 2px 12px 36px;margin-top:-5px} /* 위쪽 5px는 알약의 누르는 영역이 잘리지 않게 한 여유(자리는 그대로) */
 .hx{pointer-events:none}.hx>*{pointer-events:auto} /* 위로 당겨 올린 5px가 윗줄 누르기를 가로막지 않게 */
 .hx.hin{animation:hopen var(--dur-2) var(--ease-out)}
@@ -424,7 +428,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .ha button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .ha button.dl{color:var(--pinkink)}
 .hsp{display:flex;align-items:center;gap:6px;margin-top:4px}
-.hbar{display:flex;gap:2px;width:96px;height:6px;flex:none}.hbar i{display:block;height:100%;border-radius:3px;background:var(--line)}.hbar i.o{background:var(--hl-e)}
+.hbar{display:flex;gap:2px;width:96px;height:6px;flex:none}.hbar i{display:block;height:100%;min-width:4px;border-radius:3px;background:var(--line)}.hbar i.o{background:var(--hl-e)}
 .hsl{font-size:11px;color:var(--muted);white-space:nowrap}
 .hmore,.hclear{width:100%;margin-top:10px;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:42px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .hclear{border:0;color:var(--sR);margin-top:6px}
@@ -447,13 +451,12 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .demo-steps li.on{background:var(--soft);color:var(--ink);font-weight:600}
 .demo-steps li.on::before{background:var(--ink);color:var(--bg)}
 #thelpwrap.open .demo-steps li{animation:rise var(--dur-3) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * 30ms + var(--dur-2))}
-.tvis .tx span{text-wrap:pretty}
 .tvis{border-top:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .tvis>div{grid-template-columns:84px 1fr;gap:12px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
 .tvis>div:last-child{border-bottom:0}
 .tvis .tx{display:flex;flex-direction:column;gap:2px}
 .tvis .tx b{font-size:14px;color:var(--ink)}
-.tvis .tx span{font-size:13px;color:var(--muted);line-height:1.5;text-wrap:balance;word-break:keep-all}
+.tvis .tx span{font-size:13px;color:var(--muted);line-height:1.5;text-wrap:wrap;word-break:keep-all} /* 설명 문단은 칸 너비를 꽉 채운다(balance는 오른쪽을 비운다) */
 .vx{height:44px;font-size:12px;padding:0 4px;white-space:nowrap;overflow:hidden}
 .vx.mono{letter-spacing:-.03em}
 .vx strong{color:var(--sR);font-weight:700}.vx strong.o{color:var(--sO)}
@@ -461,7 +464,7 @@ body.running .bnav{transform:translate(-50%,140%);opacity:0}
 .mini b::after{content:'';width:5px;height:5px;border-right:1.6px solid currentColor;border-top:1.6px solid currentColor;transform:rotate(45deg);opacity:.45;margin-left:3px}
 .mini{transition:box-shadow var(--dur-1) var(--ease-out),var(--press)}
 @media (hover:hover){.mini:hover{box-shadow:0 4px 14px -8px rgba(0,0,0,.35)}}
-.mini,.case,.layer{content-visibility:auto;contain-intrinsic-block-size:auto 140px}
+/* content-visibility:auto는 카드가 화면에 들어올 때마다 다시 배치해 스크롤이 튀어서 쓰지 않는다 */
 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* 선택한 답 */
 .trailbox{margin:10px 0 18px}
@@ -583,34 +586,37 @@ body.running .tpad{transition:none}
 .pracbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:10px;min-height:32px;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer}
 :root[data-theme="dark"] .pracbar button{background:rgba(0,0,0,.12)}
 .scr-note{margin:0 0 8px;display:grid;gap:3px;font-size:12.5px;color:var(--ink);line-height:1.45}
-.scr-note span{display:flex;align-items:flex-start;gap:7px;line-height:18px}
+.scr-note>span{display:flex;align-items:flex-start;gap:7px;line-height:18px}
+.scr-note .nw{white-space:nowrap} /* 좁은 화면에서는 구절 경계(쉼표, "돌리면" 뒤)에서만 줄을 바꾼다 */
 .scr-note i{font-style:normal;flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:10px;line-height:1;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .scr-note[hidden]{display:none}
 .praccase{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;width:100%;max-width:340px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px}
 .praccase svg{width:64px;height:64px;display:block}
 .praccase b{font-size:13px}.pc-alg{font-size:14px;font-weight:600;margin-top:3px;line-height:1.5}
 .pen button.pmain{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-body.running .pracbar{opacity:0;pointer-events:none}
+body.running .pracbar,body.running .pracpanel{opacity:0;pointer-events:none} /* 연습도 측정 중에는 숫자, 큐브, 필요한 글자만 */
+.pracpanel{transition:opacity var(--dur-2) var(--ease-out)}
 .pracbar{transition:opacity var(--dur-2) var(--ease-out),max-height var(--dur-3) var(--ease-out),margin var(--dur-3) var(--ease-out),padding var(--dur-3) var(--ease-out);max-height:80px}
 body.prac .thist{display:none}
 .tresult{transition:opacity var(--dur-2) var(--ease-out)}
 .tresult.faded{opacity:0;visibility:hidden;transition:opacity var(--dur-1) var(--ease-out),visibility 0s linear var(--dur-1)}
 .tresult.faded *{animation:none!important}
-.tstage.steps{display:flex;gap:6px;margin:0 0 14px;min-height:0}
-.tstage.steps span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:62px;height:46px;border-radius:12px;background:var(--soft);color:var(--muted);transition:background var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
+.tstage.steps{display:flex;gap:8px;margin:0 0 16px;min-height:0}
+/* 측정 중 구간 칩: 셋 또는 넷이 같은 높이(46px), 좌우 안쪽 여백 12px. 지금 구간만 하늘색 면, 끝난 구간은 옅게, 남은 구간은 테두리만 */
+.tstage.steps span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:none;padding:0 12px;min-width:52px;height:46px;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);transition:background var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out)}
 .tstage.steps b{font-size:13px;font-weight:700;letter-spacing:0}
 .tstage.steps em{font-style:normal;font-size:11px;font-weight:600;line-height:14px;max-height:0;opacity:0;transform:translateY(-3px);overflow:hidden;transition:max-height var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out) .08s,transform var(--dur-2) var(--ease-out) .05s}
 .tstage.steps span.done em{max-height:14px;opacity:1;transform:none}
-.tstage.steps span.now{background:var(--ink);color:var(--bg);transform:scale(1.08)}
-.tstage.steps span.done{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.tstage.steps span.done em{color:var(--sG)}
+.tstage.steps span.now{background:color-mix(in srgb,var(--hl-e) 34%,var(--surface));box-shadow:none;color:var(--ink)}
+.tstage.steps span.done{background:var(--soft);box-shadow:none;color:var(--ink);opacity:.55}
 .segs{width:100%;max-width:340px}
 .segbar{display:flex;gap:3px;height:10px}
-.segbar i{display:block;border-radius:5px;background:var(--line);transform-origin:left;animation:grow var(--dur-3) var(--ease-out) backwards}
-.segbar i{background:color-mix(in srgb,var(--muted) 34%,transparent)}.segbar i.o{background:var(--hl-e)} /* 가장 오래 걸린 구간만 하늘색, 나머지는 옅은 회색 */
-.seglb{display:flex;gap:3px;margin-top:6px}
+.segbar i{display:block;flex:1 1 0;min-width:6px;border-radius:5px;background:var(--c);transform-origin:left;animation:grow var(--dur-3) var(--ease-out) backwards} /* 막대는 걸린 시간 비율대로, 아주 짧은 구간도 6px은 보인다. 가장 오래 걸린 구간만 하늘색 */
+/* 구간 글자는 막대 위에 올리지 않고, 막대 아래 같은 너비 칸에 둔다(어떤 비율에서도 겹치지 않게). 칸 위의 작은 점이 그 구간의 막대 색이다 */
+.seglb{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;margin-top:8px}
 .seglb span{display:flex;flex-direction:column;align-items:center;min-width:0;font-size:11px;color:var(--muted);line-height:1.3}
-.seglb b{font-weight:700}.seglb em{font-style:normal;font-size:11px}
+.seglb .sd{width:6px;height:6px;border-radius:50%;background:var(--c);margin:0 0 4px}
+.seglb b{font-weight:700;white-space:nowrap}.seglb em{font-style:normal;font-size:11px;white-space:nowrap}
 .seglb span.o{color:var(--hlink)}
 .praccta{width:100%;max-width:340px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);font-size:14px;font-weight:600;text-align:left}
 .praccta b{color:var(--hlink);font-weight:800}
@@ -630,7 +636,7 @@ body.prac .thist{display:none}
 .scr-note{margin:0 0 12px;gap:6px}
 .pracalg{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .pracalg[hidden]{display:none}
-.pa-open{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.pa-open{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
 .pa-open svg{width:17px;height:17px}
 .pa-card{animation:rise var(--dur-2) var(--ease-out)}
 .pa-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
@@ -738,6 +744,8 @@ html,body{overflow-x:clip}
 .tile{animation:rise var(--dur-2) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * 30ms)}
 .algbig .pre,.alg .pre{animation:pop var(--dur-2) var(--ease-spring) backwards}
 body.lock{position:fixed;left:0;right:0;overflow:hidden}
+html,body{overscroll-behavior-y:none} /* 당겨서 새로고침과 끝에서 튕기는 스크롤이 시트 밖으로 새지 않게 */
+.sheet{overscroll-behavior:contain}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 html.touch :focus-visible{outline:none}
 /* 탭을 바꿀 때 무대 아래 판이 아래에서 올라온다(무대가 흩어졌다 모이는 전환과 같은 순간). 공식 찾기와 가이드는 목록이 제 순서대로 올라오므로 main은 뺀다 */
@@ -789,6 +797,7 @@ body.prac .pracpanel{display:block}
 body.running .scr-new{pointer-events:none}
 body.prac #timerview{--stage-cam-top:42%}
 .pracpanel .pracalg{margin-top:12px}
+.pracpanel .scr-note:has(+.pracalg[hidden]){margin-bottom:0} /* 공식 칸이 없으면(Cross) 안내 줄이 판의 세로 가운데 */
 .stage.swap .st-sc{animation:fadeIn var(--dur-2) var(--ease-out)} /* 공식 찾기: 돌려서 가기엔 먼 경우로 바꿀 때 */
 /* ---------- 배치: 여백, 간격, 글줄. 세 탭이 같은 규칙을 쓰도록 마지막에 모아 앞 규칙을 덮는다 ----------
    바깥 좌우 여백은 --gutter 하나, 판 사이 세로 간격은 --gap-s / --gap-m / --gap-l 세 단계만 쓴다.
@@ -801,16 +810,21 @@ header{padding:12px var(--gutter) var(--gap-m)}
 main{padding:var(--gap-m) var(--gutter) 0}
 #main{padding-top:0}
 #learn{padding:0 var(--gutter)}
-#timerview{padding:12px var(--gutter) 0;min-height:calc(100dvh - var(--nav-clear) - env(safe-area-inset-top,0px))}
+#timerview{padding:12px var(--gutter) 0;min-height:calc(var(--app-h,100svh) - var(--nav-clear-t) - env(safe-area-inset-top,0px))}
+/* 타이머는 맨 아래 내용이 하단 메뉴 위 12px까지 올라오면 된다(아래 여백 = 메뉴 아래 띄움 12px + 메뉴 높이 + 12px + 안전 영역). 화면 높이는 --app-h(처음 한 번과 너비가 바뀔 때만 잰 값)라 주소창이 접혀도 배치가 바뀌지 않는다 */
+:root{--nav-clear-t:calc(12px + var(--nav-h) + 12px + env(safe-area-inset-bottom,0px))}
+body:has(#timerview:not([hidden])){padding-bottom:var(--nav-clear-t)}
 .thead{margin:0 0 var(--gap-m);min-height:36px}
 #finder>.stage-slot,#learnview>.stage-slot{max-width:560px;margin:0 auto;padding:0 var(--gutter)}
 .stage{margin:0 0 var(--gap-m)}
-#learnview{--stage-h:clamp(250px,calc(100dvh - 500px),340px)}
+#learnview{--stage-h:clamp(250px,calc(var(--app-h,100svh) - 500px),340px)} /* dvh는 스크롤하며 주소창이 접힐 때마다 바뀌어 큐브 판이 다시 그려진다. 처음 잰 높이(--app-h)를 쓴다 */
 /* 타이머 스크램블: 390px 이상에서는 두 줄(5수 묶음 셋 + 둘), 좁은 화면에서는 세 줄까지. 줄 수만큼 큐브 아래 자리를 비워 둔다 */
 .scr-ov{padding:12px 12px 12px var(--gutter)}
 .scr-txt{margin:0 -4px 0 -8px;font-size:12px;line-height:1.7}
 .scr-txt .sg{margin:0 .15em}
 #timerview{--stage-h:256px;--stage-res-b:38px}
+#timerview .stage,#timerview .scr-ov{transition:height var(--dur-3) var(--ease-out),border-radius var(--dur-3) var(--ease-out)} /* 화면에 맞춰 큐브 판이 줄고 늘 때 */
+#timerview.tmeasure{min-height:0} /* tFit이 내용의 원래 높이를 잴 때만 */
 @media (max-width:389px){#timerview{--stage-h:276px;--stage-res-b:70px}}
 /* 가이드 머리: 첫 화면은 "가이드"만, 단계 화면은 뒤로 단추(누르는 영역 44px)와 "N단계 - 이름"을 한 줄에 */
 .lhd{display:flex;align-items:center;justify-content:flex-start;gap:2px;min-width:0}
@@ -836,7 +850,7 @@ main{padding:var(--gap-m) var(--gutter) 0}
 .lwarn .wi{width:20px;height:20px;font-size:13px;margin-top:calc((16px * 1.65 - 20px) / 2)}
 /* 글줄: 본문은 끝줄에 한 낱말만 남지 않게(pretty), 장면 문장과 제목은 줄 길이를 고르게(balance). 버튼, 칩, 알약은 한 줄로 */
 p,li,.tx span,.hsec p,.note,.explain p,.reshint,.rotnote,.mapintro p,.lmove .tx{text-wrap:pretty}
-h1,h2,h3,h4,.lstx,.lkey p,.ldesc,.lprev span,.ltt,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance}
+h1,h2,h3,h4,.lstx,.lkey p,.ltt,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance} /* 설명 문단(.ldesc, .lprev 문장, 용어 설명)에는 balance를 쓰지 않는다: 줄을 고르게 나누느라 오른쪽이 빈다 */
 .lsbtns button,.lbtns button,.lnext button,.lcont,.lskip,.btn,.pen button,.ha button,.thist-btn,.hmore,.hclear,.restart,.altbtns button,.pa-open,.pa-sim,.pa-hide,.close,.linkbtn,.seg button,.bnav button,.hbtn,.lprog i,.bpill,.newbest,.again,.easybtn,.simbtn,.lstep,.pracbar button,.sbtn{white-space:nowrap}
 .lsbtns button,.lbtns button,.lnext button{padding:0 6px;min-width:0}
 .lsbtns button{flex:1 0 auto;padding:0 12px}
@@ -1259,6 +1273,27 @@ try{const pref=JSON.parse(localStorage.getItem('cube-algpref')||'{}');for(const 
 let tab='F2L',mode='ask',lastKey=null,dir='fade';const ans={Cross:{},F2L:{},OLL:{},PLL:{}};const turn={};let showAbout=false,showNote=false;
 try{const t=localStorage.getItem('cube-tab');if(t&&DATA[t])tab=t;}catch(e){}
 const $=id=>document.getElementById(id);
+/* 화면 높이: iOS Safari는 스크롤하면 주소창이 접히며 화면 높이(dvh, innerHeight)가 바뀐다. 배치에는 처음 한 번과 너비가 바뀔 때(화면 회전)만 잰 높이(--app-h)를 쓴다.
+   높이만 바뀐 resize(주소창)는 무시해서, 스크롤하는 동안 큐브 판과 페이지 배치를 다시 계산하지 않는다. force는 확인(화면 크기를 직접 바꿀 때)용 */
+const APP={w:0,h:0};
+function appMeasure(force){const w=innerWidth;if(!force&&w===APP.w)return false;APP.w=w;APP.h=innerHeight;document.documentElement.style.setProperty('--app-h',APP.h+'px');return true;}
+appMeasure(true);
+let scrollT=-1e9;addEventListener('scroll',()=>{scrollT=performance.now();},{passive:true}); // 스크롤하는 동안 쉬는 그림(작은 큐브 그림 모션)이 본다
+function appResize(force){if(!appMeasure(force))return;if(typeof Stage!=='undefined')Stage.measure();if(typeof tFit==='function')tFit(true);}
+addEventListener('resize',()=>appResize(false));
+/* 시트 잠금: 모든 시트와 모달이 이 두 함수로 뒤의 페이지를 잠근다. 열 때 body를 position:fixed, top:-스크롤위치로 고정하고 닫을 때 되돌린다(겹쳐 열면 마지막이 닫힐 때만 푼다).
+   잠긴 동안 시트의 스크롤 영역이 아닌 곳(머리 밖, 가림막, 조작부)에서 시작한 터치와, 스크롤 영역이 맨 위나 맨 아래에 닿은 뒤 더 당기는 터치는 막는다(페이지가 움직이거나 당겨서 새로고침이 되지 않게) */
+const LOCK={n:0,y:0};
+function lockPage(top){if(LOCK.n++===0){LOCK.y=window.scrollY;document.body.style.top=(-(top??LOCK.y))+'px';document.body.classList.add('lock');}}
+function unlockPage(){if(LOCK.n===0)return;if(--LOCK.n===0){document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,LOCK.y);}}
+{let ty=0,tx=0,sc=null;
+  const scroller=t=>{const s=t.closest&&t.closest('.sheet');return s&&s.scrollHeight>s.clientHeight+1?s:null;};
+  const hScroll=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;}return false;};
+  document.addEventListener('touchstart',e=>{if(!LOCK.n||e.touches.length>1)return;ty=e.touches[0].clientY;tx=e.touches[0].clientX;sc=scroller(e.target);},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!LOCK.n||e.touches.length>1||!e.cancelable)return;const y=e.touches[0].clientY,x=e.touches[0].clientX,dy=y-ty,dx=x-tx;ty=y;tx=x; // 직전 위치와 비교한 이번 움직임의 방향
+    if(Math.abs(dx)>Math.abs(dy)&&hScroll(e.target))return; // 칩 줄처럼 가로로 넘기는 곳
+    if(!sc){e.preventDefault();return;}
+    if((dy>0&&sc.scrollTop<=0)||(dy<0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1))e.preventDefault();},{passive:false});}
 const nameOf=(t,c)=>t==='PLL'?c.n+' perm':t+' '+c.n;
 const chipsHTML=(alg,pre)=>{const toks=alg.split(' ').filter(Boolean);return `<span class="chips mono">${pre?`<span class="chg"><i class="ch pre ge">${pre}</i></span>`:''}${(toks.length?groupToks(toks):[]).map(g=>`<span class="chg">${g.map((t,i)=>`<i class="ch${i===g.length-1?' ge':''}">${t}</i>`).join('')}</span>`).join('')}</span>`;};
 const tokens=a=>a.split(' ').map(t=>`<span class="tk">${t}</span>`).join(' ');
@@ -1287,7 +1322,7 @@ function f2lAns(st){const byP={};for(const q of st)(byP[q.p.join()]=byP[q.p.join
   const cpos=cSlot?undefined:(C.p[2]===1?'F':'B')+(C.p[0]===1?'R':'L');
   const epos=eSlot?undefined:N([E.p[0],0,E.p[2]]);
   const wd=N(C.qs.find(q=>q.c==='D').n);
-  const diff=eSlot?(E.qs.find(q=>q.n[2]===1).c==='F'?'엣지 색이 맞는 방향이에요':'엣지의 색이 반대가 되어요'):(E.qs.find(q=>q.n[1]===1).c==='F'?'엣지의 위쪽 색 면이 앞면 색이에요':'엣지의 위쪽 색 면이 오른쪽 면 색이에요');
+  const diff=eSlot?(E.qs.find(q=>q.n[2]===1).c==='F'?'엣지의 색이 맞아요':'엣지의 색이 반대가 되어요'):(E.qs.find(q=>q.n[1]===1).c==='F'?'엣지의 위쪽 색 면이 앞면 색이에요':'엣지의 위쪽 색 면이 오른쪽 면 색이에요');
   return {loc,cpos,epos,wd,diff};}
 function f2lList(){if(!_f2l){_f2l=[];for(const c of DATA.F2L)for(const k of (c.loc==='D'?[0]:[0,1,2,3]))_f2l.push({...c,...f2lAns(caseState(c.a,k)),_k:k});}return _f2l;}
 function pool(upTo){const st=steps();return (tab==='F2L'?f2lList():DATA[tab]).filter(c=>st.every((s,i)=>i>=upTo||s.nofilter||ans[tab][s.key]===undefined||c[s.key]===ans[tab][s.key]));}
@@ -1452,7 +1487,7 @@ function spin(holder,c,done){
   else{const a=svg.animate([{transform:'rotate(0deg) scale(1)'},{transform:'rotate(45deg) scale(.84)',offset:.5},{transform:'rotate(90deg) scale(1)'}],{duration:480,easing:getComputedStyle(document.documentElement).getPropertyValue('--ease-io').trim()});a.onfinish=fin;}
 }
 /* ---------- 상세 시트 ---------- */
-let cur=null,r=0,lastBtn=null,lockY=0,fitT=0;
+let cur=null,r=0,lastBtn=null,fitT=0;
 function renderSheet(){
   $('sh-title').textContent=nameOf(tab,cur);
   /* 큐브 그림: 공식 찾기에서는 위에 있는 큐브가 이 경우를 보여 주므로 시트 안에는 그리지 않는다. 타이머 연습에서 연 시트는 시트 안 작은 큐브로 */
@@ -1474,9 +1509,9 @@ function sheetFit(){const R=Stage.el.getBoundingClientRect(),avail=window.innerH
 function openSheet(c,btn){if($('sheetwrap').classList.contains('open'))return;if(sim.on||sim.closing)simReset();
   const fin=view==='finder';if(fin)Stage.stop();cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();
   const y0=window.scrollY;let y1=y0;if(fin){const top=Stage.el.getBoundingClientRect().top+y0;y1=Math.min(y0,Math.max(0,top-12));} // 스크롤했어도 무대가 시트 위에 보이게 잠금 위치만 위로 당긴다
-  lockY=y0;document.body.style.top=(-y1)+'px';document.body.classList.add('lock');$('sheetwrap').classList.add('open');
+  lockPage(y1);$('sheetwrap').classList.add('open');
   if(fin){clearTimeout(fitT);$('sheetwrap').classList.add('fs');sheetFit();}$('close').focus({preventScroll:true,focusVisible:false});}
-function closeSheet(){if(!$('sheetwrap').classList.contains('open'))return;if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on||sim.closing)simReset();if(SheetCube)SheetCube.stop();$('sheetwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);fLast='';finderStage();Stage.fit(0,1);clearTimeout(fitT);fitT=setTimeout(()=>$('sheetwrap').classList.remove('fs'),320);
+function closeSheet(){if(!$('sheetwrap').classList.contains('open'))return;if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on||sim.closing)simReset();if(SheetCube)SheetCube.stop();$('sheetwrap').classList.remove('open');unlockPage();fLast='';finderStage();Stage.fit(0,1);clearTimeout(fitT);fitT=setTimeout(()=>$('sheetwrap').classList.remove('fs'),320);
   if(mode==='ask'&&cur&&$('main').querySelector('.case')&&r!==turns(cur)){turn[tab+cur.n]=((r-baseTurns(cur))%4+4)%4;render();}else if(lastBtn)lastBtn.focus({preventScroll:true});}
 $('scrim').onclick=()=>{if(!$('sheetwrap').classList.contains('simming'))closeSheet();};$('close').onclick=closeSheet; // 시뮬레이션 중 가림막을 눌러도 닫지 않는다(시뮬레이션 종료 단추로)
 /* 윗면 돌리기: 보이는 큐브(위에 있는 큐브 또는 시트 안 큐브)의 윗면을 실제로 한 번 돌린다 */
@@ -1519,7 +1554,7 @@ function easyHTML(st,m){const p=easyPath(st,m);if(!p.steps.length)return '';cons
 /* ---------- 시뮬레이션: 공식의 동작을 하나씩 실제 큐브로 돌려 보여 준다 ----------
    공식 찾기에서는 위에 있는 큐브(Stage)를 돌린다. 시트는 아래로 비키고, 조작부(#simpanel)가 큐브 판 바로 아래에 붙어 자라난다.
    카메라는 동작마다 돌아가는 면이 보이는 각도로 먼저 옮긴 뒤 돌린다(simViewFor). 타이머 연습에서 연 시트는 타이머 무대를 건드리지 않게 시트 안 작은 큐브(SheetCube)와 시트 안 조작부(#simctl)를 쓴다.
-   처음 모습은 공식 찾기 색(finderTint)으로, 한 걸음이라도 돌린 뒤에는 평범한 색으로 칠한다(finderTint는 조각 자리로 칠해서 돌리면 맞지 않는다) */
+   시뮬레이션을 시작하면 그 순간(같은 프레임)부터 평범한 색으로 칠한다(finderTint는 조각 자리로 칠해서 돌리면 맞지 않고, 회색 칸이 섞여 있다). 끝내면 공식 찾기 색의 처음 그림으로 돌아온다 */
 const sim={on:false,toks:[],i:0,st:null,playing:false,busy:false,speed:1,cam:null};
 let SheetCube=null;
 const simCube=()=>view==='finder'?Stage:SheetCube;
@@ -1527,7 +1562,7 @@ const simLabel=()=>'시뮬레이션 재생';
 const reduceM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const simPanel=()=>view==='finder'; // 공식 찾기: 큐브 판 아래 조작부
 function simSeq(){return parse(fullAlg(cur.a,r)).map(m=>fmt([m]));}
-function simShow(){const c=simCube();if(!c||!sim.st)return;if(sim.i===0)c.show(sim.st,finderTint(tab,sim.st));else c.show(sim.st);}
+function simShow(){const c=simCube();if(!c||!sim.st)return;c.show(sim.st);} // 시뮬레이션 중에는 처음(0번째)부터 평범한 색. 상태와 색을 한 번에(같은 프레임에) 바꿔, 회색이나 다른 색 배치가 한 프레임도 보이지 않게
 function simDur(tok){const {th}=moveInfo(tok);return (Math.abs(th)>2?480:440)/sim.speed;}
 /* 지금 동작을 말로: 가이드의 손동작 문장(moveKo)을 쓰고, 가이드에 없는 기호(두 줄, 가운데 줄, 큐브 전체 z, 앞으로 눕히기 x)만 따로 둔다 */
 const SIM_KO={r:['오른쪽의 두 줄을 함께 위로 올려요','오른쪽의 두 줄을 함께 아래로 내려요'],l:['왼쪽의 두 줄을 함께 아래로 내려요','왼쪽의 두 줄을 함께 위로 올려요'],
@@ -1598,7 +1633,8 @@ function simOpen(seq,groups){sim.on=true;sim.closing=false;sim.groups=groups||nu
   simShow();
   if(simPanel()){const base=Stage.VIEWS[FVIEW[tab]];sim.cam=base;Stage.view(base[0],base[1],reduceM()?0:400);simPanelOpen();} // 사용자가 돌려 둔 각도를 버리고 상황의 기본 각도로
   else{$('simctl').hidden=false;simUI();}
-  setTimeout(()=>{if(sim.on&&sim.i===0&&!sim.closing&&!sim.playing&&!sim.busy){sim.playing=true;simUI();simLoop();}},reduceM()?250:600);}
+  sim.playing=true;simUI(); // 누르면 바로 재생되는 상태(일시정지 단추)로 보이고, 큐브는 시트가 올라오거나 카메라가 도착한 뒤 돌기 시작한다
+  setTimeout(()=>{if(sim.on&&sim.i===0&&!sim.closing&&sim.playing&&!sim.busy)simLoop();},reduceM()?250:600);}
 /* 끝내기: 돌린 만큼 빠르게 되감은 뒤 처음 모습(공식 찾기 색)으로. 공식 찾기에서는 조작부가 접히고 시트가 돌아온다 */
 function simClose(){if(sim.closing)return;const c=simCube();
   if(sim.on&&!reduceM()&&cur&&c&&sim.i>0){sim.closing=true;sim.playing=false;const per=Math.max(50,Math.min(110,420/sim.i));
@@ -1669,9 +1705,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(!b||!He
 const OPENER={};function keepOpener(k){const a=document.activeElement;OPENER[k]=a&&a!==document.body?a:null;}
 function giveBack(k,fb){const a=OPENER[k]&&OPENER[k].isConnected&&OPENER[k].offsetParent!==null?OPENER[k]:fb;OPENER[k]=null;if(a)a.focus({preventScroll:true});}
 const smoothB=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'; // 부드러운 스크롤도 모션 줄이기를 따른다
-let helpLocked=false,helpY=0;
-function openHelp(){keepOpener('help');const first=!$('help-body').innerHTML;if(first)buildHelp();if(!document.body.classList.contains('lock')){helpLocked=true;helpY=window.scrollY;document.body.style.top=(-helpY)+'px';document.body.classList.add('lock');}$('helpwrap').classList.add('open');$('help-close').focus({preventScroll:true,focusVisible:false});}
-function closeHelp(){if(!$('helpwrap').classList.contains('open'))return;$('helpwrap').classList.remove('open');if(helpLocked){helpLocked=false;document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,helpY);}giveBack('help');}
+function openHelp(){keepOpener('help');const first=!$('help-body').innerHTML;if(first)buildHelp();lockPage();$('helpwrap').classList.add('open');$('help-close').focus({preventScroll:true,focusVisible:false});}
+function closeHelp(){if(!$('helpwrap').classList.contains('open'))return;$('helpwrap').classList.remove('open');unlockPage();giveBack('help');}
 $('openhelp').onclick=openHelp;$('sh-help').onclick=openHelp;$('help-close').onclick=closeHelp;$('help-scrim').onclick=closeHelp;
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=id=>$(id).classList.contains('open'); // 열린 시트 하나만 닫는다(위에 겹친 것부터)
   if(o('helpwrap'))closeHelp();else if(o('spwrap'))closeSplitPick();else if(o('thelpwrap'))closeTHelp();else if(o('histwrap'))closeHist();else if(o('sheetwrap'))closeSheet();});
@@ -1710,12 +1745,12 @@ function makeStage(o={}){
     for(const [n,r] of FD){const d=document.createElement('div');d.className='st-fc';d.style.transform=r+' translateZ('+S/2+'px)';let i=null;
       if(n[0]*x+n[1]*y+n[2]*z>0){i=document.createElement('i');d.appendChild(i);}c.appendChild(d);faces.push({d,n,i});}
     cam.appendChild(c);cubies.push({c,p,faces,Q:null,ex:0,spin:I3,ax:[0,1,0],ang:0,dim:0,lift:0,sh:0});}
-  let nW=0,vis=true,parked=null,bt=0,home=null,cx=-26,cy=-38,cs=1,st=solved(),tint=null,tkey=null,gen=0,dragOn=false,idleOn=false,idleTok=0,sol=false,lastScroll=-1e9,swapTok=0;
+  let nW=0,vis=true,parked=null,bt=0,home=null,cx=-26,cy=-38,cs=1,st=solved(),tint=null,tkey=null,gen=0,dragOn=false,idleOn=false,idleSp=.012,idleTok=0,sol=false,lastScroll=-1e9,swapTok=0;
   addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true}); // 페이지를 스크롤하는 동안 자동 회전은 쉰다(멈춘 뒤 200ms 후 다시)
   const L=(v=>{const l=Math.hypot(...v);return v.map(x=>x/l);})([-.3,-.5,.81]); // 화면 기준 왼쪽 위, 거의 정면에서 오는 빛(카메라가 위든 아래든 나를 보는 면은 밝다)
   const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* 자바스크립트로 그리는 곡선: back은 CSS의 --ease-spring(살짝 넘쳤다 돌아옴), io는 --ease-io(천천히-빠르게-천천히)와 같은 뜻이다. 층 회전과 흩어짐처럼 프레임마다 직접 계산해야 해서 따로 둔다 */
-  const back=k=>1+2.5*Math.pow(k-1,3)+1.5*Math.pow(k-1,2),io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,out=k=>1-Math.pow(1-k,3); // out은 --ease-out(빠르게 와서 내려앉음)
+  const back=k=>1+2.5*Math.pow(k-1,3)+1.5*Math.pow(k-1,2),io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,out=k=>1-Math.pow(1-k,3),sine=k=>.5-.5*Math.cos(Math.PI*k); // out은 --ease-out(빠르게 와서 내려앉음), sine은 측정 중 쉬지 않고 이어 도는 회전(튕김 없이 부드럽게)
   /* 자동 맞춤: 지금 카메라 각도와 흩어진 정도로 큐브가 화면에 닿는 범위를 계산해, 무대 안(가장자리 여백 안)에 통째로 들어오게 줄이고 가운데로 옮긴다.
      위아래로 가리는 면(--stage-res-t, --stage-res-b)은 비켜서 놓는다. 마운트와 창 크기가 바뀔 때 무대 크기를 다시 잰다 */
   let MW=0,MH=0,MRT=0,MRB=0,MCY=0;
@@ -1739,8 +1774,9 @@ function makeStage(o={}){
   function paint(){const at=lookup(st);if(tint&&tint.prep)tint.prep(st); // 색칠 함수가 지금 상태로 다시 셈한다(돌리는 도중 조각 색이 엇갈리지 않게)
     for(const q of cubies)for(const f of q.faces)if(f.i){const c=at(q.p,f.n),bg=c?(tint?tint(q.p,f.n,c):COL[c]):'transparent',g=/f2l-|--off/.test(bg);f.i.style.background=bg;if(g!==!!f.g){f.g=g;f.fl=null;}}} // 회색 칸(g)은 조명으로 밝아지지 않게(흰 스티커와 헷갈리지 않게)
   let fgen=0;
-  const tween=(ms,fn,g)=>new Promise(res=>{if(reduce()||!ms){fn(1);render();res(true);return;}const t0=performance.now();
-    const f=now=>{if(g!==undefined&&g!==gen){res(false);return;}const k=Math.min(1,(now-t0)/ms);fn(k);render();if(k<1)requestAnimationFrame(f);else res(true);};requestAnimationFrame(f);});
+  let tws=0; // 지금 도는 tween 수: 자동 회전은 tween이 이미 그리는 프레임에는 따로 그리지 않는다(한 프레임에 두 번 그리지 않게)
+  const tween=(ms,fn,g)=>new Promise(res=>{if(reduce()||!ms){fn(1);render();res(true);return;}const t0=performance.now();tws++;
+    const f=now=>{if(g!==undefined&&g!==gen){tws--;res(false);return;}const k=Math.min(1,(now-t0)/ms);fn(k);render();if(k<1)requestAnimationFrame(f);else{tws--;res(true);}};requestAnimationFrame(f);});
   const endBurst=snap=>{if(home===null)return;bt++;cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;if(snap)cy=home;home=null;}; // 흩어지는 중이면 멈추고 처음 각도로(snap) 또는 지금 각도에 둔다
   const sc=el.querySelector('.st-sc');let dr=null;
   let vg=0; // 카메라 이동(view) 차례표: 손으로 끌기 시작하면 진행 중인 이동을 멈춘다(섞는 동안 도는 카메라와 다투지 않게)
@@ -1774,7 +1810,7 @@ function makeStage(o={}){
     mark(L){for(const q of cubies)for(const f of q.faces)if(f.i)f.i.classList.remove('mk','mx');
       if(L)for(const m of L){const q=cubies.find(c=>c.p.join()===m.p.join()),f=q&&q.faces.find(f=>f.n.join()===m.n.join());if(f&&f.i){f.i.classList.add('mk');if(m.x)f.i.classList.add('mx');}}},
     state:()=>clone(st),
-    async turn(tok,ms=520,ez,sh){const g=gen;const {axis,test,th}=moveInfo(tok);const layer=cubies.filter(q=>test(q.p)),rest=sh?cubies.filter(q=>!test(q.p)):[];const e=ez==='out'?out:ez==='back'?back:io; // 가이드와 공식 찾기는 튕김 없는 io(실제 큐브처럼), 타이머의 빠른 회전만 back
+    async turn(tok,ms=520,ez,sh){const g=gen;const {axis,test,th}=moveInfo(tok);const layer=cubies.filter(q=>test(q.p)),rest=sh?cubies.filter(q=>!test(q.p)):[];const e=ez==='out'?out:ez==='back'?back:ez==='sine'?sine:io; // 가이드와 공식 찾기는 튕김 없는 io(실제 큐브처럼), 타이머의 빠른 회전만 back
       // sh: 도는 동안만 나머지 층을 그만큼 어둡게(처음과 끝 20%에서 서서히). 도는 층이 살짝 또렷해 보인다
       const ok=await tween(ms,k=>{const a=k<1?th*e(k):th;layer.forEach(q=>q.Q=k<1?R3(axis,a):null);if(sh){const v=k<1?sh*Math.min(1,k/.2,(1-k)/.2):0;rest.forEach(q=>q.sh=v);}},g);
       layer.forEach(q=>q.Q=null);rest.forEach(q=>q.sh=0);if(!ok||g!==gen){render();return false;}apply(st,tok);paint();render();return true;},
@@ -1795,8 +1831,8 @@ function makeStage(o={}){
         requestAnimationFrame(f);return Promise.resolve();}
       const from=cubies.map(q=>[q.ex,q.ang%TAU]),c0=cs,ub=bt; // 모이는 도중 탭 전환 흩어짐이 시작되면(bt가 바뀌면) 손을 뗀다. 흩어짐이 끝나며 모두 원래 자리로
       return tween(650,k=>{if(ub!==bt)return;const e=back(k);cubies.forEach((q,i)=>{const [x0,a0]=from[i],to=a0>Math.PI?TAU:0;q.ex=x0*(1-e);q.spin=k<1?RA(q.ax,a0+(to-a0)*Math.min(1,e)):I3;});cs=c0+(1-c0)*e;});},
-    idle(on){if(on===idleOn)return;idleOn=on;const my=++idleTok;if(!on||reduce())return;let t=performance.now(); // 손으로 끄는 동안은 돌지 않고, 무대가 화면 밖이면 쉬었다가 돌아오면 이어서 돈다
-      const f=now=>{if(!idleOn||my!==idleTok)return;if(!vis){parked=()=>{t=performance.now();requestAnimationFrame(f);};return;}if(now-lastScroll<200){t=now;requestAnimationFrame(f);return;}if(!dr){const dd=(now-t)*.012;if(home!==null)home+=dd;else cy+=dd;}t=now;render();requestAnimationFrame(f);};requestAnimationFrame(f);},
+    idle(on,sp=.012){if(on===idleOn&&(!on||sp===idleSp))return;idleOn=on;idleSp=sp;const my=++idleTok;if(!on||reduce())return;let t=performance.now(); // 손으로 끄는 동안은 돌지 않고, 무대가 화면 밖이면 쉬었다가 돌아오면 이어서 돈다. sp: 1ms에 도는 각도(기본 한 바퀴 30초)
+      const f=now=>{if(!idleOn||my!==idleTok)return;if(!vis){parked=()=>{t=performance.now();requestAnimationFrame(f);};return;}if(now-lastScroll<200){t=now;requestAnimationFrame(f);return;}if(!dr){const dd=(now-t)*sp;if(home!==null)home+=dd;else cy+=dd;}t=now;if(!tws)render();requestAnimationFrame(f);};requestAnimationFrame(f);},
     fit(dy,k){sc.style.transition=reduce()?'none':'transform var(--dur-2) var(--ease-out)';sc.style.transform=(dy||k!==1)?`translateY(${dy}px) scale(${k})`:'';}, // 시트가 아래를 덮을 때 큐브를 보이는 영역 안으로 옮기고 줄인다
     drag(on){dragOn=on;el.classList.toggle('drag',on);},
     _cam:()=>[cx,cy],
@@ -1804,7 +1840,7 @@ function makeStage(o={}){
     _scatter(e,c){cubies.forEach(q=>{q.ax=unit();q.ex=e*(.7+.6*Math.abs(q.ax[1]));q.spin=RA(q.ax,2.3);});cs=c;render();}, // 확인용: 흩어진 정도를 직접 정한다
     _rest(){cubies.forEach(q=>{q.ex=0;q.spin=I3;});cs=1;render();},
     _Q(tok){const {axis,th}=moveInfo(tok);return R3(axis,th);}};
-  addEventListener('resize',()=>{measure();render();});
+  {let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;measure();render();});} // 너비가 바뀔 때(화면 회전)만 다시 맞춘다. 높이만 바뀌는 건 주소창이 접히고 펴지는 것이라 무시한다
   if(window.IntersectionObserver)new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting;if(vis&&parked){const p=parked;parked=null;p();}}).observe(el); // 화면 밖이면 자동 회전과 맞추는 중 모션을 쉰다
   API.show(solved());return API;}
 const Stage=makeStage();
@@ -1817,7 +1853,7 @@ function showView(v){view=v;$('timerview').hidden=v!=='timer';$('finder').hidden
   const slot=document.querySelector('#'+({timer:'timerview',learn:'learnview',finder:'finder'})[v]+' .stage-slot');Stage.stop();Stage.idle(false);Stage.focus(null,0);Stage.drag(v!=='timer'||!tBusy());Stage.mount(slot);if(v!=='timer'&&typeof Snd!=='undefined')Snd.stop();if(v==='timer')Stage.view(...tHome(),0); // 자동 회전으로 어긋난 각도를 타이머의 기본 각도로
   const anim=showView._init;showView._init=true;
   if(anim){const vw=$({timer:'timerview',learn:'learnview',finder:'finder'}[v]);vw.classList.remove('vin');void vw.offsetWidth;vw.classList.add('vin');const tk=showView._tk=(showView._tk||0)+1;setTimeout(()=>{if(showView._tk===tk)vw.classList.remove('vin');},600);} // 판이 올라오는 모션을 큐브가 흩어지는 순간과 같이 시작
-  try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')T._stk=(T._stk||0)+1;if(v==='timer'){Stage.show(tStageState());T._scrAnim=false;if(!T.prac){T._cur=T.scr.split(' ');if(T._scrShown!==T.scr)scrSet();}}if(v==='finder'){fLast='';render(true);}if(v==='learn')renderLearn();
+  try{localStorage.setItem('cube-view',v);}catch(e){}window.scrollTo(0,0);if(v==='timer')T._stk=(T._stk||0)+1;if(v==='timer'){Stage.show(tStageState());T._scrAnim=false;if(!T.prac){T._cur=T.scr.split(' ');if(T._scrShown!==T.scr)scrSet();}tFit();}if(v==='finder'){fLast='';render(true);}if(v==='learn')renderLearn();
   if(anim)Stage.burst();} // 탭 내용을 먼저 그린 뒤 흩어진다(가이드를 그리며 무대를 멈춰도 흩어짐이 끊기지 않게)
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.view);});
 
@@ -1942,8 +1978,9 @@ let learnScene=0,miniStop=null;
 /* 앞 단계 다시 보기 카드: 작은 SVG로 그 단계 첫 상황을 반복 재생 */
 function miniLoop(el,step){const c=LEARN[step-1].cases[0],toks=learnToks(c).toks;let dead=false,tm=0,raf=0;
   const loop=()=>{const st=learnStart(c);let i=0;el.innerHTML=learnFig(st,null,0,step,c.side||'RU');
-    const next=()=>{if(dead)return;if(i>=toks.length){tm=setTimeout(loop,1200);return;}const tok=toks[i],{th}=moveInfo(tok),t0=performance.now();
-      const f=now=>{if(dead)return;const k=Math.min(1,(now-t0)/480);el.innerHTML=learnFig(st,tok,th*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2),step,c.side||'RU');if(k<1)raf=requestAnimationFrame(f);else{apply(st,tok);i++;tm=setTimeout(next,200);}};raf=requestAnimationFrame(f);};
+    const next=()=>{if(dead)return;if(i>=toks.length){tm=setTimeout(loop,1200);return;}const tok=toks[i],{th}=moveInfo(tok);let t0=performance.now(),pv=t0;
+      const f=now=>{if(dead)return;if(now-scrollT<200){t0+=now-pv;pv=now;raf=requestAnimationFrame(f);return;}pv=now; // 페이지를 스크롤하는 동안은 그림을 다시 그리지 않고 쉰다
+        const k=Math.min(1,(now-t0)/480);el.innerHTML=learnFig(st,tok,th*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2),step,c.side||'RU');if(k<1)raf=requestAnimationFrame(f);else{apply(st,tok);i++;tm=setTimeout(next,200);}};raf=requestAnimationFrame(f);};
     tm=setTimeout(next,500);};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=learnFig(solved(),null,0,step,c.side||'RU');return ()=>{};}
   loop();return ()=>{dead=true;clearTimeout(tm);cancelAnimationFrame(raf);};}
@@ -2084,7 +2121,7 @@ function genScramble(){const F='URFDLB',AX={U:0,D:0,R:1,L:1,F:2,B:2},SUF=['',"'"
     out.push(f+SUF[Math.floor(Math.random()*3)]);}return out.join(' ');}
 /* 스크램블 글자: 5수씩 묶어 보여준다. faint면 기호마다 옅게 두고, 큐브가 그 동작을 돌 때 왼쪽부터 차례로 진해진다(.stk.on) */
 const scrHTML=(mv,faint)=>mv.map((m,i)=>(i%5?'':(i?'</span> ':'')+'<span class="sg">')+(i%5?' ':'')+(faint?`<i class="stk">${m}</i>`:m)).join('')+'</span>';
-function scrSet(faint){const el=$('t-scr');el.innerHTML=scrHTML(T.scr.split(' '),faint);el.setAttribute('aria-label','스크램블: '+T.scr);el.classList.remove('fade');T._scrShown=T.scr;}
+function scrSet(faint){const el=$('t-scr');el.innerHTML=scrHTML(T.scr.split(' '),faint);el.setAttribute('aria-label','스크램블: '+T.scr);el.classList.remove('fade');T._scrShown=T.scr;tReserve();}
 /* 타이머 큐브 모션: 무대는 늘 실제 회전으로 옮긴다. T._cur는 맞춘 큐브(흰색 위, 초록 앞: z2)에서 지금 무대까지 돈 동작이다.
    tCube(o): 진행 중인 회전을 기다리거나(o.wait) 버린 뒤, T._cur를 거꾸로 빠르게 되감아(o.back ms, 마지막 동작은 ease-out) 맞춘 상태에 닿고,
    o.hold ms 그대로 둔 다음 새 스크램블(T.scr)을 따라 돈다(o.fwd ms). 글자는 이전 글자가 옅어진 뒤 새 글자로 바뀐다. 모션 줄이기면 회전 없이 바로 바꾼다.
@@ -2095,21 +2132,33 @@ async function tCube(o){const tk=T._sk=(T._sk||0)+1,stk=T._stk,live=()=>view==='
   if(view!=='timer'||matchMedia('(prefers-reduced-motion: reduce)').matches){T._cur=toks;Stage.show(zState(toks));scrSet();T._scrAnim=false;return true;}
   const t0=performance.now();if(o.wait)await o.wait;else Stage.show(Stage.state());if(!live())return false; // 버릴 때는 돌던 층이 원래 자리로 돌아간다
   if(JSON.stringify(Stage.state())!==JSON.stringify(zState(T._cur))){T._cur=[];Stage.show(zState([]));} // 기록과 무대가 다르면(연습 상황 등) 맞춘 상태에서 시작
-  const back=T._cur.slice().reverse().map(invert),bt=Math.max(o.back*.6,o.back-(performance.now()-t0)),fade=()=>$('t-scr').classList.add('fade');
-  // 동작이 많으면 동작당 시간을 줄인다: k번째 동작이 끝날 시각을 미리 정해 두고 남은 시간만큼 돈다(한 프레임보다 짧으면 바로 넘어간다)
-  const due=(t,k,n,tot)=>{const ms=t+tot*(k+1)/n-performance.now();return ms<12?0:ms;};
+  const bt=Math.max(o.back*.6,o.back-(performance.now()-t0)),fade=()=>$('t-scr').classList.add('fade');
   if(!o.hold)fade();
-  {const t=performance.now(),L=back.length>1?Math.min(180,bt*.3):bt,rest=bt-L;
-    for(let k=0;k<back.length;k++){const last=k===back.length-1,ms=last?Math.max(L,t+bt-performance.now()):due(t,k,back.length-1,rest);
-      const ok=await Stage.turn(back[k],ms,last?'out':'back');if(ok)T._cur.pop();if(!ok||!live())return false;}}
+  if(!await tRewind(T._cur,bt,live))return false;
   if(o.hold){await sleep(o.hold-260);if(!live())return false;fade();await sleep(260);if(!live())return false;}
   scrSet(true);const marks=[...$('t-scr').querySelectorAll('.stk')];
   {const t=performance.now();for(let k=0;k<toks.length;k++){marks[k]&&marks[k].classList.add('on');const ok=await Stage.turn(toks[k],due(t,k,toks.length,o.fwd),'back');if(ok)T._cur.push(toks[k]);if(!ok||!live())return false;}}
   scrSet();T._scrAnim=false;return true;}
-/* 푸는 동안: 큐브가 스크램블의 역순을 천천히 따라간다. 맞춘 상태 4수 앞에서는 멈춰 기다린다. 멈추면 tCube가 남은 역순을 빠르게 마저 돈다 */
-function tRunCube(){if(T.prac||view!=='timer'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(JSON.stringify(Stage.state())!==JSON.stringify(zState(T._cur)))return;
-  const R=T._run={busy:null};(async()=>{while(T._run===R&&T.state==='run'&&T._cur.length>4){await sleep(900);if(T._run!==R||T.state!=='run')return;
-    R.busy=Stage.turn(invert(T._cur[T._cur.length-1]),320,'back').then(ok=>{if(ok)T._cur.pop();return ok;});if(!await R.busy)return;R.busy=null;}})();}
+/* 동작이 많으면 동작당 시간을 줄인다: k번째 동작이 끝날 시각을 미리 정해 두고 남은 시간만큼 돈다(한 프레임보다 짧으면 바로 넘어간다) */
+const due=(t,k,n,tot)=>{const ms=t+tot*(k+1)/n-performance.now();return ms<12?0:ms;};
+/* 되감기: A(돈 동작)를 거꾸로 실제 회전으로 bt ms 안에 되돌린다. 마지막 동작은 ease-out으로 내려앉는다. 되돌린 동작은 A에서 뺀다 */
+async function tRewind(A,bt,live){const back=A.slice().reverse().map(invert),t=performance.now(),L=back.length>1?Math.min(180,bt*.3):bt,rest=bt-L;
+  for(let k=0;k<back.length;k++){const last=k===back.length-1,ms=last?Math.max(L,t+bt-performance.now()):due(t,k,back.length-1,rest);
+    const ok=await Stage.turn(back[k],ms,last?'out':'back');if(ok)A.pop();if(!ok||!live())return false;}return true;}
+/* 푸는 동안(일반 측정과 연습 모두): 큐브가 쉬지 않고 한 동작 190ms(두 번 돌리기는 220ms)로 돌고, 카메라는 한 바퀴 14초로 천천히 돈다.
+   같은 면을 연달아 돌리지 않고, 가끔 두 번 돌리기가 섞인다. 돈 동작은 A에 쌓는다(일반: 맞춘 상태부터 T._cur, 연습: 측정을 시작한 상황부터 T._pw).
+   A가 lo~hi 수 사이를 오가게 해(늘리다가, 마주 보는 면 하나를 끼워 순서를 바꾼 뒤 거꾸로 줄인다) 멈출 때 되감을 동작이 hi를 넘지 않는다. 그래서 마무리는 1초 안에 끝난다 */
+const RUN_MS=190,RUN_MS2=220,RUN_CAM=360/14000,OPP={R:'L',L:'R',U:'D',D:'U',F:'B',B:'F'};
+function runStep(R){const A=R.A,f=t=>t&&t[0],last=A[A.length-1];
+  if(R.swap){R.swap=false;R.mode='in';const a=A[A.length-2];return {tok:invert(a),op:()=>A.splice(A.length-2,1)};} // 끼운 면(b)과 바뀐 a를 먼저 되돌린다(a b a' = b)
+  if(R.mode==='in'){if(A.length<=R.lo)R.mode='out';else{const tok=invert(last);if(f(tok)!==R.prev)return {tok,op:()=>A.pop()};R.mode='out';}}
+  if(A.length>=R.hi&&A.length>=2&&f(A[A.length-2])!==OPP[f(last)]){const b=OPP[f(last)]+(Math.random()<.18?'2':Math.random()<.5?"'":'');R.swap=true;return {tok:b,op:()=>A.push(b)};}
+  const fs='URFDLB'.split('').filter(x=>x!==R.prev&&x!==f(last));const tok=fs[Math.floor(Math.random()*fs.length)]+(Math.random()<.18?'2':Math.random()<.5?"'":'');return {tok,op:()=>A.push(tok)};}
+function tRunCube(){if(view!=='timer'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!T.prac&&JSON.stringify(Stage.state())!==JSON.stringify(zState(T._cur)))return;
+  const A=T.prac?(T._pw=[]):T._cur,R=T._run={busy:null,A,mode:T.prac?'out':'in',prev:null,swap:false,lo:T.prac?2:6,hi:T.prac?14:18};Stage.idle(true,RUN_CAM);
+  (async()=>{while(T._run===R&&T.state==='run'&&view==='timer'){const {tok,op}=runStep(R);
+    R.busy=Stage.turn(tok,tok.endsWith('2')?RUN_MS2:RUN_MS,'sine').then(ok=>{if(ok){op();R.prev=tok[0];}return ok;});if(!await R.busy)return;R.busy=null;}})();}
 /* 새 스크램블: 지금 섞인 큐브를 빠르게 되감아 맞춘 뒤(약 0.4초) 멈춤 없이 새 스크램블을 따라 돈다(약 0.6초). 연속으로 누르면 진행 중 모션을 버리고 마지막 스크램블로 */
 function newScramble(){T.scr=genScramble();if(T._quiet)return; // stopRun은 새 스크램블을 만든 뒤 직접 tCube로 옮긴다
   tCube({back:400,hold:0,fwd:600});}
@@ -2162,8 +2211,8 @@ function tHist2(box){
   if(n>histN)h+=`<button class="hmore" id="hist-more">이전 기록 ${Math.min(30,n-histN)}개 더 보기</button>`;
   h+=`<button class="hclear" id="hist-clear">${histClear?'한 번 더 누르면 모든 기록을 삭제해요':'모든 기록 삭제'}</button>`;
   box.innerHTML=h;if(noAnim)box.querySelectorAll('.hchart svg *').forEach(e=>{e.style.animation='none';});}
-let hsY=0;function openHist(){keepOpener('hist');histN=30;histClear=false;histOpen=-1;histMenu=-1;histAnim=true;$('hist-sheet').scrollTop=0;hsY=window.scrollY;document.body.style.top=(-hsY)+'px';document.body.classList.add('lock');$('histwrap').classList.add('open');tHist();$('hist-close').focus({preventScroll:true,focusVisible:false});}
-function closeHist(){if(!$('histwrap').classList.contains('open'))return;$('histwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,hsY);giveBack('hist',$('t-histbtn'));}
+function openHist(){keepOpener('hist');histN=30;histClear=false;histOpen=-1;histMenu=-1;histAnim=true;$('hist-sheet').scrollTop=0;lockPage();$('histwrap').classList.add('open');tHist();$('hist-close').focus({preventScroll:true,focusVisible:false});}
+function closeHist(){if(!$('histwrap').classList.contains('open'))return;$('histwrap').classList.remove('open');unlockPage();giveBack('hist',$('t-histbtn'));}
 $('t-histbtn').onclick=openHist;$('hist-close').onclick=closeHist;$('hist-scrim').onclick=closeHist;
 /* 줄 메뉴: …를 누르면 같은 줄 안에서 날짜가 옅어지고 +2, DNF, 삭제 알약이 들어온다. 줄 높이는 그대로, 다시 그리지 않고 클래스만 바꾼다 */
 function histMenuSet(i){histMenu=i;histMenuY=$('hist-sheet').scrollTop;$('hist-body').querySelectorAll('.hrw').forEach(w=>{const on=+w.dataset.i===i,m=w.querySelector('.hmo');w.classList.toggle('menu',on);w.querySelector('.hpm').inert=!on;m.setAttribute('aria-expanded',on);m.setAttribute('aria-label',on?'메뉴 닫기':'벌점과 삭제');});}
@@ -2193,17 +2242,33 @@ function tHint(y0){if(y0==null)y0=$('t-time').getBoundingClientRect().top;const 
   else{stEl.className='tstage';stEl.dataset.k='';stEl.textContent=T.prac&&T.state==='run'?T.prac.stage+' 연습 중':'';}
   const pad=$('tpad');pad.classList.toggle('hold',T.state==='hold');pad.classList.toggle('ready',T.state==='ready');pad.classList.toggle('insp',T.state==='insp');
   const on=T.state==='run'||T.state==='insp'||T.state==='ready'||T.state==='hold';document.body.classList.toggle('running',on);$('t-result').classList.toggle('faded',on);if(view==='timer'){if(T._scrAnim&&T.state!=='idle'&&T.state!=='done'){T._scrAnim=false;T._sk=(T._sk||0)+1;Stage.show(tStageState());if(!T.prac){T._cur=T.scr.split(' ');scrSet();}Stage.view(...tHome(),0);} // 멈춘 뒤 모션이나 섞는 중에 새로 시작하면 모션을 끝 상태(새 스크램블)로 건너뛴다
-    Stage.solving(T.state==='run'&&!!T.prac); // 연습은 흩어졌다 모이고, 그 밖에는 tRunCube가 실제 회전으로 따라간다
     // 쉬는 동안(idle, done)에는 섞인 큐브를 손으로 돌려 볼 수 있다. 누르기 시작하면(hold, ready, insp, run) 끄고 카메라를 처음 각도로 부드럽게 돌린다
     const busy=tBusy(),home=tHome();Stage.drag(!busy);
     if(busy&&!T._busy&&!T._scrAnim){const c=Stage._cam();if(Math.abs(c[0]-home[0])>.5||Math.abs(c[1]-home[1])>.5)Stage.view(...home,400);}T._busy=busy;}liftCore(on,y0);}
+/* 화면에 한 번에 들어오게: 쉬는 상태(대기, 결과, 새 최고 기록, 벌점 선택, 연습)에서 타이머 내용이 하단 메뉴 위로 다 들어오지 않으면 큐브 판을 먼저 줄인다(최소 높이까지).
+   그래도 넘치면 페이지가 스크롤되고, 맨 아래 내용은 하단 메뉴 위 12px까지 올라온다(body 아래 여백). 높이는 --app-h(처음 잰 화면 높이)라 스크롤 중에는 다시 계산하지 않는다.
+   상태가 바뀔 때와 너비가 바뀔 때만 부른다. 측정 중(running)에는 큐브 판을 그대로 둔다 */
+const T_STAGE={max:()=>APP.w<390?276:256,min:184};
+function tFit(){const tv=$('timerview');if(view!=='timer'||tv.hidden||document.body.classList.contains('running'))return;
+  const max=T_STAGE.max(),prev=tv.style.getPropertyValue('--stage-h');tv.classList.add('tmeasure'); // 내용의 원래 높이(늘이지 않은 높이)를 큐브 판이 가장 클 때로 잰다. 판 높이는 건드리지 않는다(바뀌는 중이어도)
+  const cs=getComputedStyle(document.body),padB=parseFloat(cs.paddingBottom)||0,top=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0,sh=tv.querySelector('.stage');
+  const over=tv.getBoundingClientRect().bottom-(sh?sh.offsetHeight:max)+max-document.body.getBoundingClientRect().top+top-(APP.h-padB);
+  const h=over>.5?Math.max(T_STAGE.min,Math.floor(max-over)):max;tv.classList.remove('tmeasure');tv.style.setProperty('--stage-h',h+'px');
+  if(prev&&prev!==h+'px'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now(),el=Stage.el;let lh=-1;const f=()=>{if(view!=='timer')return;const h=el.clientHeight;if(h!==lh){lh=h;Stage.measure();}if(performance.now()-t0<460)requestAnimationFrame(f);};requestAnimationFrame(f);} // 큐브 판 높이가 바뀌는 동안(--dur-3) 큐브도 판에 맞춰 함께 줄어든다
+  else Stage.measure();tReserve();} // 연습을 켜고 끄면 카메라 높이(--stage-cam-top)도 바뀌므로 늘 다시 잰다
+/* 스크램블(상황 만들기) 글자는 큐브 판 아래쪽에 겹쳐 놓인다. 글자 줄 수만큼 큐브가 비켜 서게(--stage-res-b) 실제 글자 높이로 잡는다(두 줄이 되어도 겹치지 않게) */
+function tReserve(){const tv=$('timerview'),tx=$('t-scr');if(!tx.offsetHeight)return;const h=parseFloat(tv.style.getPropertyValue('--stage-h'))||T_STAGE.max(),m=.1*Math.min(tv.clientWidth-32,h); // 무대 자동 맞춤은 가장자리 여백 m을 따로 둔다
+  const v=Math.max(0,Math.ceil(tx.offsetHeight+12+8-m))+'px'; // 글자 위 8px 띄움
+  if(tv.style.getPropertyValue('--stage-res-b')===v)return;tv.style.setProperty('--stage-res-b',v);if(view==='timer')Stage.measure();}
 function liftCore(on,y0){const c=$('tcore');if(!c)return; // 실행 중에는 타이머를 화면 가운데로 올린다
   // 단계 상자가 생기거나 없어져 레이아웃이 바뀌어도, 지금 보이는 위치에서 이어서 움직이게 한다(튀지 않게)
   const tt=$('t-time').getBoundingClientRect();const m=getComputedStyle(c).transform;const ty=m&&m!=='none'?new DOMMatrix(m).m42:0;
   const jump=y0==null?0:y0-tt.top;if(on===!!T._lifted&&Math.abs(jump)<0.5)return;T._lifted=on;
-  const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;const target=on?Math.round(vh/2-(tt.top-ty+tt.height/2)):0;
+  const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let target=on?Math.round(vh/2-(tt.top-ty+tt.height/2)):0;
+  if(on){const sb=Stage.el.getBoundingClientRect().bottom,st=$('t-stage').getBoundingClientRect().top-ty;target=Math.max(target,Math.ceil(sb+16-st));} // 구간 칩(또는 연습 중 글자)은 큐브 판 아래 16px 이상
   const prev=c.style.transition;c.style.transition='none';c.style.setProperty('--lift',(ty+jump)+'px');void c.offsetWidth;c.style.transition=prev;c.style.setProperty('--lift',target+'px');}
-function tResult(){const box=$('t-result');
+function tResult(){tResult0();tFit();}
+function tResult0(){const box=$('t-result');
   if(T.state==='run'||T.state==='hold'||T.state==='ready'||T.state==='insp'){box.classList.add('faded');return;}box.classList.remove('faded');
   if(T.prac){if(T.state!=='done'||!T.prac.last){box.innerHTML='';return;}const L=T.prac.last;let h='';
     if(L.c){const m=T.prac.stage;h+=`<div class="praccase"><span class="pc-fig">${m==='F2L'?isoView(caseState(L.c.a,L.k)):topView(caseState(L.c.a,L.k),m==='OLL'?'OLL':'PLL')}</span><div><b>방금 상황: ${nameOf(m,L.c)}</b><div class="mono pc-alg">${algHTML(L.c.a,L.k)}</div></div></div>
@@ -2213,15 +2278,16 @@ function tResult(){const box=$('t-result');
   if(T.state!=='done'||!T.solves.length){box.innerHTML='';return;}const sv=T.solves[T.solves.length-1];
   let h=T._newBest&&sv===T.solves[T.solves.length-1]?'<span class="newbest">최고 기록</span>':'';
   const sg=segsOf(sv);if(sg){const seg=sg.map(x=>x.v);const tot=seg.reduce((a,b)=>a+b,0)||1;const slow=seg.indexOf(Math.max(...seg));
-    h+=`<div class="segs"><div class="segbar">${sg.map((x,i)=>`<i class="${i===slow?'o':''}" style="flex:${Math.max(x.v,tot*0.04)};animation-delay:${i*70}ms"></i>`).join('')}</div>
-      <div class="seglb">${sg.map((x,i)=>`<span class="${i===slow?'o':''}" style="flex:${Math.max(x.v,tot*0.04)}"><b>${x.n}</b><em class="mono">${fmtT(x.v)}</em></span>`).join('')}</div></div>
+    const col=i=>i===slow?'var(--hl-e)':`color-mix(in srgb,var(--muted) ${[26,40,54,68][i]}%,transparent)`; // 구간마다 다른 옅은 회색, 가장 오래 걸린 구간만 하늘색
+    h+=`<div class="segs"><div class="segbar">${sg.map((x,i)=>`<i class="${i===slow?'o':''}" style="--c:${col(i)};flex-grow:${x.v};animation-delay:${i*70}ms"></i>`).join('')}</div>
+      <div class="seglb" style="--n:${sg.length}">${sg.map((x,i)=>`<span class="${i===slow?'o':''}" style="--c:${col(i)}"><i class="sd" aria-hidden="true"></i><b>${x.n}</b><em class="mono">${fmtT(x.v)}</em></span>`).join('')}</div></div>
       `+(STAGE.includes(sg[slow].n)?`<button class="praccta" data-prac="${sg[slow].n}"><span><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</span><span class="go">연습하기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`:`<p class="slownote"><b>${sg[slow].n}</b>${jo(sg[slow].n,'가','이')} 가장 오래 걸렸어요</p>`);}
   h+=`<div class="ha"><button data-pen="2" aria-pressed="${sv.pen===2}">+2</button><button data-pen="DNF" aria-pressed="${sv.pen==='DNF'}">DNF</button><button class="dl" data-pen="del">삭제</button></div>`;
   box.innerHTML=h;}
 $('t-result').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.stopPropagation();});
 $('t-result').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const sv=T.solves[T.solves.length-1];
   if(b.dataset.prac){startPrac(b.dataset.prac);return;}
-  if(b.dataset.pnext){T.state='idle';$('t-time').textContent='0.00';newPrac();tResult();tHint();return;}
+  if(b.dataset.pnext){T.state='idle';$('t-time').textContent='0.00';newPrac(true);tResult();tHint();return;}
   if(b.dataset.pdetail){const L=T.prac.last;T._backToTimer={tab,mode};tab=T.prac.stage;mode='all';openSheet(L.c,null);r=L.k;renderSheet();return;}
   const p=b.dataset.pen;if(p==='del'){T.solves.pop();T.state='idle';$('t-time').textContent='0.00';}else{const v=p==='DNF'?'DNF':2;sv.pen=sv.pen===v?0:v;$('t-time').textContent=showSolve(sv);}
   tSave();tStats();tHist();tResult();tHint();});
@@ -2233,10 +2299,13 @@ function evT(e){const n=performance.now(),t=e&&e.timeStamp;return typeof t==='nu
 function startRun(at){const now=at??performance.now();T.inspPen=0;if(T.inspT0){const el=(now-T.inspT0)/1000;T.inspPen=el>=17?'DNF':el>=15?2:0;}T.inspT0=0;
   T.state='run';T.splits=[];T._ss=T.splitSet;T._lastTap=-1e9;T.t0=now;tHint();tResult();tickRun();tRunCube();if(T.split&&!T.prac)Snd.start();}
 function stopRun(at){const t=(at??performance.now())-T.t0;const y0=$('t-time').getBoundingClientRect().top;cancelAnimationFrame(T.raf);Snd.stop();
-  if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';Stage.solving(false).then(()=>{if(view==='timer')Stage.view(...tHome(),400);});$('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint(y0);return;}
+  {const R=T._run;T._run=null;Stage.idle(false);if(view==='timer')Stage.view(...tHome(),600); // 멈추면 카메라는 처음 각도로
+  if(T.prac){const P=T.prac;P.times.push(Math.round(t));P.last=P.cur;T.state='done';const stk=T._stk,live=()=>view==='timer'&&T._stk===stk&&T.prac===P&&T.state==='done';
+    (async()=>{if(R&&R.busy)await R.busy;if(live()&&T._pw)await tRewind(T._pw,600,live);})(); // 돈 동작을 실제 회전으로 되감아 방금 연습한 상황으로 돌아온다(1초 안)
+    $('t-time').textContent=fmtT(t);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');pracUI();tResult();tHint(y0);return;}
   const sv={t:Math.round(t),pen:T.inspPen||0,scr:T.scr,at:Date.now()};const nm=SPLITS[T._ss||T.splitSet].names;if(T.split&&T.splits.length===nm.length-1){sv.sp=T.splits.map(Math.round);sv.ss=T._ss||T.splitSet;}
   const prevBest=T.solves.map(solveMs).filter(x=>x!==Infinity);T._newBest=prevBest.length>0&&solveMs(sv)<Math.min(...prevBest);
-  T.solves.push(sv);T.state='done';$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();const R=T._run;T._run=null;T._quiet=true;try{newScramble();}finally{T._quiet=false;}tCube({wait:R&&R.busy,back:600,hold:900,fwd:1000});tResult();tHint(y0);} // 멈추면: 남은 역순을 실제 회전으로 빠르게 돌아 맞춘 상태에 닿고, 0.9초 쉰 뒤 새 스크램블을 따라 돈다
+  T.solves.push(sv);T.state='done';$('t-time').textContent=showSolve(sv);const tt=$('t-time');tt.classList.remove('stopped');void tt.offsetWidth;tt.classList.add('stopped');tSave();tStats();tHist();T._quiet=true;try{newScramble();}finally{T._quiet=false;}tCube({wait:R&&R.busy,back:600,hold:900,fwd:1000});tResult();tHint(y0);}} // 멈추면: 남은 역순을 실제 회전으로 빠르게 돌아 맞춘 상태에 닿고, 0.9초 쉰 뒤 새 스크램블을 따라 돈다
 
 /* ---------- 단계 연습: 다 맞춘 큐브에 준비 동작을 돌려 그 단계의 상황을 바로 만든다 ---------- */
 /* 공식 안의 큐브 전체 회전(x, y, z)을 없애고, 같은 효과의 면 동작으로 바꾼다 */
@@ -2259,17 +2328,19 @@ function pracSetup(m,c,k){ // 큐브 전체 회전(x, y, z)이 없는 것 중 �
 /* 타이머 무대가 보여 줄 상태와 각도: 연습 중이면 만든 상황(P.st, 노란 면 위는 위에서 본 각도), 아니면 지금 스크램블 */
 function tStageState(){const P=T.prac;return P&&P.st?clone(P.st):apply(solved(),'z2 '+T.scr);}
 function tHome(){const P=T.prac;return P&&P.cur&&P.stage!=='F2L'?Stage.VIEWS.TOP:Stage.VIEWS.RU;}
-function newPrac(){const P=T.prac;if(!P)return;const m=P.stage;
-  if(m==='Cross'){P.cur=null;P.st=null;newScramble();pracAlgUI();return;}
+/* 새 연습 상황. 진행 중인 타이머 큐브 모션(멈춘 뒤 맞추기, 새 스크램블 따라 돌기)은 버리고, 큐브는 그 자리에서 바로 연습 상황이 된다(now: 연습에 들어온 순간). Cross는 새 스크램블 */
+function newPrac(now){const P=T.prac;if(!P)return;const m=P.stage;T._sk=(T._sk||0)+1;T._scrAnim=false;T._run=null;
+  if(m==='Cross'){P.cur=null;P.st=null;if(now){T.scr=genScramble();T._cur=T.scr.split(' ');Stage.show(zState(T._cur));scrSet();Stage.view(...tHome(),0);}else newScramble();pracAlgUI();tFit();return;}
   const list=DATA[m];const c=list[Math.floor(Math.random()*list.length)];const k=Math.floor(Math.random()*4);
   const setup=pracSetup(m,c,k);P.cur={c,k,setup};T.scr=setup;const mv=setup.split(' ');
   $('t-scr').innerHTML=scrHTML(mv);$('t-scr').setAttribute('aria-label','준비 동작: '+setup);
-  P.st=normalize(apply(solved(),setup));Stage.show(P.st);Stage.view(...tHome(),0);pracAlgUI();}
-function pracUI(){const P=T.prac;$('pracbar').hidden=!P;document.body.classList.toggle('prac',!!P);
+  P.st=normalize(apply(solved(),setup));Stage.show(P.st);Stage.view(...tHome(),0);pracAlgUI();tFit();}
+function pracUI(){pracUI0();tFit();}
+function pracUI0(){const P=T.prac;$('pracbar').hidden=!P;document.body.classList.toggle('prac',!!P);
   if(!P){$('scr-lb').textContent='스크램블';$('scr-note').hidden=true;$('t-new').lastChild.textContent='새로 섞기';$('t-new').setAttribute('aria-label','새 스크램블');return;}
   $('prac-name').textContent=P.stage+' 연습';const n=P.times.length;$('prac-stat').textContent=n?` ${n}회, 평균 ${fmtT(P.times.reduce((a,b)=>a+b,0)/n)}`:' 아직 기록이 없어요';
   if(P.stage==='Cross'){$('scr-lb').textContent='스크램블';$('scr-note').hidden=false;$('scr-note').innerHTML='<span>흰 십자가까지 맞추면 화면을 터치해 멈춰요</span>';$('t-new').lastChild.textContent='새로 섞기';$('t-new').setAttribute('aria-label','새 스크램블');}
-  else{$('scr-lb').textContent='상황 만들기';$('scr-note').hidden=false;$('scr-note').innerHTML='<span><i>1</i>맞춘 큐브를 노란 면이 위, 초록 면이 앞으로 오게 잡아요</span><span><i>2</i>큐브 판 아래쪽 순서대로 돌리면 연습할 상황이 만들어져요</span>';$('t-new').lastChild.textContent='다른 상황';$('t-new').setAttribute('aria-label','다른 상황');}}
+  else{$('scr-lb').textContent='상황 만들기';$('scr-note').hidden=false;$('scr-note').innerHTML='<span><i>1</i><span>맞춘 큐브를 노란 면이 위, <span class="nw">초록 면이 앞으로 오게 잡아요</span></span></span><span><i>2</i><span>위 큐브의 아래쪽 순서대로 돌리면 <span class="nw">연습할 상황이 만들어져요</span></span></span>';$('t-new').lastChild.textContent='다른 상황';$('t-new').setAttribute('aria-label','다른 상황');}}
 
 /* 연습: 만든 상황의 공식을 바로 볼 수 있게 한다. 한 번 펼치면 다음 상황에서도 펼친 채로 둔다 */
 function pracAlgUI(){const box=$('prac-alg');const P=T.prac;if(!P||!P.cur){box.hidden=true;box.innerHTML='';return;}box.hidden=false;const {c,k}=P.cur;const m=P.stage;
@@ -2278,10 +2349,10 @@ function pracAlgUI(){const box=$('prac-alg');const P=T.prac;if(!P||!P.cur){box.h
     <div class="mono pa-alg">${algHTML(c.a,k)}</div>
     <button class="pa-sim" data-pa="sim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>시뮬레이션으로 보기</button></div>`;}
 $('prac-alg').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b||!T.prac)return;const a=b.dataset.pa;
-  if(a==='show'||a==='hide'){T.prac.show=a==='show';pracAlgUI();return;}
-  if(a==='sim'){const {c,k}=T.prac.cur;T._backToTimer={tab,mode};tab=T.prac.stage;mode='all';openSheet(c,null);r=k;renderSheet();setTimeout(()=>{if($('sheetwrap').classList.contains('open')&&cur===c&&!sim.on)simOpen();},350);}}); // 그 사이 시트를 닫았으면 열지 않는다
+  if(a==='show'||a==='hide'){T.prac.show=a==='show';pracAlgUI();tFit();return;}
+  if(a==='sim'){const {c,k}=T.prac.cur;T._backToTimer={tab,mode};tab=T.prac.stage;mode='all';openSheet(c,null);r=k;renderSheet();simOpen();}}); // 시트는 처음부터 시뮬레이션이 재생되는 모습으로 열린다(중간 화면 없이 한 번에)
 
-function startPrac(stage){T.prac={stage,times:[],cur:null,last:null};T.state='idle';$('t-time').textContent='0.00';newPrac();pracUI();tResult();tHint();window.scrollTo({top:0,behavior:smoothB()});}
+function startPrac(stage){T.prac={stage,times:[],cur:null,last:null};T.state='idle';$('t-time').textContent='0.00';newPrac(true);pracUI();tResult();tHint();window.scrollTo({top:0,behavior:smoothB()});}
 function endPrac(){T.prac=null;pracUI();pracAlgUI();newScramble();T.state=T.solves.length?'done':'idle';$('t-time').textContent=T.solves.length?showSolve(T.solves[T.solves.length-1]):'0.00';tResult();tHint();}
 $('prac-end').onclick=endPrac;
 function press(at){ // 누르는 순간(at: 입력 이벤트 시각)
@@ -2324,11 +2395,11 @@ const syncTog=()=>{$('t-split').setAttribute('aria-pressed',T.split);$('t-insp')
 $('t-insp').onclick=()=>{T.insp=!T.insp;tSave();syncTog();
   toast(T.insp?'관찰 15초 모드를 설정했어요':'관찰 15초 모드를 해제했어요',{icon:'eye',on:T.insp,l2:T.insp?'화면을 터치하면 15초를 세요':''});};
 /* 구간 선택 시트 */
-const micOK=()=>!!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); // 보안 연결이 아니거나 mediaDevices가 없으면 마이크를 쓸 수 없다
+const micOK=()=>!!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); // 보안 연결이 아니거나 mediaDevices가 없으면 마이크를 사용할 수 없다
 function syncSplitPick(){document.querySelectorAll('#spwrap [data-ss]').forEach(b=>b.setAttribute('aria-checked',b.dataset.ss===T.splitSet));const ok=micOK(),sw=$('sp-sound');sw.disabled=!ok;sw.setAttribute('aria-checked',ok&&Snd.on);
-  $('sp-sound-n').textContent=ok?'처음 설정할 때 브라우저에서 마이크 사용을 확인해요.':'이 브라우저에서는 마이크를 쓸 수 없어요.';}
-let spY=0;function openSplitPick(){if(tBusy())return;keepOpener('sp');$('toast').classList.remove('on');syncSplitPick();spY=window.scrollY;document.body.style.top=(-spY)+'px';document.body.classList.add('lock');$('spwrap').classList.add('open');$('sp-close').focus({preventScroll:true,focusVisible:false});}
-function closeSplitPick(){if(!$('spwrap').classList.contains('open'))return;$('spwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,spY);giveBack('sp',$('t-split'));}
+  const n=$('sp-sound-n');n.classList.toggle('warn',!ok);n.innerHTML=ok?'처음 설정할 때 브라우저에서 마이크 사용을 확인해요.':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.8v5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14" r="1.2" fill="currentColor"/></svg><span>이 브라우저에서는 마이크를 사용할 수 없어요.</span>';}
+function openSplitPick(){if(tBusy())return;keepOpener('sp');$('toast').classList.remove('on');syncSplitPick();lockPage();$('spwrap').classList.add('open');$('sp-close').focus({preventScroll:true,focusVisible:false});}
+function closeSplitPick(){if(!$('spwrap').classList.contains('open'))return;$('spwrap').classList.remove('open');unlockPage();giveBack('sp',$('t-split'));}
 $('sp-close').onclick=closeSplitPick;$('sp-scrim').onclick=closeSplitPick;
 $('spwrap').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b)return;T.splitSet=b.dataset.ss;try{localStorage.setItem('cube-split-set',T.splitSet);}catch(err){}syncSplitPick();tHint();});
 $('sp-sound').onclick=()=>Snd.toggle();
@@ -2339,7 +2410,7 @@ const Snd={on:false,stream:null,ac:null,raf:0,armed:true,floor:.02,last:-1e9,las
   save(){try{localStorage.setItem('cube-split-sound',Snd.on?'1':'0');}catch(e){}},
   async toggle(){if(Snd.on){Snd.on=false;Snd.stop();Snd.save();syncSplitPick();return;}
     try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no mic');const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());Snd.on=true;}
-    catch(e){Snd.on=false;toast('마이크를 쓸 수 없어서 소리로 감지를 껐어요',{icon:'mic',on:false,l2:'브라우저 설정에서 마이크를 허용하면 다시 켤 수 있어요'});}
+    catch(e){Snd.on=false;toast('마이크를 사용할 수 없어서 소리로 감지를 껐어요',{icon:'mic',on:false,l2:'브라우저 설정에서 마이크를 허용하면 다시 켤 수 있어요'});}
     Snd.save();syncSplitPick();},
   async start(){if(!Snd.on||Snd.stream)return;const my=++Snd.tok;Snd.armed=true;Snd.last=-1e9;
     try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
@@ -2347,7 +2418,7 @@ const Snd={on:false,stream:null,ac:null,raf:0,armed:true,floor:.02,last:-1e9,las
       const AC=window.AudioContext||window.webkitAudioContext;const ac=Snd.ac=new AC();if(ac.state==='suspended'&&ac.resume)ac.resume().catch(()=>{}); // 사용자 동작 밖에서 만들어져 멈춘 채로 시작하면 다시 켠다
       const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);
       const loop=()=>{if(Snd.stream!==st)return;an.getFloatTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>pk)pk=a;}Snd.feed(pk,performance.now());Snd.raf=requestAnimationFrame(loop);};loop();}
-    catch(e){if(my!==Snd.tok)return;Snd.on=false;Snd.save();toast('마이크를 쓸 수 없어서 소리로 감지를 껐어요',{icon:'mic',on:false});}},
+    catch(e){if(my!==Snd.tok)return;Snd.on=false;Snd.save();toast('마이크를 사용할 수 없어서 소리로 감지를 껐어요',{icon:'mic',on:false});}},
   stop(){Snd.tok++;cancelAnimationFrame(Snd.raf);if(Snd.stream)Snd.stream.getTracks().forEach(t=>t.stop());Snd.stream=null;if(Snd.ac){try{Snd.ac.close();}catch(e){}Snd.ac=null;}},
   feed(v,t){const th=Math.max(.3,Snd.floor*5); // 문턱값: 0.3 또는 주변 소리의 5배 중 큰 쪽
     if(v<th*.5){Snd.armed=true;Snd.floor+=(Math.min(v,.2)-Snd.floor)*.02;}
@@ -2402,8 +2473,8 @@ let demoTimer=0;function demoPlay(i){const el=$('demo');if(!el||!$('thelpwrap').
   const on=k=>[...$('demo-steps').children].forEach((x,j)=>x.classList.toggle('on',j===k));el.className='demo '+f.c;on(f.s);
   if(f.t==='run'){const t0=performance.now();const tick=()=>{const k=(performance.now()-t0)/f.d;if(k<1&&el.classList.contains('run')&&!el.classList.contains('press')){$('demo-time').textContent=(9.87*k).toFixed(2);on(k<.3?2:3);requestAnimationFrame(tick);}};tick();}else $('demo-time').textContent=f.t;
   demoTimer=setTimeout(()=>demoPlay(i+1),f.d);}
-let thY=0;function openTHelp(){keepOpener('thelp');clearTimeout(demoTimer);setTimeout(()=>demoPlay(0),250);$('toast').classList.remove('on');thY=window.scrollY;document.body.style.top=(-thY)+'px';document.body.classList.add('lock');$('thelpwrap').classList.add('open');$('thelp-close').focus({preventScroll:true,focusVisible:false});}
-function closeTHelp(){if(!$('thelpwrap').classList.contains('open'))return;clearTimeout(demoTimer);$('thelpwrap').classList.remove('open');document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,thY);giveBack('thelp',$('t-help'));}
+function openTHelp(){keepOpener('thelp');clearTimeout(demoTimer);setTimeout(()=>demoPlay(0),250);$('toast').classList.remove('on');lockPage();$('thelpwrap').classList.add('open');$('thelp-close').focus({preventScroll:true,focusVisible:false});}
+function closeTHelp(){if(!$('thelpwrap').classList.contains('open'))return;clearTimeout(demoTimer);$('thelpwrap').classList.remove('open');unlockPage();giveBack('thelp',$('t-help'));}
 $('t-help').onclick=openTHelp;$('thelp-close').onclick=closeTHelp;$('thelp-scrim').onclick=closeTHelp;
 dragToClose($('thelp-sheet'),$('thelp-scrim'),closeTHelp);
 dragToClose($('hist-sheet'),$('hist-scrim'),closeHist);
