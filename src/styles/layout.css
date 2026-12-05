@@ -16,7 +16,7 @@ header{border-bottom-color:transparent}
 .st-cb{--stage-h:initial;--stage-res-b:initial;--stage-floor-b:initial;--stage-cam-top:initial} /* 판 크기 변수가 바뀌어도 조각 아래(면 156개, 스티커 54개)는 스타일을 다시 계산하지 않게 상속을 여기서 끊는다 */
 .st-fc{position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:var(--stage-plastic);border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .st-fc i{position:absolute;inset:3px;border-radius:6px}
-.cfade .st-fc i{transition:background-color .4s var(--ease-out)}
+.cfade .st-fc i{transition:background-color var(--dur-4) var(--ease-io)}.cfade .st-fc{transition:filter var(--dur-4) var(--ease-io)} /* 색과 면의 밝기를 함께 서서히 */
 .st-floor{position:absolute;left:50%;bottom:7%;width:200px;height:30px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,var(--stage-floor),transparent)}
 #timerview{--stage-h:300px;--stage-cam-top:35%;--stage-res-b:76px}
 /* 시트 안 작은 큐브: 무대와 같은 모습, 크기만 작다 */

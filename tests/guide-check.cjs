@@ -198,10 +198,10 @@ async function check(name, fn) {
 
   await check('시트: 타이머 시트에는 큐브로 돌려 보기 단추가 없음', () => page.evaluate(async () => {
     showView('timer'); openSheet(DATA.Cross[0], null); await new Promise(r => setTimeout(r, 100)); const none = !document.getElementById('stageplay'); closeSheet(); return none || 'stageplay in timer sheet'; }));
-  await check('시트: 스크롤한 채 열어도 큐브가 시트 위 보이는 곳에, 위 빈 곳을 누르면 닫히고 다시 열리지 않음', async () => {
+  await check('시트: 스크롤한 채 열어도 큐브가 시트 위 보이는 곳에, 큐브 판 밖 빈 곳을 누르면 닫히고 다시 열리지 않음', async () => {
     await page.evaluate(async () => { showView('finder'); document.querySelector('.tabs button[data-tab=OLL]').click(); await new Promise(r => setTimeout(r, 300)); document.body.style.minHeight = '2000px'; window.scrollTo(0, 400); await new Promise(r => setTimeout(r, 100)); openSheet(DATA.OLL[0], null); await new Promise(r => setTimeout(r, 600)); });
     const a = await page.evaluate(() => { let ok = true; document.querySelectorAll('.stage .st-fc').forEach(f => { const q = f.getBoundingClientRect(); if (q.top < 0 || q.bottom > innerHeight * .38 + 1) ok = false; }); return { ok, open: document.getElementById('sheetwrap').classList.contains('open'), ans: JSON.stringify(ans) }; });
-    await page.mouse.click(60, 400 * 0 + 150); await new Promise(r => setTimeout(r, 500));
+    await page.mouse.click(5, 5); await new Promise(r => setTimeout(r, 500)); // 큐브 판 밖 가림막(큐브 판은 가림막 위에 있어 눌러도 닫히지 않는다)
     const b = await page.evaluate(() => ({ open: document.getElementById('sheetwrap').classList.contains('open'), ans: JSON.stringify(ans), y: scrollY }));
     await page.evaluate(() => { document.body.style.minHeight = ''; window.scrollTo(0, 0); });
     return (a.ok && a.open && !b.open && a.ans === b.ans && b.y === 400) || { a, b }; });
@@ -527,16 +527,16 @@ async function check(name, fn) {
   /* ---------- Task 14b: 시트, 공식 찾기, 가이드 첫 화면 ---------- */
   const SHEETS = [['공식 시트', 'finder', () => openSheet(DATA.OLL[0], null), () => closeSheet(), 'sheetwrap'], ['기호 설명', 'finder', () => openHelp(), () => closeHelp(), 'helpwrap'],
     ['타이머 사용법', 'timer', () => openTHelp(), () => closeTHelp(), 'thelpwrap'], ['기록 확인', 'timer', () => openHist(), () => closeHist(), 'histwrap'], ['구간 선택', 'timer', () => openSplitPick(), () => closeSplitPick(), 'spwrap']];
-  await check('시트 공통: 열어도 머리는 제자리(transform none, 보임), 가림막은 같은 색 하나, 하단 메뉴는 내려감, 공식 찾기 시트는 머리를 화면 밖으로 올리거나 덮고 무대만 밝게', () => page.evaluate(async src => {
+  await check('시트 공통: 열어도 머리는 제자리(transform none, 보임), 가림막은 같은 색 하나, 하단 메뉴는 내려감, 공식 찾기 시트는 가림막이 불투명하게 덮고 큐브 판만 그 위에', () => page.evaluate(async src => {
     const wait = ms => new Promise(r => setTimeout(r, ms)), r = {}, scr = new Set(); const SH = eval(src);
     for (const [name, v, open, close, id] of SH) { showView(v); await wait(30); open(); await wait(60);
       const hd = document.querySelector('#' + ({ finder: 'finder', learn: 'learnview' })[v] + ' header'), cs = hd && getComputedStyle(hd);
       if (hd && (cs.transform !== 'none' || cs.opacity !== '1' || cs.visibility !== 'visible')) r[name + ' 머리'] = cs.transform + ' ' + cs.opacity;
       const sc = document.querySelector('#' + id + ' .scrim'), b = getComputedStyle(sc).backgroundColor; if (id !== 'sheetwrap') scr.add(b);
       if (getComputedStyle(document.querySelector('.bnav')).opacity !== '0') r[name + ' 메뉴'] = 'visible';
-      if (id === 'sheetwrap') { const hb = hd.getBoundingClientRect(), at = document.elementFromPoint(hb.left + 40, hb.top + hb.height / 2); if (hb.top + hb.height / 2 > 0 && (!at || !at.closest('.scrim'))) r.headCovered = at && at.className;
-        const hole = document.querySelector('#sheetwrap .hole'), st = Stage.el.getBoundingClientRect(), hr = hole && hole.getBoundingClientRect();
-        if (!hr || Math.abs(hr.left - st.left) > 1 || Math.abs(hr.top - st.top) > 1 || Math.abs(hr.width - st.width) > 1 || getComputedStyle(hole).boxShadow === 'none') r.hole = hr ? [hr.left, hr.top, st.left, st.top] : 'none'; }
+      if (id === 'sheetwrap') { const hb = hd.getBoundingClientRect(), at = document.elementFromPoint(hb.left + 40, hb.top + hb.height / 2); if (hb.top + hb.height / 2 > 0 && (!at || !at.closest('.scrim,.stage'))) r.headCovered = at && at.className;
+        const st = Stage.el.getBoundingClientRect(), mid = document.elementFromPoint(st.left + st.width / 2, st.top + st.height / 2), bg = getComputedStyle(document.querySelector('#sheetwrap .scrim')).backgroundColor; // 큐브 판은 불투명한 가림막 위에
+        if (!mid || !mid.closest('.stage') || /rgba\(.*,\s*0?\.\d+\)/.test(bg)) r.stageAbove = [mid && mid.className, bg]; }
       close(); await wait(30); }
     if (scr.size !== 1) r.scrims = [...scr]; showView('timer'); return Object.keys(r).length === 0 || r; }, '[' + SHEETS.map(s => `['${s[0]}','${s[1]}',${s[2]},${s[3]},'${s[4]}']`).join(',') + ']'));
   await check('시트 공통: 열 때 살짝만 튕김(넘침 0.5~6px, --dur-3 스프링), 닫을 때 ease-in --dur-2', async () => {
@@ -1067,7 +1067,7 @@ async function check(name, fn) {
     const end = (() => { const d = document.createElement('i'); d.style.color = 'var(--stage-end)'; Stage.el.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; })();
     r.gap = Math.abs(pr.top - sr.bottom) <= 1.01 && Math.abs(pr.left - sr.left) < .5 && Math.abs(pr.width - sr.width) < .5;
     r.face = pc.backgroundColor === end && sc.borderBottomLeftRadius === '0px' && sc.borderTopLeftRadius === '28px' && pc.borderBottomLeftRadius === '28px' && pc.borderTopLeftRadius === '0px';
-    r.sheet = document.getElementById('sheetwrap').classList.contains('simming') && document.querySelector('#sheetwrap .sheet').getBoundingClientRect().top >= innerHeight - 2;
+    r.sheet = document.getElementById('sheetwrap').classList.contains('simming') && getComputedStyle(document.querySelector('#sheetwrap .sheet')).visibility === 'hidden'; // 시트는 옅어져 사라진다(미끄러져 내려가지 않음)
     const hit = (x, y) => document.elementFromPoint(x, y); r.stageHit = Stage.el.contains(hit(sr.left + sr.width / 2, sr.top + 30)); r.scrimHit = hit(sr.left + 10, Math.min(innerHeight - 4, pr.bottom + 20))?.id === 'scrim';
     r.fit = innerHeight >= pr.bottom;
     const chips = [...P.querySelectorAll('.smchips .ch')]; r.chips = chips.length === sim.toks.length && chips[0].classList.contains('cur') && P.querySelector('.smchips').scrollHeight <= 44;
