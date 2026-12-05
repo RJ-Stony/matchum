@@ -13,6 +13,7 @@ header{border-bottom-color:transparent}
 .st-sc{position:absolute;inset:0;perspective:900px}
 .st-cam{position:absolute;left:50%;top:var(--stage-cam-top,47%);width:0;height:0;transform-style:preserve-3d}
 .st-cb{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.st-cb{--stage-h:initial;--stage-res-b:initial;--stage-floor-b:initial;--stage-cam-top:initial} /* 판 크기 변수가 바뀌어도 조각 아래(면 156개, 스티커 54개)는 스타일을 다시 계산하지 않게 상속을 여기서 끊는다 */
 .st-fc{position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:var(--stage-plastic);border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .st-fc i{position:absolute;inset:3px;border-radius:6px}
 .cfade .st-fc i{transition:background-color .4s var(--ease-out)}

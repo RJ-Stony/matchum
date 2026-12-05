@@ -34,6 +34,7 @@ newScramble();tStats();syncTog();showView(view);
   const run=dl=>{const end=performance.now()+Math.min(12,dl.timeRemaining());while(i<jobs.length&&performance.now()<end)jobs[i++]();if(i<jobs.length)idle(run);};
   setTimeout(()=>idle(run),700);})();
 /* 손으로 쓸 때는 초점 테두리를 숨기고, 키보드를 쓸 때만 보여 준다 */
+if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('touch'); // 터치 기기는 처음부터: 첫 터치에 문서 전체 스타일을 다시 계산하지 않게
 document.addEventListener('pointerdown',()=>document.documentElement.classList.add('touch'),true);
 document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.remove('touch');},true);
 
