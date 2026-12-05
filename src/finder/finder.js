@@ -278,10 +278,9 @@ function renderSheet(){
   /* 큐브 그림: 공식 찾기에서는 위에 있는 큐브가 이 경우를 보여 주므로 시트 안에는 그리지 않는다. 타이머 연습에서 연 시트는 시트 안 작은 큐브로 */
   const fig=$('sh-fig'),fin=view==='finder',st=caseState(cur.a,r);fig.hidden=fin;
   if(!fin){if(!SheetCube){SheetCube=makeStage({cls:'mstage'});SheetCube.drag(true);}SheetCube.mount(fig);if(!sim.on){SheetCube.show(st,finderTint(tab,st));SheetCube.view(...Stage.VIEWS[FVIEW[tab]],0);}}
-  $('sh-rot').innerHTML=`<span class="rotbadge"><span>방향이 다르다면, 아래 버튼으로 큐브를 돌려 보세요</span></span>`;
   $('sh-alg').innerHTML=algHTML(cur.a,r);
   $('sh-src').textContent='출처 - 직접 탐색해 제작한 공식';
-  $('rotate').hidden=tab==='Cross';$('sh-rot').hidden=tab==='Cross';
+  $('rotate').hidden=tab==='Cross';$('sh-rot').hidden=true;
   $('sh-easy').innerHTML=tab==='Cross'?'':easyHTML(caseState(cur.a,r),tab);
   const others=(cur.alts||[]).filter(a=>a!==cur.a);
   $('sh-alts').innerHTML=others.length?`<div class="alts"><div class="easy-h"><b>다른 공식</b><span>본인 손에 맞는 공식으로 변경해 사용할 수 있어요</span></div>${others.map(a=>`<div class="altrow"><div>${chipsHTML(a)}</div><div class="altbtns"><button class="altsim" data-altsim="${a}">${PLAY_ICON}시뮬레이션</button><button class="altuse" data-altuse="${a}">이 공식 사용</button></div></div>`).join('')}</div>`:'';
@@ -291,10 +290,12 @@ function renderSheet(){
 }
 /* 공식 찾기에서 시트를 열면 무대를 시트 위 보이는 영역 안으로 옮기고 줄인다. 보이는 영역은 화면 위쪽 38% */
 function sheetFit(){const R=Stage.el.getBoundingClientRect(),avail=window.innerHeight*.38-R.top;const sc=$('scrim');[['--hx',R.left],['--hy',R.top],['--hw',R.width],['--hh',R.height]].forEach(([k,v])=>sc.style.setProperty(k,v+'px'));
+  const sh=$('sheetwrap').querySelector('.sheet'),vh=window.innerHeight;sh.style.maxHeight='';
+  if(R.bottom+8<=vh*.5){sh.style.maxHeight=(vh-R.bottom-8)+'px';Stage.fit(0,1);return;} // 큐브 판이 화면 위쪽에 다 들어오면 시트를 판 바로 아래에 붙인다
   if(avail>60)Stage.fit((R.top+avail/2)-(R.top+R.height/2),Math.min(1,(avail-6)/(R.height*.95)));else Stage.fit(0,1);}
-function openSheet(c,btn){if($('sheetwrap').classList.contains('open'))return;if(sim.on||sim.closing)simReset();
+function openSheet(c,btn){if($('sheetwrap').classList.contains('open'))return;$('sheetwrap').querySelector('.sheet').style.maxHeight='';if(sim.on||sim.closing)simReset();
   const fin=view==='finder';if(fin)Stage.stop();cur=c;r=mode==='all'?0:turns(c);lastBtn=btn;renderSheet();
-  const y0=window.scrollY;let y1=y0;if(fin){const top=Stage.el.getBoundingClientRect().top+y0;y1=Math.min(y0,Math.max(0,top-12));} // 스크롤했어도 무대가 시트 위에 보이게 잠금 위치만 위로 당긴다
+  const y0=window.scrollY;let y1=y0;if(fin){const top=Stage.el.getBoundingClientRect().top+y0;y1=Math.max(0,top-12);} // 큐브 판이 화면 맨 위에 오게 잠금 위치를 옮긴다(시트와 큐브 판이 한 화면으로 보이게)
   sheetTop('sheetwrap');lockPage(y1);$('sheetwrap').classList.add('open');
   if(fin){clearTimeout(fitT);$('sheetwrap').classList.add('fs');sheetFit();}$('close').focus({preventScroll:true,focusVisible:false});}
 function closeSheet(){if(!$('sheetwrap').classList.contains('open'))return;if(T&&T._backToTimer){const b=T._backToTimer;T._backToTimer=false;tab=b.tab;mode=b.mode;}if(sim.on||sim.closing)simReset();if(SheetCube)SheetCube.stop();$('sheetwrap').classList.remove('open');unlockPage();fLast='';finderStage();Stage.fit(0,1);clearTimeout(fitT);fitT=setTimeout(()=>$('sheetwrap').classList.remove('fs'),320);

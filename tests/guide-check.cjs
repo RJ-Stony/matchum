@@ -527,14 +527,14 @@ async function check(name, fn) {
   /* ---------- Task 14b: 시트, 공식 찾기, 가이드 첫 화면 ---------- */
   const SHEETS = [['공식 시트', 'finder', () => openSheet(DATA.OLL[0], null), () => closeSheet(), 'sheetwrap'], ['기호 설명', 'finder', () => openHelp(), () => closeHelp(), 'helpwrap'],
     ['타이머 사용법', 'timer', () => openTHelp(), () => closeTHelp(), 'thelpwrap'], ['기록 확인', 'timer', () => openHist(), () => closeHist(), 'histwrap'], ['구간 선택', 'timer', () => openSplitPick(), () => closeSplitPick(), 'spwrap']];
-  await check('시트 공통: 열어도 머리는 제자리(transform none, 보임), 가림막은 같은 색 하나, 하단 메뉴는 내려감, 공식 찾기 시트는 머리까지 옅게 덮고 무대만 밝게', () => page.evaluate(async src => {
+  await check('시트 공통: 열어도 머리는 제자리(transform none, 보임), 가림막은 같은 색 하나, 하단 메뉴는 내려감, 공식 찾기 시트는 머리를 화면 밖으로 올리거나 덮고 무대만 밝게', () => page.evaluate(async src => {
     const wait = ms => new Promise(r => setTimeout(r, ms)), r = {}, scr = new Set(); const SH = eval(src);
     for (const [name, v, open, close, id] of SH) { showView(v); await wait(30); open(); await wait(60);
       const hd = document.querySelector('#' + ({ finder: 'finder', learn: 'learnview' })[v] + ' header'), cs = hd && getComputedStyle(hd);
       if (hd && (cs.transform !== 'none' || cs.opacity !== '1' || cs.visibility !== 'visible')) r[name + ' 머리'] = cs.transform + ' ' + cs.opacity;
       const sc = document.querySelector('#' + id + ' .scrim'), b = getComputedStyle(sc).backgroundColor; if (id !== 'sheetwrap') scr.add(b);
       if (getComputedStyle(document.querySelector('.bnav')).opacity !== '0') r[name + ' 메뉴'] = 'visible';
-      if (id === 'sheetwrap') { const hb = hd.getBoundingClientRect(), at = document.elementFromPoint(hb.left + 40, hb.top + hb.height / 2); if (!at || !at.closest('.scrim')) r.headCovered = at && at.className;
+      if (id === 'sheetwrap') { const hb = hd.getBoundingClientRect(), at = document.elementFromPoint(hb.left + 40, hb.top + hb.height / 2); if (hb.top + hb.height / 2 > 0 && (!at || !at.closest('.scrim'))) r.headCovered = at && at.className;
         const hole = document.querySelector('#sheetwrap .hole'), st = Stage.el.getBoundingClientRect(), hr = hole && hole.getBoundingClientRect();
         if (!hr || Math.abs(hr.left - st.left) > 1 || Math.abs(hr.top - st.top) > 1 || Math.abs(hr.width - st.width) > 1 || getComputedStyle(hole).boxShadow === 'none') r.hole = hr ? [hr.left, hr.top, st.left, st.top] : 'none'; }
       close(); await wait(30); }
