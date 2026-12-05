@@ -386,13 +386,18 @@ function simLoop(){if(!sim.playing||!sim.on)return;if(sim.i>=sim.toks.length){si
   simNext(()=>{if(sim.playing)setTimeout(simLoop,140/sim.speed);});}
 let simLockTop=null;
 /* 시뮬레이션 중 큐브 판과 조작부는 한 덩어리로 화면 안에 둔다: 판 위가 화면 위 8px보다 위로 나갔거나(페이지를 내린 채 시작) 조작부 아래가 화면 아래를 넘으면 잠긴 페이지(body)를 그만큼 옮긴다 */
-function simPlace(){const p=$('simpanel'),b=document.body;let R=Stage.el.getBoundingClientRect();const H=p.offsetHeight,vh=window.innerHeight;
-  const to=Math.max(8,Math.min(R.top,vh-12-H-R.height)),d=R.top-to;
+function simPlace(open){const p=$('simpanel'),b=document.body;let R=Stage.el.getBoundingClientRect();const H=p.offsetHeight,vh=window.innerHeight;
+  // 시작할 때는 큐브 판과 조작부 덩어리를 화면 가운데쯤(위 4, 아래 6)으로 옮긴다
+  const to=open?Math.max(8,Math.min(Math.round((vh-H-R.height)*.4),vh-12-H-R.height)):Math.max(8,Math.min(R.top,vh-12-H-R.height)),d=R.top-to;
   if(Math.abs(d)>.5){if(simLockTop===null)simLockTop=b.style.top;if(b.classList.contains('lock'))b.style.top=(parseFloat(b.style.top||'0')-d)+'px';else window.scrollBy(0,d);R=Stage.el.getBoundingClientRect();}
   // 조작부는 큐브 판 아래 1px에 겹쳐 둔다(소수점 위치에서 두 면 사이에 머리카락 같은 줄이 보이지 않게)
   p.style.setProperty('--px',R.left+'px');p.style.setProperty('--py',(R.bottom-1)+'px');p.style.setProperty('--pw',R.width+'px');
   const sc=$('scrim');[['--hx',R.left],['--hy',R.top],['--hw',R.width],['--hh',R.height]].forEach(([k,v])=>sc.style.setProperty(k,v+'px'));
-  const x1=R.left,y1=R.top,x2=R.right,y2=R.bottom;sc.style.setProperty('--sclip',`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${x1}px ${y1}px,${x2}px ${y1}px,${x2}px ${y2}px,${x1}px ${y2}px,${x1}px ${y1}px)`);}
+  const x1=R.left,y1=R.top,x2=R.right,y2=R.bottom,clip=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${x1}px ${y1}px,${x2}px ${y1}px,${x2}px ${y2}px,${x1}px ${y2}px,${x1}px ${y1}px)`;
+  clearTimeout(simClipT);if(open&&Math.abs(d)>.5&&!reduceM()){sc.style.setProperty('--sclip','none');simGlide([Stage.el,p,sc.querySelector('.hole')],d,0);simClipT=setTimeout(()=>sc.style.setProperty('--sclip',clip),SIM_GLIDE);} // 옮겨 가는 동안에는 가림막을 뚫지 않는다(뒤 화면이 비치지 않게)
+  else sc.style.setProperty('--sclip',clip);}
+const SIM_GLIDE=380;let simClipT=0;
+function simGlide(els,from,to){els.forEach(e=>e&&e.animate([{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],{duration:SIM_GLIDE,easing:'cubic-bezier(.2,.8,.2,1)'}));}
 let simFoldT=0;
 addEventListener('scroll',()=>{if($('simpanel').classList.contains('on'))simPlace();},{passive:true}); // 잠기지 않은 페이지가 움직여도 판과 조작부를 함께 화면 안으로
 function simPanelOpen(){const p=$('simpanel');clearTimeout(simFoldT);sim.speed=1;
@@ -400,10 +405,13 @@ function simPanelOpen(){const p=$('simpanel');clearTimeout(simFoldT);sim.speed=1
   let gi=0;const starts=new Set();if(sim.groups)for(const g of sim.groups){starts.add(gi);gi+=(g.pre?1:0)+g.toks.length;}
   const pre=new Set();if(sim.groups){let k=0;for(const g of sim.groups){if(g.pre)pre.add(k);k+=(g.pre?1:0)+g.toks.length;}}
   $('sm-chips').innerHTML=sim.toks.map((t,k)=>`<i class="ch${k&&starts.has(k)?' gs':''}${pre.has(k)?' pre':''}">${t}</i>`).join('');$('sm-chips').scrollLeft=0;
-  Stage.fit(0,1);$('sheetwrap').classList.add('simming');Stage.el.classList.add('simon');simUI();simPlace();p.classList.add('on');}
+  Stage.fit(0,1);$('sheetwrap').classList.add('simming');Stage.el.classList.add('simon');simUI();simPlace(true);p.classList.add('on');}
 function simPanelClose(){const p=$('simpanel');if(!p.classList.contains('on')&&!$('sheetwrap').classList.contains('simming'))return;
-  p.classList.remove('on');Stage.el.classList.remove('simon');if(simLockTop!==null){document.body.style.top=simLockTop;simLockTop=null;}
-  clearTimeout(simFoldT);const back=()=>{$('sheetwrap').classList.remove('simming');if($('sheetwrap').classList.contains('open')&&view==='finder')sheetFit();};
+  p.classList.remove('on');Stage.el.classList.remove('simon');clearTimeout(simClipT);$('scrim').style.setProperty('--sclip','none');
+  const t0=Stage.el.getBoundingClientRect().top;if(simLockTop!==null){document.body.style.top=simLockTop;simLockTop=null;}
+  if($('sheetwrap').classList.contains('open')&&view==='finder')sheetFit();
+  const dd=t0-Stage.el.getBoundingClientRect().top;if(Math.abs(dd)>.5&&!reduceM()){simGlide([Stage.el,$('scrim').querySelector('.hole')],dd,0);simGlide([p],0,-dd);} // 큐브 판은 제자리로 미끄러져 돌아가고, 접히는 조작부도 함께 따라간다
+  clearTimeout(simFoldT);const back=()=>{$('sheetwrap').classList.remove('simming');};
   if(reduceM())back();else simFoldT=setTimeout(back,200);} // 조작부가 큐브 판으로 접혀 들어가는 것이 보이게 시트는 조금 늦게 돌아온다
 function simOpen(seq,groups){sim.on=true;sim.closing=false;sim.groups=groups||null;sim.toks=groups?groups.flatMap(g=>(g.pre?[g.pre]:[]).concat(g.toks)):seq?parse(seq).map(m=>fmt([m])):simSeq();sim.i=0;sim.st=caseState(cur.a,r);sim.playing=false;sim.busy=false;
   $('sh-alg').innerHTML=groups?`<div class="sgroups">${groups.map(g=>`<div class="sgrp"><span class="sgl">${g.name}</span><span class="sgt">${g.pre?`<span class="tk pre">${g.pre}</span> `:''}${g.toks.map(t=>`<span class="tk">${t}</span>`).join(' ')}</span></div>`).join('')}</div>`:groupToks(sim.toks).map(g=>`<span class="grp">${g.map(t=>`<span class="tk">${t}</span>`).join(' ')}</span>`).join(' ');

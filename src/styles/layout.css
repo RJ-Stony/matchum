@@ -109,3 +109,5 @@ h1,h2,h3,h4,.ltt,.lprin,.tile .lb,.lcase span,.qtitle h2{text-wrap:balance} /* �
 .hrm .tm b,.thist-btn .tbest{font-size:var(--m-m)}
 .scr-txt{font-size:var(--m-s)}
 .ch{font-size:var(--m-xs)}
+/* 넓은 화면: 머리와 탭도 본문과 같은 폭(560px)으로 가운데 */
+#finder>header,#learnview>header{max-width:560px;margin-left:auto;margin-right:auto}
