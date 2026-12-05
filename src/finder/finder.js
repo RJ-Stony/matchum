@@ -397,7 +397,7 @@ function simPlace(open){const p=$('simpanel'),b=document.body;let R=Stage.el.get
   clearTimeout(simClipT);if(open&&Math.abs(d)>.5&&!reduceM()){sc.style.setProperty('--sclip','none');simGlide([Stage.el,p,sc.querySelector('.hole')],d,0);simClipT=setTimeout(()=>sc.style.setProperty('--sclip',clip),SIM_GLIDE);} // 옮겨 가는 동안에는 가림막을 뚫지 않는다(뒤 화면이 비치지 않게)
   else sc.style.setProperty('--sclip',clip);}
 const SIM_GLIDE=380;let simClipT=0;
-function simGlide(els,from,to){els.forEach(e=>e&&e.animate([{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],{duration:SIM_GLIDE,easing:'cubic-bezier(.2,.8,.2,1)'}));}
+function simGlide(els,from,to){els.forEach(e=>e&&e.animate([{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],{duration:SIM_GLIDE,easing:getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim()}));}
 let simFoldT=0;
 addEventListener('scroll',()=>{if($('simpanel').classList.contains('on'))simPlace();},{passive:true}); // 잠기지 않은 페이지가 움직여도 판과 조작부를 함께 화면 안으로
 function simPanelOpen(){const p=$('simpanel');clearTimeout(simFoldT);sim.speed=1;
@@ -410,7 +410,7 @@ function simPanelClose(){const p=$('simpanel');if(!p.classList.contains('on')&&!
   p.classList.remove('on');Stage.el.classList.remove('simon');clearTimeout(simClipT);$('scrim').style.setProperty('--sclip','none');
   const t0=Stage.el.getBoundingClientRect().top;if(simLockTop!==null){document.body.style.top=simLockTop;simLockTop=null;}
   if($('sheetwrap').classList.contains('open')&&view==='finder')sheetFit();
-  const dd=t0-Stage.el.getBoundingClientRect().top;if(Math.abs(dd)>.5&&!reduceM()){simGlide([Stage.el,$('scrim').querySelector('.hole')],dd,0);simGlide([p],0,-dd);} // 큐브 판은 제자리로 미끄러져 돌아가고, 접히는 조작부도 함께 따라간다
+  const dd=t0-Stage.el.getBoundingClientRect().top;if(Math.abs(dd)>.5&&!reduceM()){simGlide([Stage.el,$('scrim').querySelector('.hole')],dd,0);simGlide([p],0,-dd);} // 큐브 판은 원래 자리로 미끄러져 돌아가고, 접히는 조작부도 함께 따라간다
   clearTimeout(simFoldT);const back=()=>{$('sheetwrap').classList.remove('simming');};
   if(reduceM())back();else simFoldT=setTimeout(back,200);} // 조작부가 큐브 판으로 접혀 들어가는 것이 보이게 시트는 조금 늦게 돌아온다
 function simOpen(seq,groups){sim.on=true;sim.closing=false;sim.groups=groups||null;sim.toks=groups?groups.flatMap(g=>(g.pre?[g.pre]:[]).concat(g.toks)):seq?parse(seq).map(m=>fmt([m])):simSeq();sim.i=0;sim.st=caseState(cur.a,r);sim.playing=false;sim.busy=false;
@@ -432,7 +432,7 @@ function simClose(){if(sim.closing)return;const c=simCube();
   simCloseNow();}
 function simReset(){sim.groups=null;sim.dragged=false;$('sh-alg').classList.remove('grouped');sim.on=false;sim.playing=false;sim.busy=false;sim.closing=false;sim.cam=null;$('simctl').hidden=true;$('rotate').hidden=tab==='Cross';$('sh-rot').classList.remove('off');
   $('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent=simLabel();$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';simPanelClose();}
-/* 시뮬레이션을 시작하고 끝낼 때 회색 칸과 제 색 사이를 서서히 바꾼다. 돌리는 동안에는 끈다(조각이 제자리로 돌아올 때 색이 번지지 않게) */
+/* 시뮬레이션을 시작하고 끝낼 때 회색 칸과 제 색 사이를 서서히 바꾼다. 돌리는 동안에는 끈다(조각이 원래 자리로 돌아올 때 색이 번지지 않게) */
 let simFadeT=0;function simFade(){const c=simCube();if(!c||reduceM())return;c.el.classList.add('cfade');clearTimeout(simFadeT);simFadeT=setTimeout(()=>c.el.classList.remove('cfade'),460);}
 function simCloseNow(){simFade();simReset();if(cur)renderSheet();}
 
