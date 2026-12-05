@@ -15,6 +15,7 @@ header{border-bottom-color:transparent}
 .st-cb{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .st-fc{position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:var(--stage-plastic);border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .st-fc i{position:absolute;inset:3px;border-radius:6px}
+.cfade .st-fc i{transition:background-color .4s var(--ease-out)}
 .st-floor{position:absolute;left:50%;bottom:7%;width:200px;height:30px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,var(--stage-floor),transparent)}
 #timerview{--stage-h:300px;--stage-cam-top:35%;--stage-res-b:76px}
 /* 시트 안 작은 큐브: 무대와 같은 모습, 크기만 작다 */

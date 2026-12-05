@@ -410,7 +410,7 @@ function simOpen(seq,groups){sim.on=true;sim.closing=false;sim.groups=groups||nu
   $('sh-alg').classList.toggle('grouped',!!groups);
   $('rotate').hidden=true;$('sh-rot').classList.add('off');
   $('simbtn').classList.add('on');$('simbtn').querySelector('span').textContent='시뮬레이션 종료';$('simbtn').querySelector('svg').innerHTML='<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
-  simShow();
+  simFade();simShow();
   if(simPanel()){const base=Stage.VIEWS[FVIEW[tab]];sim.cam=base;Stage.view(base[0],base[1],reduceM()?0:400);simPanelOpen();} // 사용자가 돌려 둔 각도를 버리고 상황의 기본 각도로
   else{$('simctl').hidden=false;simUI();}
   sim.playing=true;simUI(); // 누르면 바로 재생되는 상태(일시정지 단추)로 보이고, 큐브는 시트가 올라오거나 카메라가 도착한 뒤 돌기 시작한다
@@ -424,7 +424,9 @@ function simClose(){if(sim.closing)return;const c=simCube();
   simCloseNow();}
 function simReset(){sim.groups=null;sim.dragged=false;$('sh-alg').classList.remove('grouped');sim.on=false;sim.playing=false;sim.busy=false;sim.closing=false;sim.cam=null;$('simctl').hidden=true;$('rotate').hidden=tab==='Cross';$('sh-rot').classList.remove('off');
   $('simbtn').classList.remove('on');$('simbtn').querySelector('span').textContent=simLabel();$('simbtn').querySelector('svg').innerHTML='<path d="M6 4v12l10-6z" fill="currentColor"/>';simPanelClose();}
-function simCloseNow(){simReset();if(cur)renderSheet();}
+/* 시뮬레이션을 시작하고 끝낼 때 회색 칸과 제 색 사이를 서서히 바꾼다. 돌리는 동안에는 끈다(조각이 제자리로 돌아올 때 색이 번지지 않게) */
+let simFadeT=0;function simFade(){const c=simCube();if(!c||reduceM())return;c.el.classList.add('cfade');clearTimeout(simFadeT);simFadeT=setTimeout(()=>c.el.classList.remove('cfade'),460);}
+function simCloseNow(){simFade();simReset();if(cur)renderSheet();}
 
 $('sh-alts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;
   if(b.dataset.altsim){const a=b.dataset.altsim;if(sim.on||sim.closing)simReset();const st=caseState(cur.a,r);
